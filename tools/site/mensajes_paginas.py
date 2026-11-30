@@ -259,6 +259,8 @@ BLOG = {
     "plagas-comunes-jardin-tampico": 'Hola, leí su artículo "Plagas comunes del jardín en Tampico: cómo identificarlas y controlarlas" y quiero cotizar.',
     "plantas-interior-tampico": 'Hola, leí su artículo "¿Qué plantas de interior resisten el calor y el aire acondicionado?" y quiero cotizar.',
     "plantas-seguras-mascotas-jardin-tampico": "Hola, vi el artículo de plantas seguras para mascotas y quiero cotizar plantas",
+    "croto-codiaeum-variegatum-tampico": "Hola, vi el artículo del croto y quiero cotizar",
+    "jardin-bajo-mantenimiento-tampico": "Hola, vi el artículo del jardín de bajo mantenimiento y quiero cotizar plantas",
     "plantas-de-sombra-jardin-tampico": "Hola, vi el artículo de plantas de sombra y quiero cotizar plantas",
     "plantas-resistentes-sal-golfo-tampico": 'Hola, leí su artículo "12 plantas resistentes a la sal del Golfo para jardines costeros en Tampico" y quiero cotizar.',
     "poda-arboles-palmas-tampico-guia": "Hola, vi el artículo de poda y necesito ayuda con mi jardín",
