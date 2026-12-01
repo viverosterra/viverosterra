@@ -101,9 +101,9 @@ TESTIMONIOS = datos.OPINIONES
 _NB = datos.NOCHEBUENAS
 TEMPORADA = None if _NB["modo"] == "postemporada" else {
     "aviso": "Temporada de Nochebuenas", "titulo": f"Nochebuenas {_NB['temporada']}", "estado": "Pedidos abiertos",
-    "texto": (f"Desde {dinero(_NB['productos'][0]['precios'][0])} en menudeo y desde "
-              f"{dinero(min(p['precios'][-1] for p in _NB['productos']))} por volumen"),
-    "cta": "Ver nochebuenas", "href": _NB["ruta"], "hasta": _NB["preventa"]["hasta"],
+    # Dueño (2026-12-01): «Nochebuenas desde $75 en mayoreo» (el título del banner ya dice «Nochebuenas 2026»).
+    "texto": f"Desde {dinero(min(p['precios'][1] for p in datos.nb_activos()))} en mayoreo",
+    "cta": "Ver nochebuenas", "href": _NB["ruta"],
 }
 
 CONTENIDO = {

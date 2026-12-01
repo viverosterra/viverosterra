@@ -427,30 +427,34 @@ def wa_url(texto):
 NOCHEBUENAS = {
     "ruta": "/post/nochebuenas-tampico-madero-mayoreo",
     "temporada": 2026,
-    "modo": "temporada",  # "preventa" | "temporada" | "postemporada"
+    "modo": "temporada",  # "temporada" | "postemporada"
     "sheets_endpoint": "",  # URL del Web App de apps-script/nochebuenas-pedidos.gs
-    "cortes": (1, 12, 50, 200),
-    "nombres_escalon": ("Menudeo", "Mayoreo", "Mayoreo Plus", "Proyecto"),
+    # Dueño (2026-12-01): terminó la preventa y cambiaron los costos. 1–11 Menudeo · 12–49 Mayoreo · 50+ se cotiza por
+    # WhatsApp (sin precio publicado). Los productos con "activo": False no salen en el cotizador, la tabla, las preguntas,
+    # los textos ni el schema; se quedan aquí para la próxima temporada.
+    "cortes": (1, 12, 50),
+    "nombres_escalon": ("Menudeo", "Mayoreo", "Pedido grande"),
     "productos": (
-        {"clave": "5", "nombre": 'Maceta 5"', "precios": (105, 75, 69, 65)},
-        {"clave": "6", "nombre": 'Maceta 6"', "precios": (150, 119, 109, 105)},
-        {"clave": "7", "nombre": 'Maceta 7"', "precios": (190, 169, 155, 149)},
-        # Decisión del dueño 2026-11-11: costo $400; por proporción de tamaño saldría ~$310 (abajo del costo), así que va
-        # por costo con los descuentos por escalón de la lista. En existencia.
-        {"clave": "8", "nombre": 'Maceta 8"', "precios": (699, 589, 539, 519)},
-        {"clave": "colgante", "nombre": "Colgante", "precios": (339, 279, 259, 249)},
-        # Dueño 2026-11-22: menudeo 5" $105, 6" $150, 7" $190, 12" $985; mayoreo del 12" baja a $899 para quedar
-        # abajo del menudeo; el resto del mayoreo no cambia.
-        {"clave": "12", "nombre": 'Macetón 12"', "precios": (985, 899, 899, 865), "sobre_pedido": True},
+        {"clave": "4", "nombre": 'Maceta 4"', "precios": (89, 75), "activo": True},
+        {"clave": "5", "nombre": 'Maceta 5"', "precios": (149, 125), "activo": True},
+        {"clave": "6", "nombre": 'Maceta 6"', "precios": (199, 165), "activo": True},
+        {"clave": "7", "nombre": 'Maceta 7"', "precios": (229, 189), "activo": True},
+        {"clave": "8", "nombre": 'Maceta 8"', "precios": (699, 589), "activo": False},
+        {"clave": "colgante", "nombre": "Colgante", "precios": (339, 279), "activo": False},
+        {"clave": "12", "nombre": 'Macetón 12"', "precios": (1195, 995), "activo": False, "sobre_pedido": True},
     ),
     "variedades": ("Roja", "Rosa", "Jaspeada"),
     "variedades_sobre_pedido": ("Rosa", "Jaspeada"),  # decisión del dueño, 2026-11-09
     "zonas": ("Tampico", "Madero", "Altamira", "Recojo en vivero"),
     "tipos_cliente": ("Hogar", "Empresa/regalo", "Restaurante/hotel", "Comercio/plaza", "Gobierno", "Evento/posada", "Iglesia/escuela"),
     "entrega_incluida_desde": 3500,
-    "preventa": {"descuento": 0.05, "hasta": "2026-11-30", "aplica_hasta_escalon": 2},
-    "fecha_limite_mayoreo": "2026-11-30",
-    "entrega_mayoreo_antes": "2026-12-12",
-    "anticipo_pct": 50,  # solo en esta página, por indicación del dueño
-    "ultima_actualizacion": "2026-11-22",
+    "anticipacion": "Pide con 2 a 3 días de anticipación.",
+    "entregas_hasta": "2026-12-24",
+    "ultima_actualizacion": "2026-12-01",
 }
+
+
+def nb_activos():
+    """Productos de Nochebuenas que se venden esta temporada, en su orden."""
+    return tuple(p for p in NOCHEBUENAS["productos"] if p.get("activo", True))
+

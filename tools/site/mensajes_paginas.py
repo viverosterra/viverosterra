@@ -78,7 +78,6 @@ PLANTAS_ESPECIES = {
 # completo. paginas.contexto elige el del modo vigente.
 NOCHEBUENAS = {
     "temporada": "Hola, quiero cotizar Nochebuenas.\nTamaño y cantidad: ___\nColonia de entrega: ___",
-    "preventa": "Hola, quiero apartar Nochebuenas.\nTamaño y cantidad: ___\nColonia de entrega: ___",
     "postemporada": "Hola, avísenme cuando abra la próxima temporada de Nochebuenas.",
 }
 

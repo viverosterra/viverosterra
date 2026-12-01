@@ -1,8 +1,8 @@
 """Contenido de /post/nochebuenas-tampico-madero-mayoreo. Solo datos: la plantilla es plantillas/nochebuenas.py.
 
-Precios, cortes y fechas salen de datos.NOCHEBUENAS. Decisiones del dueño (2026-11-09): sin garantía ni reposición en esta
-página, sin opiniones con nombre (son de otros servicios) y sin "con IVA" (las plantas no llevan IVA). 50% de anticipo solo
-aquí. Página nueva: sin captura previa, por eso PARIDAD va vacío y test_paridad.py la excluye.
+Precios, cortes y fechas salen de datos.NOCHEBUENAS (solo los productos activos: datos.nb_activos()). Decisiones del dueño
+(2026-11-09): sin garantía ni reposición en esta página, sin opiniones con nombre (son de otros servicios) y sin "con IVA" (las
+plantas no llevan IVA). Dueño (2026-12-01): terminó la preventa; 1–11 menudeo, 12–49 mayoreo y 50+ se cotiza por WhatsApp. Página nueva: sin captura previa, por eso PARIDAD va vacío y test_paridad.py la excluye.
 """
 import datos
 import mensajes_paginas
@@ -18,14 +18,13 @@ ANIO = NB["temporada"]
 MENSAJES = mensajes_paginas.NOCHEBUENAS
 MESES = ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre",
          "diciembre")
-PRODUCTO_CHICO = NB["productos"][0]
+ACTIVOS = datos.nb_activos()
+PRODUCTO_CHICO = ACTIVOS[0]
 DESDE_MENUDEO = PRODUCTO_CHICO["precios"][0]
-DESDE_MAYOREO = PRODUCTO_CHICO["precios"][1]
-DESDE_VOLUMEN = min(p["precios"][-1] for p in NB["productos"])
+DESDE_MAYOREO = min(p["precios"][1] for p in ACTIVOS)
 MINIMO_MAYOREO = NB["cortes"][1]
-PIEZAS_PROYECTO = NB["cortes"][-1]
+PIEZAS_GRANDE = NB["cortes"][-1]
 ENTREGA_DESDE = dinero(NB["entrega_incluida_desde"])
-ANTICIPO = f'{NB["anticipo_pct"]}%'
 
 
 def fecha_larga(iso, con_anio=False):
@@ -35,20 +34,25 @@ def fecha_larga(iso, con_anio=False):
     return f"{texto} de {anio}" if con_anio else texto
 
 
-LIMITE_PREVENTA = fecha_larga(NB["preventa"]["hasta"])
-LIMITE_MAYOREO = fecha_larga(NB["fecha_limite_mayoreo"])
-ENTREGA_MAYOREO = fecha_larga(NB["entrega_mayoreo_antes"])
-PIDE_ANTES = f"Pide antes del {LIMITE_MAYOREO}"
-PREGUNTA_CUANDO = "¿Cuándo debo pedir para empresas o posadas?"
-RESPUESTA_CUANDO = (f"La preventa de mayoreo cierra el {LIMITE_MAYOREO} y entregamos antes del {ENTREGA_MAYOREO}. Si ya pasó "
-                    "esa fecha, escríbenos por WhatsApp y te decimos qué hay disponible.")
+ENTREGAS_HASTA = fecha_larga(NB["entregas_hasta"])
+PIDE_ANTES = NB["anticipacion"].rstrip(".")
+PREGUNTA_CUANDO = "¿Cuándo debo pedir?"
+RESPUESTA_CUANDO = f"Con 2 a 3 días de anticipación. Entregamos hasta el {ENTREGAS_HASTA}."
+
+
+def _lista(cosas):
+    return ", ".join(cosas[:-1]) + f" y {cosas[-1]}" if len(cosas) > 1 else "".join(cosas)
+
+
+TAMANOS = _lista([p["nombre"].removeprefix("Maceta ") for p in ACTIVOS if p["nombre"].startswith("Maceta ")])
 
 HERO = next(f for f in FOTOS if f["uso"] == "hero")
 GALERIA = tuple(f for f in FOTOS if f["uso"] != "hero")
-TITULO = f"Nochebuenas en Tampico desde {dinero(DESDE_VOLUMEN)} · Mayoreo {ANIO} | Viveros Terra"
-DESCRIPCION = ('Nochebuena roja, rosa y jaspeada en 5", 6", 7", colgante y macetón. Precio por volumen, factura y entrega en '
-               "Tampico, Madero y Altamira.")
-SUBTITULO = (f"Desde {dinero(DESDE_VOLUMEN)} por pieza en volumen · Factura CFDI · Entrega en Tampico, Madero y Altamira")
+# Dueño (2026-12-01); el título pedido tenía 63 caracteres: sin «en» cabe en 60 (tests/test_titulos.py).
+TITULO = f"Nochebuenas Tampico desde {dinero(DESDE_MAYOREO)} · Mayoreo {ANIO} | Viveros Terra"
+DESCRIPCION = (f"Nochebuena roja, rosa y jaspeada en maceta de {TAMANOS}. Mayoreo desde {MINIMO_MAYOREO} piezas, factura y "
+               "entrega en Tampico, Madero y Altamira.")
+SUBTITULO = (f"Desde {dinero(DESDE_MAYOREO)} por pieza en mayoreo · Factura CFDI · Entrega en Tampico, Madero y Altamira")
 
 META = {
     "title": TITULO,
@@ -69,19 +73,15 @@ FRANJA = (("Desde", str(datos.DESDE), "En Cd. Madero y Tampico"),
           ("Google", datos.GOOGLE, "Calificación pública"),
           ("Factura", datos.FACTURA, "Persona física o moral"),
           ("Entrega", "A domicilio", "Tampico, Madero y Altamira"))
-ETIQUETA = {"codigo": "Nochebuena", "aviso": f"Precios {ANIO}", "nombre": "Por volumen", "antes": "desde",
-            "monto": dinero(DESDE_VOLUMEN), "unidad": "por pieza",
-            "filas": (('Maceta 5", menudeo', dinero(DESDE_MENUDEO)), (f"Mayoreo, {MINIMO_MAYOREO} piezas", dinero(DESDE_MAYOREO)),
-                      (f"{PIEZAS_PROYECTO} piezas o más", dinero(DESDE_VOLUMEN)))}
-ETIQUETA_PREVENTA = dict(ETIQUETA, antes="Precio de referencia, desde")
+ETIQUETA = {"codigo": "Nochebuena", "aviso": f"Precios {ANIO}", "nombre": "Mayoreo", "antes": "desde",
+            "monto": dinero(DESDE_MAYOREO), "unidad": "por pieza",
+            "filas": ((f'{PRODUCTO_CHICO["nombre"]} menudeo', dinero(DESDE_MENUDEO)),
+                      (f"Mayoreo, desde {MINIMO_MAYOREO} piezas", dinero(DESDE_MAYOREO)))}
 # Lema del hero (Entrega A de experiencia): sale de "mismo_precio", sin promesas nuevas.
 LEMA = "Para tu casa, tu negocio o tu posada."
 PORTADAS = {
     "temporada": {"kicker": f"Temporada {ANIO} · Pedidos abiertos", "h1": f"Nochebuenas {ANIO} en Tampico: menudeo y mayoreo",
                   "lema": LEMA, "lede": SUBTITULO, "cta": "Cotizar mi pedido", "wa": "Pedir por WhatsApp"},
-    "preventa": {"kicker": f"Preventa {ANIO} · Apartado abierto", "h1": f"Aparta tus Nochebuenas {ANIO} para tu empresa",
-                 "lede": ("Precios de referencia por volumen · Factura CFDI · Entrega en Tampico, Madero y Altamira"),
-                 "lema": LEMA, "cta": "Apartar mi pedido", "wa": "Apartar por WhatsApp"},
     "postemporada": {"kicker": f"Temporada {ANIO} cerrada · Gracias", "h1": "Nochebuenas en Tampico: cuidados y próxima temporada",
                      "lede": ("Gracias por esta temporada. Aquí siguen los cuidados, las fotos y las preguntas de siempre. "
                               "Te avisamos cuando abra la próxima temporada."),
@@ -91,17 +91,16 @@ AVISO = "Avísame en la próxima temporada"
 
 COTIZADOR = {
     "titulo": "Arma tu pedido y mira el total",
-    "lede": "Agrega tamaños y colores. El precio baja con el total de piezas.",
-    "cta": {"temporada": "Enviar pedido por WhatsApp", "preventa": "Apartar por WhatsApp"},
+    "lede": f"Agrega tamaños y colores. Desde {MINIMO_MAYOREO} piezas aplica el precio de mayoreo.",
+    "cta": {"temporada": "Enviar pedido por WhatsApp"},
     "nota": "Se abre WhatsApp con tu pedido escrito. Tú decides si lo envías.",
 }
 TABLA = {
     "titulo": "Precio por pieza según el total del pedido",
-    "titulo_referencia": "Precios de referencia por pieza",
     "caption": f"Nochebuenas {ANIO}: precio por pieza, en pesos, según el total de piezas del pedido.",
-    "caption_referencia": f"Precios de referencia {ANIO}, en pesos, según el total de piezas del pedido.",
-    "nota": ("Los escalones se calculan con el total del pedido: puedes combinar tamaños y colores. Mismo precio en roja, "
-             "rosa y jaspeada. Rosa y jaspeada, sobre pedido."),
+    "cotizacion": "Cotización",
+    "nota": (f"El mayoreo se calcula con el total del pedido: puedes combinar tamaños y colores. Pedidos de {PIEZAS_GRANDE} "
+             "piezas o más se cotizan por WhatsApp. Mismo precio en roja, rosa y jaspeada."),
 }
 PARA = (
     {"id": "empresas", "titulo": "Empresas y regalos corporativos", "corto": "tu empresa",
@@ -132,9 +131,8 @@ PARA_TITULO = "¿Para quién es este pedido?"
 MINIMO_SUGERIDO = f"Mínimo sugerido: {MINIMO_MAYOREO} piezas"
 GALERIA_TEXTO = {"titulo": "Fotos reales de temporadas anteriores", "lede": "Nochebuena roja. Rosa y jaspeada, sobre pedido y al mismo precio.",
                  # Auditoría por página (2026-11-20): fila de WhatsApp al terminar las fotos, con el mensaje de quien las vio.
-                 "cta": {"temporada": "Pedir Nochebuenas como estas", "preventa": "Apartar Nochebuenas como estas"},
-                 "mensajes": {"temporada": "Hola, vi las fotos de sus Nochebuenas y quiero hacer un pedido.",
-                              "preventa": "Hola, vi las fotos de sus Nochebuenas y quiero apartar un pedido."}}
+                 "cta": {"temporada": "Pedir Nochebuenas como estas"},
+                 "mensajes": {"temporada": "Hola, vi las fotos de sus Nochebuenas y quiero hacer un pedido."}}
 CONFIANZA = {"titulo": "Referencias y factura",
              "sellos": ((datos.GOOGLE, "Calificación pública del vivero"), (datos.FACTURA, "Factura para persona física o moral")),
              "clientes": "Empresas e instituciones que han confiado en Viveros Terra"}
@@ -145,14 +143,13 @@ COMO = {
         {"titulo": "Cotizas en línea", "quien": "tu", "cuando": "En esta página",
          "texto": "Eliges tamaño, color y cantidad. El total se calcula al momento."},
         {"titulo": "Confirmas y apartas por WhatsApp", "quien": "juntos", "cuando": "Al confirmar",
-         "texto": f"Revisamos tu pedido contigo y lo apartas con {ANTICIPO} de anticipo en mayoreo y en precio preventa."},
+         "texto": "Revisamos tu pedido contigo y lo apartas con anticipo."},
         {"titulo": "Recibes en tu domicilio o recoges en el vivero", "quien": "nosotros", "cuando": "En la fecha acordada",
          # SEO fase 2b (mapa §4a): la temporada enlaza el vivero, y el vivero, la temporada.
          "texto": ('Tú eliges. Entregamos en Tampico, Madero y Altamira, o pasas al <a href="/vivero-tampico">vivero en '
                    "Cd. Madero</a>.")},
     ),
-    "fechas": ((NB["preventa"]["hasta"], f"Precio preventa hasta el {LIMITE_PREVENTA}"),
-               (NB["fecha_limite_mayoreo"], f"Mayoreo con entrega antes del {ENTREGA_MAYOREO}: confirma antes del {LIMITE_MAYOREO}")),
+    "fechas": ((NB["entregas_hasta"], f"Entregas hasta el {ENTREGAS_HASTA}. {NB['anticipacion']}"),),
 }
 CUIDADOS = {
     "titulo": "Cuidados en el clima de Tampico",
@@ -167,26 +164,28 @@ CUIDADOS = {
 
 
 def _precios_por_tamano():
-    """Frase generada de datos: menudeo y mayoreo de cada tamaño y el macetón sobre pedido."""
-    regulares = "; ".join(f'{p["nombre"]} {dinero(p["precios"][0])} y {dinero(p["precios"][1])}'
-                          for p in NB["productos"] if not p.get("sobre_pedido"))
-    sobre = next(p for p in NB["productos"] if p.get("sobre_pedido"))
-    return f'Por tamaño, en menudeo y mayoreo: {regulares}. {sobre["nombre"]} sobre pedido, desde {dinero(sobre["precios"][-1])}.'
+    """Frase generada de datos: menudeo y mayoreo de cada tamaño activo."""
+    return "; ".join(f'{p["nombre"]} {dinero(p["precios"][0])} y {dinero(p["precios"][1])}' for p in ACTIVOS)
 
 
-_MAYOREO_5, _MAYOREO_6 = (next(p["precios"][1] for p in NB["productos"] if p["clave"] == clave) for clave in ("5", "6"))
-RESPUESTA_PRECIO = (f"En Viveros Terra, desde {dinero(DESDE_MENUDEO)} la de 5 pulgadas en menudeo y desde {dinero(DESDE_VOLUMEN)} en "
-                    f"pedidos de {PIEZAS_PROYECTO} piezas o más. {_precios_por_tamano()}")
+def _mayoreo(clave):
+    return next(p["precios"][1] for p in ACTIVOS if p["clave"] == clave)
+
+
+_PULGADAS = PRODUCTO_CHICO["nombre"].removeprefix("Maceta ").rstrip('"')
+RESPUESTA_PRECIO = (f"En Viveros Terra, desde {dinero(DESDE_MENUDEO)} la de {_PULGADAS} pulgadas en menudeo y desde "
+                    f"{dinero(DESDE_MAYOREO)} en pedidos de {MINIMO_MAYOREO} piezas o más. Por tamaño, menudeo y mayoreo: "
+                    f"{_precios_por_tamano()}. Pedidos de {PIEZAS_GRANDE} piezas o más se cotizan por WhatsApp.")
 PREGUNTA_PRECIO = "¿Cuánto cuesta una nochebuena en Tampico?"
 PREGUNTAS = (
     (PREGUNTA_PRECIO, RESPUESTA_PRECIO),
     ("¿Desde cuántas piezas es mayoreo?",
-     f'Desde {MINIMO_MAYOREO} piezas, sumando tamaños y colores. {dinero(_MAYOREO_5)} la de 5" y {dinero(_MAYOREO_6)} la de 6".'),
+     f'Desde {MINIMO_MAYOREO} piezas, sumando tamaños y colores. {dinero(_mayoreo(PRODUCTO_CHICO["clave"]))} la de '
+     f'{_PULGADAS}" y {dinero(_mayoreo("6"))} la de 6". Desde {PIEZAS_GRANDE} piezas te cotizamos precio especial.'),
     ("¿Entregan en Madero y Altamira?",
      f"Sí. La entrega va incluida desde {ENTREGA_DESDE} por pedido. Debajo de ese monto, según tu ubicación o colonia y te la cotizamos por WhatsApp."),
     ("¿Facturan?", f"Sí, con {datos.FACTURA}."),
-    # Decisión del dueño (2026-11-21): antes «Lo antes posible…». Las fechas salen de datos.NOCHEBUENAS y la respuesta
-    # sigue siendo cierta después del cierre (las demás fechas de la página se ocultan solas con data-nb-hasta).
+    # Dueño (2026-12-01): sin preventa; anticipación y última fecha de entrega salen de datos.NOCHEBUENAS.
     (PREGUNTA_CUANDO, RESPUESTA_CUANDO),
     ("¿Cuánto dura una nochebuena?", "Bien cuidada, hasta febrero."),
     ("¿Cómo la cuido con el calor de Tampico?",
@@ -196,8 +195,7 @@ PREGUNTAS = (
      "Puede irritar la boca y el estómago. Mantenla fuera de su alcance. Ante síntomas, consulta al veterinario."),
     ("¿Tienen nochebuena rosa y jaspeada?", "Sí, sobre pedido y al mismo precio que la roja."),
 )
-# Preventa: la misma respuesta de precio, rotulada como referencia. Postemporada: solo lo que sigue vigente sin oferta.
-PREGUNTAS_PREVENTA = tuple((q, f"{a} Son precios de referencia.") if q == PREGUNTA_PRECIO else (q, a) for q, a in PREGUNTAS)
+# Postemporada: solo lo que sigue vigente sin oferta.
 PREGUNTAS_POSTEMPORADA = tuple(p for p in PREGUNTAS if p[0] in (
     "¿Cuánto dura una nochebuena?", "¿Cómo la cuido con el calor de Tampico?", "¿Es tóxica para perros y gatos?"))
 FUENTE_MORELOS = ("https://www.elsiglodetorreon.com.mx/noticia/2023/floricultores-alistan-cosecha-de-nochebuena-para-cubrir-"
@@ -222,7 +220,7 @@ CONTENIDO = {
     "migas": pc.migas("Nochebuenas"),
     "portadas": PORTADAS,
     "franja": FRANJA,
-    "etiquetas": {"temporada": ETIQUETA, "preventa": ETIQUETA_PREVENTA},
+    "etiquetas": {"temporada": ETIQUETA},
     "mensajes": MENSAJES,
     "mismo_precio": "Mismo precio en roja, rosa y jaspeada. Rosa y jaspeada, sobre pedido.",
     "aviso": AVISO,
@@ -235,7 +233,7 @@ CONTENIDO = {
     "como": COMO,
     "cuidados": CUIDADOS,
     "faq": {"titulo": "Preguntas frecuentes", "preguntas": PREGUNTAS,
-            "por_modo": {"preventa": PREGUNTAS_PREVENTA, "postemporada": PREGUNTAS_POSTEMPORADA}},
+            "por_modo": {"postemporada": PREGUNTAS_POSTEMPORADA}},
     "datos_planta": DATOS_PLANTA,
     "cierre": CIERRE,
     "jsonld": {"migas": pc.migas_ld("Nochebuenas", RUTA), "negocio": pc.NEGOCIO, "imagen": datos.SITIO + HERO["src"]},

@@ -19,6 +19,7 @@ CLASE_BODY = "vt-pagina vt-nochebuenas"
 SCRIPTS = ("/js/vt-nochebuenas.js",)
 TIPO = "nochebuenas"
 NB = datos.NOCHEBUENAS
+ACTIVOS = datos.nb_activos()  # dueño (2026-12-01): los inactivos no salen en cotizador, tabla, textos ni schema
 CANTIDAD_INICIAL = 1
 PRODUCTO_INICIAL = "6"
 VARIEDAD_INICIAL = "Roja"
@@ -73,12 +74,12 @@ def _opciones(pares, elegido=None):
 
 
 def _precio_inicial():
-    return next(p["precios"][0] for p in NB["productos"] if p["clave"] == PRODUCTO_INICIAL)
+    return next(p["precios"][0] for p in ACTIVOS if p["clave"] == PRODUCTO_INICIAL)
 
 
 def _linea():
     """Fila inicial que vt-nochebuenas.js clona: los <label> envuelven su control, sin id ni for."""
-    productos = _opciones(((p["clave"], p["nombre"]) for p in NB["productos"]), PRODUCTO_INICIAL)
+    productos = _opciones(((p["clave"], p["nombre"]) for p in ACTIVOS), PRODUCTO_INICIAL)
     variedades = _opciones(((v, v) for v in NB["variedades"]), VARIEDAD_INICIAL)
     precio = _precio_inicial()
     return (f'<div class="vt-nb-linea" data-nb-linea><label class="vt-nb-campo"><span>Tamaño</span>'
@@ -105,7 +106,7 @@ def _extras():
             "</div></details>")
 
 
-AVISOS = (("ahorro", "ahorro"), ("preventa", "tag"), ("entrega", ""), ("sobre-pedido", ""), ("proyecto", ""), ("maximo", "alerta"))
+AVISOS = (("ahorro", "ahorro"), ("grande", "tag"), ("entrega", ""), ("sobre-pedido", ""), ("maximo", "alerta"))
 
 
 def _aviso(nombre, tono, extra=""):
@@ -132,7 +133,6 @@ def _ticket(k, modo):
 
 def _cotizador(k, modo, n):
     x = k["cotizador"]
-    atributo_modo = ' data-nb-modo="preventa"' if modo == "preventa" else ""
     hoja = (f'<div class="vt-nb-hoja"><p class="vt-nb-hoja__cab"><span>Nota de pedido</span><span>Viveros Terra</span></p>'
             f'<div class="vt-nb-lineas">{_linea()}</div>'
             '<button type="button" class="vt-btn vt-btn--linea vt-nb-agregar" data-nb-accion="agregar">'
@@ -142,30 +142,34 @@ def _cotizador(k, modo, n):
     # Prueba social bajo el cotizador (Entrega B de experiencia): calificación de Google con su enlace y clientes atendidos
     # (datos.py), fuera de [data-nb-cotizador] (ahí todo objetivo táctil mide 44 px). Sin garantía: Nochebuenas no lleva.
     prueba = c.prueba_cta(dato=f"<b>{esc(datos.CLIENTES)}</b> clientes desde {datos.DESDE}")
-    cuerpo = f'<div class="vt-nb-nota" data-nb-cotizador{atributo_modo}>{hoja}{_ticket(k, modo)}</div>{prueba}'
+    cuerpo = f'<div class="vt-nb-nota" data-nb-cotizador>{hoja}{_ticket(k, modo)}</div>{prueba}'
     return c.bloque(next(n), "Cotizador", "vt-h-cotizador", x["titulo"], cuerpo, lede=x["lede"], tinte=True, id_seccion="cotizador")
 
 
+def _con_precio(i):
+    """El escalón i tiene precio publicado (el último, Pedido grande, se cotiza por WhatsApp)."""
+    return all(i < len(p["precios"]) for p in ACTIVOS)
+
+
 def _encabezado_escalon(i):
-    cortes, nombre = NB["cortes"], NB["nombres_escalon"][i]
-    if i == len(cortes) - 1:
-        rango = f"{cortes[i]}+"
-    else:
-        rango = f"{cortes[i]}–{cortes[i + 1] - 1}" + (" pzas" if i == 0 else "")
-    return f'<th scope="col">{rango}<small>{nombre}</small></th>'
+    cortes = NB["cortes"]
+    rango = f"{cortes[i]}+ pzas" if i == len(cortes) - 1 else f"{cortes[i]}–{cortes[i + 1] - 1} pzas"
+    nombre = f'<small>{NB["nombres_escalon"][i]}</small>' if _con_precio(i) else ""
+    return f'<th scope="col">{rango}{nombre}</th>'
 
 
-def _fila_precio(p):
+def _fila_precio(p, cotizacion):
     aviso = "<small>Sobre pedido</small>" if p.get("sobre_pedido") else ""
-    celdas = "".join(f"<td>{c.dinero(x)}</td>" for x in p["precios"])
+    celdas = "".join(f"<td>{c.dinero(p['precios'][i])}</td>" if i < len(p["precios"]) else f"<td>{cotizacion}</td>"
+                     for i in range(len(NB["cortes"])))
     return f'<tr><th scope="row">{esc(p["nombre"])}{aviso}</th>{celdas}</tr>'
 
 
 def _tabla(k, modo, n):
-    x, referencia = k["tabla"], modo == "preventa"
-    titulo, caption = (x["titulo_referencia"], x["caption_referencia"]) if referencia else (x["titulo"], x["caption"])
+    x = k["tabla"]
+    titulo, caption = x["titulo"], x["caption"]
     columnas = "".join(_encabezado_escalon(i) for i in range(len(NB["cortes"])))
-    filas = "".join(_fila_precio(p) for p in NB["productos"])
+    filas = "".join(_fila_precio(p, x["cotizacion"]) for p in ACTIVOS)
     tabla = (f'<table class="vt-tabla vt-nb-tabla"><caption>{caption}</caption><thead><tr>'
              f'<th scope="col">Tamaño</th>{columnas}</tr></thead><tbody>{filas}</tbody></table>')
     return c.bloque(next(n), "Precios", "vt-h-precios", titulo, tabla + f'<p class="vt-nb-nota-tabla">{x["nota"]}</p>', id_seccion="precios")
@@ -173,7 +177,7 @@ def _tabla(k, modo, n):
 
 def _item_para(x, i, k):
     p = k["para"]
-    limite = NB["fecha_limite_mayoreo"]
+    limite = NB["entregas_hasta"]
     enlace = (f'<a class="vt-nb-para__wa" data-cta="{TIPO}:para-{x["id"]}" href="{_wa(x["mensaje"])}" target="_blank" rel="noopener">'
               f'{WA_GLIFO}Cotizar para {x["corto"]}<span class="vt-flecha" aria-hidden="true">→</span></a>')
     return (f'<li class="vt-nb-para__item"><span class="vt-nb-para__n" aria-hidden="true">{i:02d}</span>'
@@ -240,9 +244,6 @@ def _cierre(k, modo):
     titulo, lede = (x["titulo_postemporada"], x["lede_postemporada"]) if cerrada else (x["titulo"], x["lede"])
     if cerrada:
         acciones = f'<div class="vt-cta">{_boton_wa(k["mensajes"][modo], f"{TIPO}:cierre", k["aviso"], "vt-btn vt-btn--wa")}</div>'
-    elif modo == "preventa":
-        acciones = (f'<div class="vt-cta">{_boton_wa(k["mensajes"][modo], f"{TIPO}:cierre", k["portadas"][modo]["wa"], "vt-btn vt-btn--wa")}'
-                    f'{c.boton_tel(f"{TIPO}:cierre")}</div>')
     else:
         acciones = c.fila_cta(k["mensajes"][modo], TIPO, "cierre")
     return (f'<section class="vt-cierre" aria-labelledby="vt-cierre-titulo"><div class="vt-wrap vt-cierre__grid"><div>'
@@ -262,7 +263,7 @@ def _barra(texto):
 def _disponibilidad(p, modo):
     if modo == "postemporada":
         return "OutOfStock"
-    if modo == "preventa" or p.get("sobre_pedido"):
+    if p.get("sobre_pedido"):
         return "PreOrder"
     return "InStock"
 
@@ -278,7 +279,7 @@ def _producto(p, modo, url, j):
     negocio = {"@id": j["negocio"]}
     disponibilidad = f"{CONTEXTO}/{_disponibilidad(p, modo)}"
     ofertas = [{"@type": "Offer", "price": precio, "priceCurrency": "MXN", "availability": disponibilidad, "url": url,
-                "eligibleQuantity": _cantidad(i)} for i, precio in enumerate(p["precios"])]
+                "eligibleQuantity": _cantidad(i)} for i, precio in enumerate(p["precios"])]  # sin oferta en Pedido grande
     return {"@type": "Product", "@id": f'{url}#nochebuena-{p["clave"]}', "name": f'Nochebuena {p["nombre"]}',
             "description": f'Nochebuena {p["nombre"]} en roja, rosa o jaspeada, en Tampico, Madero y Altamira.',
             "image": j["imagen"], "category": "Plantas de temporada",
@@ -296,13 +297,13 @@ def _grafo(k, modo):
     pagina = {"@type": "WebPage", "@id": url, "url": url, "name": meta["title"], "inLanguage": "es-MX", "about": negocio,
               "publisher": negocio, "dateModified": NB["ultima_actualizacion"], "breadcrumb": {"@id": migas}, "mainEntity": {"@id": faq},
               "primaryImageOfPage": {"@type": "ImageObject", "url": j["imagen"]}}
-    return [empresa, pagina, *(_producto(p, modo, url, j) for p in NB["productos"]),
+    return [empresa, pagina, *(_producto(p, modo, url, j) for p in ACTIVOS),
             {**c.faq_jsonld(_preguntas_de(k, modo)), "@id": faq}, {**j["migas"], "@id": migas}]
 
 
 def _config(modo):
     """JSON que lee el cotizador: el bloque de datos.py y el número de WhatsApp. "<" escapado: nunca cierra el <script>."""
-    texto = json.dumps(dict(NB, modo=modo, wa=datos.TELEFONO_WA), ensure_ascii=False, separators=(",", ":"))
+    texto = json.dumps(dict(NB, productos=ACTIVOS, modo=modo, wa=datos.TELEFONO_WA), ensure_ascii=False, separators=(",", ":"))
     return '<script type="application/json" id="nb-config">' + texto.replace("<", "\\u003c") + "</script>"
 
 

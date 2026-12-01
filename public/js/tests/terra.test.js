@@ -413,58 +413,7 @@ test('fuera de horario el texto queda exactamente igual; al cerrar se retira el 
   assert.ok(!p.el.clases.has('is-abierto'));
 });
 
-// ---------- Entrega 2: días de preventa en el banner y select_content de la home ----------
-const { diasHasta, textoPreventa, preventa } = require('../terra.js');
-
-test('diasHasta cuenta días de calendario con la fecha de México, no la de UTC', () => {
-  assert.strictEqual(diasHasta(new Date('2026-11-09T18:00:00Z'), '2026-11-30'), 21);
-  assert.strictEqual(diasHasta(new Date('2026-11-29T18:00:00Z'), '2026-11-30'), 1);
-  assert.strictEqual(diasHasta(new Date('2026-11-30T18:00:00Z'), '2026-11-30'), 0);
-  // 2026-12-01T03:00Z todavía es 30 de noviembre a las 21:00 en México: sigue siendo el último día.
-  assert.strictEqual(diasHasta(new Date('2026-12-01T03:00:00Z'), '2026-11-30'), 0);
-  assert.strictEqual(diasHasta(new Date('2026-12-01T06:00:00Z'), '2026-11-30'), -1);
-  assert.strictEqual(diasHasta(new Date('2026-12-28T18:00:00Z'), '2027-01-02'), 5);
-  for (const malo of ['', null, '30/11/2026', '2026-13-40x']) assert.strictEqual(diasHasta(new Date('2026-11-09T18:00:00Z'), malo), null);
-  assert.strictEqual(diasHasta(new Date('no es fecha'), '2026-11-30'), null);
-});
-
-test('diasHasta con la fecha del build: reloj atrasado no cuenta y nunca hay más días que del build a la fecha', () => {
-  assert.strictEqual(diasHasta(new Date('2026-11-09T18:00:00Z'), '2026-11-30', '2026-11-09'), 21);
-  assert.strictEqual(diasHasta(new Date('2026-11-08T18:00:00Z'), '2026-11-30', '2026-11-09'), null);
-  assert.strictEqual(diasHasta(new Date('2025-11-25T18:00:00Z'), '2026-11-30', '2026-11-09'), null);
-  assert.strictEqual(diasHasta(new Date('2026-11-25T18:00:00Z'), '2026-11-30', '2026-11-09'), 5);
-  assert.strictEqual(diasHasta(new Date('2026-12-02T18:00:00Z'), '2026-11-30', '2026-11-09'), -2);
-  // Un build ilegible no bloquea: se cuenta como sin fecha de build.
-  assert.strictEqual(diasHasta(new Date('2026-11-25T18:00:00Z'), '2026-11-30', 'ayer'), 5);
-});
-
-test('textoPreventa: fecha de cierre, último día y nada después', () => {
-  // Auditoría de la home (2026-11-19): «faltan 11 días» no decía si empezaba o terminaba; ahora dice la fecha.
-  // Sin el " · " inicial: en escritorio lo pone el CSS; en celular la frase sustituye al renglón de precios.
-  assert.strictEqual(textoPreventa(21, '2026-11-30'), 'Preventa hasta el 30 de noviembre');
-  assert.strictEqual(textoPreventa(1, '2026-12-01'), 'Preventa hasta el 1 de diciembre');
-  assert.strictEqual(textoPreventa(2, 'fecha rara'), 'Preventa abierta');
-  assert.strictEqual(textoPreventa(0, '2026-11-30'), 'Último día de preventa');
-  assert.strictEqual(textoPreventa(-1, '2026-11-30'), '');
-  for (const raro of [null, undefined, NaN, 2.5, '3', Infinity]) assert.strictEqual(textoPreventa(raro, '2026-11-30'), '', String(raro));
-});
-
-test('preventa escribe el texto en cada [data-vt-hasta]; la fecha llega del HTML, no de terra.js', () => {
-  const span = { textContent: '', getAttribute: (n) => ({ 'data-vt-hasta': '2026-11-30', 'data-vt-build': '2026-11-09' }[n] || null) };
-  const doc = { querySelectorAll: (s) => (s === '[data-vt-hasta]' ? [span] : []) };
-  preventa(doc, new Date('2026-11-09T18:00:00Z'));
-  assert.strictEqual(span.textContent, 'Preventa hasta el 30 de noviembre');
-  // Reloj del cliente atrasado (antes de la fecha del build): no se muestra nada.
-  preventa(doc, new Date('2026-10-01T18:00:00Z'));
-  assert.strictEqual(span.textContent, '');
-  preventa(doc, new Date('2026-11-20T18:00:00Z'));
-  assert.strictEqual(span.textContent, 'Preventa hasta el 30 de noviembre');
-  preventa(doc, new Date('2026-12-05T18:00:00Z'));
-  assert.strictEqual(span.textContent, '');
-  const fuente = fs.readFileSync(path.join(__dirname, '..', 'terra.js'), 'utf8');
-  assert.doesNotMatch(fuente, /20\d\d-\d\d-\d\d/);
-});
-
+// ---------- Entrega 2: select_content de la home ----------
 test('el banner de Nochebuenas y "Calcula tu patio" mandan select_content con su item_id', () => {
   const ctx = { tipo: 'home', servicio: 'general' };
   assert.deepStrictEqual(evento(enlace({ href: '/post/nochebuenas-tampico-madero-mayoreo', 'data-cta': 'home:banner-nochebuenas' }), ctx),

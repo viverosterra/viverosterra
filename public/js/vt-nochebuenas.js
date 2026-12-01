@@ -5,16 +5,18 @@
 (function (root) {
   'use strict';
   const MAX_CANTIDAD = 9999;
-  const MAX_FALTAN = 4; // el nudge solo aparece si el siguiente escalón está a 4 piezas o menos
+  const MAX_FALTAN = 4; // el nudge solo aparece de 8 a 11 piezas: el mayoreo está a 4 piezas o menos
   const RECOJO = 'Recojo en vivero';
   const PREFIJO_SHEETS = 'https://script.google.com/macros/s/';
   const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
   const MAX_LINEAS = 12;
   const VENTANA_DUPLICADO_MS = 10000; // un segundo clic idéntico no se registra dos veces en Sheets; WhatsApp sí abre
   const ESCRITORIO = '(min-width: 1024px)';
-  const textoPreventa = (cfg) => `Precio preventa: apartando con ${cfg.anticipo_pct}% de anticipo`;
   const TEXTO_SOBRE_PEDIDO = 'Sobre pedido · sujeto a disponibilidad';
-  const TEXTO_PROYECTO = 'Precio proyecto: te confirmamos disponibilidad y fecha de entrega';
+  // Dueño (2026-12-01): desde el último corte (50 piezas) no hay precio publicado; se cotiza por WhatsApp.
+  const TEXTO_GRANDE = 'Pedido grande: te cotizamos precio especial por WhatsApp';
+  const CTA_NORMAL = 'Enviar pedido por WhatsApp';
+  const CTA_GRANDE = 'Pedir cotización por WhatsApp';
   const LINEA_NUEVA = Object.freeze({ clave: '6', variedad: 'Roja', cantidad: 1 });
 
   const dinero = (n) => '$' + Math.round(n).toLocaleString('es-MX');
@@ -45,57 +47,50 @@
   const totalPiezas = (lineas) => lineas.reduce((suma, l) => suma + l.cantidad, 0);
   const escalonDe = (piezas, cortes) => cortes.reduce((actual, corte, i) => (piezas >= corte ? i : actual), -1);
   const importe = (lineas, cfg, escalon) => lineas.reduce((suma, l) => suma + l.cantidad * productoDe(cfg, l.clave).precios[escalon], 0);
-  const descuentoDe = (subtotal, cfg) => Math.round(subtotal * cfg.preventa.descuento);
-  const aplicaPreventa = (escalon, cfg, hoy) => hoy <= cfg.preventa.hasta && escalon >= 0 && escalon <= cfg.preventa.aplica_hasta_escalon;
+  // El escalón tiene precio publicado para todas las líneas (Pedido grande no lo tiene: se cotiza).
+  const conPrecio = (lineas, cfg, escalon) => escalon >= 0 && lineas.every((l) => productoDe(cfg, l.clave).precios[escalon] !== undefined);
 
-  function lineaCotizada(l, cfg, escalon) {
+  function lineaCotizada(l, cfg, escalon, grande) {
     const producto = productoDe(cfg, l.clave);
-    const precio = producto.precios[escalon];
+    const precio = grande ? null : producto.precios[escalon];
     return { clave: l.clave, nombre: producto.nombre, variedad: l.variedad, cantidad: l.cantidad, precio,
-      subtotal: l.cantidad * precio,
+      subtotal: grande ? 0 : l.cantidad * precio,
       sobrePedido: Boolean(producto.sobre_pedido) || (cfg.variedades_sobre_pedido || []).includes(l.variedad) };
   }
 
-  function cotizar(lineas, cfg, hoy) {
+  function cotizar(lineas, cfg) {
     const validas = normalizar(lineas, cfg);
     const piezas = totalPiezas(validas);
     const escalon = escalonDe(piezas, cfg.cortes);
-    const cotizadas = validas.map((l) => lineaCotizada(l, cfg, escalon));
-    const subtotal = importe(validas, cfg, escalon);
-    const preventa = aplicaPreventa(escalon, cfg, hoy);
-    const descuento = preventa ? descuentoDe(subtotal, cfg) : 0;
-    const total = subtotal - descuento;
-    return { piezas, escalon, nombreEscalon: cfg.nombres_escalon[escalon] || '', lineas: cotizadas, subtotal, preventa, descuento,
-      total, ahorro: importe(validas, cfg, 0) - subtotal, proyecto: escalon === cfg.cortes.length - 1,
-      haySobrePedido: cotizadas.some((l) => l.sobrePedido) };
+    const grande = validas.length > 0 && !conPrecio(validas, cfg, escalon);
+    const cotizadas = validas.map((l) => lineaCotizada(l, cfg, escalon, grande));
+    const total = grande ? 0 : importe(validas, cfg, escalon);
+    return { piezas, escalon, nombreEscalon: cfg.nombres_escalon[escalon] || '', lineas: cotizadas, total,
+      ahorro: grande ? 0 : importe(validas, cfg, 0) - total, grande, haySobrePedido: cotizadas.some((l) => l.sobrePedido) };
   }
 
-  function textoNudge(n) {
-    const inicio = `Te ${n.faltan === 1 ? 'falta' : 'faltan'} ${piezasTexto(n.faltan)} para precio ${n.nombre}`;
-    if (n.diferencia > 0) return `${inicio}: por ${dinero(n.diferencia)} más te llevas ${n.objetivo} y ahorras ${dinero(n.ahorro)}`;
-    if (n.diferencia < 0) return `${inicio}: te llevas ${n.objetivo}, pagas ${dinero(-n.diferencia)} menos y ahorras ${dinero(n.ahorro)}`;
-    return `${inicio}: por el mismo total te llevas ${n.objetivo} y ahorras ${dinero(n.ahorro)}`;
-  }
+  const textoNudge = (n) => `Te ${n.faltan === 1 ? 'falta' : 'faltan'} ${piezasTexto(n.faltan)} para precio de ${n.nombre.toLowerCase()}: ahorras ${dinero(n.ahorro)}`;
 
-  function nudge(lineas, cfg, hoy) {
-    const actual = cotizar(lineas, cfg, hoy);
+  // Solo invita a subir a un escalón con precio publicado (de menudeo a mayoreo); a Pedido grande no.
+  function nudge(lineas, cfg) {
+    const actual = cotizar(lineas, cfg);
     const objetivo = cfg.cortes[actual.escalon + 1];
-    if (actual.escalon < 0 || objetivo === undefined) return null;
+    if (actual.escalon < 0 || actual.grande || objetivo === undefined) return null;
     const faltan = objetivo - actual.piezas;
     if (faltan > MAX_FALTAN) return null;
     const validas = normalizar(lineas, cfg);
     const ampliadas = validas.map((l, i) => (i === validas.length - 1 ? { ...l, cantidad: l.cantidad + faltan } : l));
-    const siguiente = cotizar(ampliadas, cfg, hoy);
-    const sinSubir = importe(ampliadas, cfg, actual.escalon);
-    const ahorro = sinSubir - (actual.preventa ? descuentoDe(sinSubir, cfg) : 0) - siguiente.total;
-    // Al llegar a Proyecto se pierde la preventa: si eso no conviene, no se ofrece el nudge.
+    const siguiente = cotizar(ampliadas, cfg);
+    if (siguiente.grande) return null;
+    const ahorro = importe(ampliadas, cfg, actual.escalon) - siguiente.total;
     if (ahorro <= 0) return null;
     const datos = { faltan, nombre: cfg.nombres_escalon[actual.escalon + 1], objetivo, diferencia: siguiente.total - actual.total, ahorro };
     return { ...datos, texto: textoNudge(datos) };
   }
 
-  function entrega(total, zona, cfg) {
+  function entrega(total, zona, cfg, grande) {
     if (zona === RECOJO) return null;
+    if (grande) return { incluida: true, texto: 'Entrega incluida' }; // 50 piezas pasan de sobra el mínimo de entrega
     const faltan = cfg.entrega_incluida_desde - total;
     if (faltan <= 0) {
       return { incluida: true, texto: zona ? 'Entrega incluida'
@@ -119,25 +114,24 @@
   }
 
   function mensaje(cot, extras, cfg) {
-    const verbo = cfg.modo === 'preventa' ? 'Quiero apartar' : 'Quiero cotizar';
     const entregaTexto = [extras.zona, fechaCorta(extras.fecha), extras.factura ? 'Requiero factura' : ''].filter(Boolean).join(' · ');
+    // Pedido grande: las líneas y las piezas, sin precios, y al final la petición de precio especial.
+    const lineas = cot.grande ? cot.lineas.map((l) => `• ${descripcion(l)}`) : cot.lineas.map((l) => lineaMensaje(l, cfg, cot.escalon));
     return [
-      `Hola Viveros Terra 🌺 ${verbo} Nochebuenas ${cfg.temporada}:`,
-      ...cot.lineas.map((l) => lineaMensaje(l, cfg, cot.escalon)),
-      cot.descuento ? `Subtotal: ${dinero(cot.subtotal)}` : '',
-      cot.descuento ? `Descuento preventa (${Math.round(cfg.preventa.descuento * 100)}%): −${dinero(cot.descuento)}` : '',
+      `Hola Viveros Terra 🌺 Quiero cotizar Nochebuenas ${cfg.temporada}:`,
+      ...lineas,
       // El nombre del escalón es vocabulario interno: el mensaje del cliente dice piezas y total (Entrega B de experiencia).
-      `Total: ${piezasTexto(cot.piezas)} · Total estimado: ${dinero(cot.total)}`,
-      cot.preventa ? textoPreventa(cfg) : '',
+      cot.grande ? `Total: ${piezasTexto(cot.piezas)}` : `Total: ${piezasTexto(cot.piezas)} · Total estimado: ${dinero(cot.total)}`,
       entregaTexto ? `Entrega: ${entregaTexto}` : '',
       extras.tipo ? `Tipo de cliente: ${extras.tipo}` : '',
+      cot.grande ? `Es un pedido de ${cfg.cortes[cfg.cortes.length - 1]}+ piezas, ¿me cotizan precio especial?` : '',
     ].filter(Boolean).join('\n');
   }
 
   function registro(cot, extras, cfg, ubicacion) {
     const utm = new URLSearchParams(ubicacion.search || '');
     return { lineas: cot.lineas.map(descripcion).join(' | '), piezas: cot.piezas, escalon: cot.nombreEscalon, total: cot.total,
-      preventa: cot.preventa, zona: extras.zona || '', fecha_deseada: extras.fecha || '', tipo_cliente: extras.tipo || '',
+      zona: extras.zona || '', fecha_deseada: extras.fecha || '', tipo_cliente: extras.tipo || '',
       factura: Boolean(extras.factura), origen: ubicacion.pathname || '', utm_source: utm.get('utm_source') || '',
       utm_medium: utm.get('utm_medium') || '', utm_campaign: utm.get('utm_campaign') || '' };
   }
@@ -156,11 +150,11 @@
   // Antes de usar el cotizador invita; después muestra el total. Dentro del cotizador lleva al ticket. Fuera del cotizador,
   // con pedido (Entrega B de experiencia), la barra manda el pedido escrito por WhatsApp (whatsapp: su enlace).
   function textoBarra(cot, usado, dentro, cfg, whatsapp) {
-    const verbo = cfg.modo === 'preventa' ? 'Apartar' : 'Cotizar';
-    if (!usado || !cot.piezas) return { texto: `${verbo} mi pedido`, href: '#cotizador' };
-    if (dentro) return { texto: `${piezasTexto(cot.piezas)} · ${dinero(cot.total)} · Ver total`, href: '#nb-ticket' };
-    if (whatsapp) return { texto: `${cfg.modo === 'preventa' ? 'Apartar' : 'Enviar'} mi pedido · ${dinero(cot.total)}`, href: whatsapp };
-    return { texto: `${verbo} · ${dinero(cot.total)}`, href: '#cotizador' };
+    if (!usado || !cot.piezas) return { texto: 'Cotizar mi pedido', href: '#cotizador' };
+    const monto = cot.grande ? 'Precio especial' : dinero(cot.total);
+    if (dentro) return { texto: `${piezasTexto(cot.piezas)} · ${monto} · Ver ${cot.grande ? 'pedido' : 'total'}`, href: '#nb-ticket' };
+    if (whatsapp) return { texto: cot.grande ? 'Pedir cotización' : `Enviar mi pedido · ${monto}`, href: whatsapp };
+    return { texto: `Cotizar · ${monto}`, href: '#cotizador' };
   }
 
   // Rango de piezas del escalón i ("1 a 11 piezas", "200 piezas o más"): lo que el cliente ve en vez del nombre interno.
@@ -170,7 +164,11 @@
     const hasta = cfg.cortes[i + 1];
     return hasta === undefined ? `${desde} piezas o más` : `${desde} a ${hasta - 1} piezas`;
   }
-  const precioAplicado = (cot, cfg) => (cot.nombreEscalon ? `${cot.nombreEscalon} (${rangoEscalon(cot.escalon, cfg)})` : '—');
+  // Pedido grande va corto («Pedido grande (50+)»): el rango completo no cabe en el ticket a 360 px.
+  const precioAplicado = (cot, cfg) => {
+    if (!cot.nombreEscalon) return '—';
+    return cot.grande ? `${cot.nombreEscalon} (${cfg.cortes[cot.escalon]}+)` : `${cot.nombreEscalon} (${rangoEscalon(cot.escalon, cfg)})`;
+  };
 
   /* ---------- Interfaz ---------- */
 
@@ -206,8 +204,8 @@
     let i = 0;
     filas.forEach((fila, n) => {
       const linea = normalizar([leerLinea(fila)], cfg).length > 0 ? cot.lineas[i++] : null;
-      escribir(fila, 'subtotal', dinero(linea ? linea.subtotal : 0));
-      escribir(fila, 'unitario', linea ? `${linea.cantidad} × ${dinero(linea.precio)}` : '');
+      escribir(fila, 'subtotal', linea && cot.grande ? 'Por cotizar' : dinero(linea ? linea.subtotal : 0));
+      escribir(fila, 'unitario', linea && !cot.grande ? `${linea.cantidad} × ${dinero(linea.precio)}` : '');
       rotular(fila, n + 1);
       fila.querySelector('[data-nb-accion="quitar"]').hidden = filas.length === 1;
     });
@@ -218,19 +216,20 @@
 
   function pintarResumen(caja, cot, sugerencia, zona, cfg) {
     const conPiezas = cot.piezas > 0;
-    const envio = conPiezas ? entrega(cot.total, zona, cfg) : null;
+    const envio = conPiezas ? entrega(cot.total, zona, cfg, cot.grande) : null;
     const hayMaximo = filasDe(caja).some((fila) => entero(campo(fila, 'cantidad').value) >= MAX_CANTIDAD);
     escribir(caja, 'piezas', piezasTexto(cot.piezas));
-    escribir(caja, 'total', dinero(cot.total));
+    escribir(caja, 'total', cot.grande ? 'Por cotizar' : dinero(cot.total));
+    const moneda = caja.querySelector('[data-nb-o="total"]');
+    const unidad = moneda && moneda.parentElement && moneda.parentElement.nextElementSibling;
+    if (unidad) unidad.hidden = cot.grande; // sin «MXN» junto a «Por cotizar»
     escribir(caja, 'escalon', precioAplicado(cot, cfg));
-    escribir(caja, 'desglose', cot.descuento ? `Subtotal ${dinero(cot.subtotal)} · Preventa −${dinero(cot.descuento)}` : '');
     escribir(caja, 'vacio', conPiezas ? '' : 'Agrega al menos 1 pieza');
     escribir(caja, 'ahorro', cot.ahorro > 0 ? `Ahorras ${dinero(cot.ahorro)} vs. menudeo` : '');
     escribir(caja, 'nudge', sugerencia ? sugerencia.texto : '');
-    escribir(caja, 'preventa', cot.preventa ? textoPreventa(cfg) : '');
+    escribir(caja, 'grande', cot.grande ? TEXTO_GRANDE : '');
     escribir(caja, 'entrega', envio ? envio.texto : '');
     escribir(caja, 'sobre-pedido', cot.haySobrePedido ? TEXTO_SOBRE_PEDIDO : '');
-    escribir(caja, 'proyecto', cot.proyecto ? TEXTO_PROYECTO : '');
     escribir(caja, 'maximo', hayMaximo ? `Máximo ${MAX_CANTIDAD.toLocaleString('es-MX')} por línea; para más, escríbenos` : '');
     const subir = caja.querySelector('[data-nb-accion="subir"]');
     subir.hidden = !sugerencia;
@@ -239,6 +238,8 @@
 
   // Sin piezas el href apunta al propio cotizador: un enlace de WhatsApp contaría como generate_lead en terra.js aunque no navegue.
   function pintarCta(cta, cot, extras, cfg) {
+    const rotulo = cta.lastChild; // el texto va después del glifo de WhatsApp
+    if (rotulo && rotulo.nodeType === 3) rotulo.textContent = cot.grande ? CTA_GRANDE : CTA_NORMAL;
     if (!cot.piezas) {
       cta.setAttribute('href', '#cotizador');
       cta.setAttribute('aria-disabled', 'true');
@@ -266,9 +267,9 @@
   }
 
   // Suma las piezas que faltan a la última línea con piezas, la misma que usa el nudge.
-  function subirAlCorte(caja, cfg, hoy, cta) {
+  function subirAlCorte(caja, cfg, cta) {
     const filas = filasDe(caja);
-    const sugerencia = nudge(filas.map(leerLinea), cfg, hoy);
+    const sugerencia = nudge(filas.map(leerLinea), cfg);
     const ultima = filas.filter((f) => normalizar([leerLinea(f)], cfg).length > 0).pop();
     if (!sugerencia || !ultima) return;
     ponerCantidad(ultima, entero(campo(ultima, 'cantidad').value) + sugerencia.faltan);
@@ -306,7 +307,7 @@
       else { enlaceBarra.removeAttribute('target'); enlaceBarra.removeAttribute('rel'); }
       // El encabezado también lleva el pedido escrito (window.VTBarra de terra.js); sin pedido vuelve al suyo.
       if (win.VTBarra) {
-        if (usado && cot.piezas && whatsapp) win.VTBarra.prestar('nochebuenas', whatsapp, `${cfg.modo === 'preventa' ? 'Apartar' : 'Enviar'} mi pedido`);
+        if (usado && cot.piezas && whatsapp) win.VTBarra.prestar('nochebuenas', whatsapp, cot.grande ? 'Pedir cotización' : 'Enviar mi pedido');
         else win.VTBarra.soltar('nochebuenas');
       }
       barra.hidden = vistos.hero || vistos.ticket || foco || (vistos.cotizador && !(usado && cot.piezas));
@@ -339,7 +340,7 @@
   }
 
   function iniciar(doc, win, caja, cfgJson) {
-    const cfg = Object.freeze({ ...cfgJson, modo: caja.dataset.nbModo || cfgJson.modo });
+    const cfg = Object.freeze({ ...cfgJson });
     const cta = caja.querySelector('a[data-cta="nochebuenas:cotizador"]');
     const barra = crearBarra(doc, win, cfg);
     const evento = (nombre, params) => { if (typeof win.gtag === 'function') win.gtag('event', nombre, params); };
@@ -349,8 +350,7 @@
 
     function leerEstado() {
       const lineas = filasDe(caja).map(leerLinea);
-      const hoy = hoyMX(new win.Date());
-      return { lineas, hoy, cot: cotizar(lineas, cfg, hoy), sugerencia: nudge(lineas, cfg, hoy), extras: leerExtras(caja) };
+      return { lineas, cot: cotizar(lineas, cfg), sugerencia: nudge(lineas, cfg), extras: leerExtras(caja) };
     }
 
     function actualizar() {
@@ -366,7 +366,7 @@
     caja.addEventListener('click', (e) => {
       const boton = e.target.closest('[data-nb-accion]');
       if (!boton) return;
-      if (boton.dataset.nbAccion === 'subir') subirAlCorte(caja, cfg, leerEstado().hoy, cta);
+      if (boton.dataset.nbAccion === 'subir') subirAlCorte(caja, cfg, cta);
       else aplicarAccion(caja, boton);
       alCambiar();
     });

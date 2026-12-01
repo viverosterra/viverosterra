@@ -153,14 +153,19 @@ class DatosTest(unittest.TestCase):
 
     def test_nochebuenas_cortes_y_productos(self):
         nb = datos.NOCHEBUENAS
-        self.assertEqual(nb["cortes"], (1, 12, 50, 200))
-        self.assertEqual(len(nb["nombres_escalon"]), len(nb["cortes"]))
-        self.assertEqual([p["clave"] for p in nb["productos"]], ["5", "6", "7", "8", "colgante", "12"])
+        # Dueño (2026-12-01): 1–11 menudeo, 12–49 mayoreo y 50+ Pedido grande (sin precio: se cotiza por WhatsApp).
+        self.assertEqual(nb["cortes"], (1, 12, 50))
+        self.assertEqual(nb["nombres_escalon"], ("Menudeo", "Mayoreo", "Pedido grande"))
+        self.assertEqual([p["clave"] for p in nb["productos"]], ["4", "5", "6", "7", "8", "colgante", "12"])
+        self.assertEqual([p["clave"] for p in datos.nb_activos()], ["4", "5", "6", "7"])
+        self.assertEqual({p["clave"]: p["precios"] for p in datos.nb_activos()},
+                         {"4": (89, 75), "5": (149, 125), "6": (199, 165), "7": (229, 189)})
         for producto in nb["productos"]:
             with self.subTest(producto=producto["clave"]):
-                self.assertEqual(len(producto["precios"]), len(nb["cortes"]))
+                self.assertEqual(len(producto["precios"]), len(nb["cortes"]) - 1)
                 self.assertEqual(list(producto["precios"]), sorted(producto["precios"], reverse=True))
         self.assertEqual([p["clave"] for p in nb["productos"] if p.get("sobre_pedido")], ["12"])
+        self.assertNotIn("preventa", nb)
 
     def test_festivos_y_horario_para_abierto_ahora(self):
         """terra.js lee el horario y los festivos de los data-* del HTML: salen de aquí, con lunes = 1."""
@@ -171,7 +176,6 @@ class DatosTest(unittest.TestCase):
     def test_fecha_de_la_version_es_un_dato_fijo_y_no_la_del_dia(self):
         """data-vt-build sale de aquí: si fuera date.today(), el build dejaría de ser idempotente."""
         self.assertRegex(datos.ACTUALIZADO, r"^20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$")
-        self.assertLessEqual(datos.ACTUALIZADO, datos.NOCHEBUENAS["preventa"]["hasta"])
         fuente = (Path(__file__).resolve().parents[1] / "datos.py").read_text(encoding="utf-8")
         self.assertNotRegex(fuente, r"^\s*(?:import datetime|from datetime)|\.today\(\)(?!:)")
 

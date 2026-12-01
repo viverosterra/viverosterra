@@ -603,40 +603,16 @@ class PlantillasNavegadorTest(unittest.TestCase):
                 }).map((e) => e.tagName + ' ' + getComputedStyle(e).opacity)"""), [])
                 self.assertTrue(page.locator('#medidor [data-vt-campo="largo"]').is_visible())
 
-    def test_home_dias_de_preventa_en_el_banner_solo_donde_caben(self):
-        """Desde 1024 px el banner agrega los días que faltan al renglón de precios; abajo de eso la frase sustituye a
-        los precios (solo si hay texto) y el banner no crece. Con el reloj del cliente antes del build, nada."""
-        hasta = datos.NOCHEBUENAS["preventa"]["hasta"]
-        precios = "Desde $105 en menudeo y desde $65 por volumen"
-        casos = ((f"{hasta}T18:00:00Z", "Último día de preventa"), ("2026-11-09T18:00:00Z", "Preventa hasta el 30 de noviembre"),
-                 ("2026-11-29T18:00:00Z", "Preventa hasta el 30 de noviembre"), ("2026-12-05T18:00:00Z", ""),
-                 ("2026-10-20T18:00:00Z", ""))
-        for instante, texto in casos:
-            page = self.pagina_a_la_hora(1440, 900, instante)
-            span = page.locator("[data-vt-hasta]")
-            with self.subTest(instante=instante):
-                self.assertEqual(span.text_content(), texto)
-                self.assertEqual(span.is_visible(), bool(texto))
-                self.assertEqual(page.locator(".vt-navidad__precios").inner_text(), precios)
-                # El " · " entre precios y días lo pone el CSS, solo cuando hay texto.
-                self.assertEqual(span.evaluate("e => getComputedStyle(e, '::before').content"),
-                                 '" · "' if texto else "none")
-        altos = {}
-        for ancho in (320, 375, 768):
-            for instante in ("2026-11-09T18:00:00Z", "2026-12-05T18:00:00Z"):
-                page = self.pagina_a_la_hora(ancho, 812, instante)
-                con_dias = instante.startswith("2026-11")
-                with self.subTest(ancho=ancho, instante=instante):
-                    self.assertEqual(page.locator(".vt-navidad__txt > span").inner_text(),
-                                     "Preventa hasta el 30 de noviembre" if con_dias else precios)
-                    self.assertEqual(page.locator(".vt-navidad__precios").is_visible(), not con_dias)
-                altos.setdefault(ancho, []).append(page.locator(".vt-navidad").bounding_box()["height"])
-        for ancho, (con_dias, sin_dias) in altos.items():
-            self.assertLessEqual(con_dias, sin_dias, ancho)
-        escritorio = self.pagina_a_la_hora(1024, 800, "2026-11-09T18:00:00Z")
-        sin = self.pagina_a_la_hora(1024, 800, "2026-12-05T18:00:00Z")
-        self.assertEqual(escritorio.locator(".vt-navidad").bounding_box()["height"],
-                         sin.locator(".vt-navidad").bounding_box()["height"])
+    def test_home_banner_de_nochebuenas_sin_dias_de_preventa(self):
+        """Dueño (2026-12-01): terminó la preventa; el banner dice el precio de mayoreo y ya no cuenta días."""
+        for ancho in (320, 375, 768, 1024, 1440):
+            page = self.pagina_a_la_hora(ancho, 812, "2026-12-01T18:00:00Z")
+            with self.subTest(ancho=ancho):
+                self.assertEqual(page.locator("[data-vt-hasta]").count(), 0)
+                self.assertEqual(page.locator(".vt-navidad__precios").inner_text(), "Desde $75 en mayoreo")
+                self.assertTrue(page.locator(".vt-navidad__precios").is_visible())
+                caja = page.locator(".vt-navidad").bounding_box()
+                self.assertLessEqual(caja["x"] + caja["width"], ancho)
 
     def test_home_resenas_y_medicion_del_banner_y_del_ancla(self):
         page = self.pagina(375, 812)

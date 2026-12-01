@@ -7,15 +7,14 @@ const vm = require('node:vm');
 const RUTA_GS = path.join(__dirname, '..', 'nochebuenas-pedidos.gs');
 const NOMBRE_HOJA = 'Pedidos Nochebuenas 2026';
 const INICIO = Date.UTC(2026, 10, 9, 18, 0, 0);
-const ENCABEZADOS = ['fecha_hora', 'lineas', 'piezas', 'escalon', 'total', 'preventa', 'zona', 'fecha_deseada',
+const ENCABEZADOS = ['fecha_hora', 'lineas', 'piezas', 'escalon', 'total', 'zona', 'fecha_deseada',
   'tipo_cliente', 'factura', 'origen', 'utm_source', 'utm_medium', 'utm_campaign'];
 
 const pedido = (cambios = {}) => ({
   lineas: '12 × Maceta 6" Roja | 4 × Maceta 7" Rosa',
   piezas: 16,
   escalon: 'Mayoreo',
-  total: 2104,
-  preventa: false,
+  total: 2736,
   zona: 'Madero',
   fecha_deseada: '2026-11-28',
   tipo_cliente: 'Restaurante/hotel',
@@ -118,14 +117,14 @@ function assertRechazado(cuerpo) {
   assert.strictEqual(datos().length, 0);
 }
 
-test('una fila válida trae las 14 columnas en orden', () => {
+test('una fila válida trae las 13 columnas en orden', () => {
   const { enviar, datos } = cargar();
   assert.strictEqual(enviar(pedido()), 'ok');
   assert.strictEqual(datos().length, 1);
   const [fecha, ...resto] = datos()[0];
-  assert.strictEqual(datos()[0].length, 14);
+  assert.strictEqual(datos()[0].length, 13);
   assert.strictEqual(new Date(fecha).getTime(), INICIO);
-  assert.deepStrictEqual(resto, ['12 × Maceta 6" Roja | 4 × Maceta 7" Rosa', 16, 'Mayoreo', 2104, 'no', 'Madero', '2026-11-28',
+  assert.deepStrictEqual(resto, ['12 × Maceta 6" Roja | 4 × Maceta 7" Rosa', 16, 'Mayoreo', 2736, 'Madero', '2026-11-28',
     'Restaurante/hotel', 'sí', '/post/nochebuenas-tampico-madero-mayoreo', 'facebook', 'cpc', 'nochebuenas']);
 });
 
@@ -136,7 +135,7 @@ test('los campos opcionales pueden venir vacíos o no venir', () => {
   assert.strictEqual(enviar(sin('fecha_deseada')), 'ok');
   assert.strictEqual(enviar(sin('tipo_cliente')), 'ok');
   assert.strictEqual(datos().length, 4);
-  assert.strictEqual(datos()[1][6], '');
+  assert.strictEqual(datos()[1][5], '');
 });
 
 test('crea la hoja y escribe los encabezados una sola vez', () => {
@@ -154,10 +153,10 @@ for (const signo of ['=', '+', '-', '@']) {
   test(`fórmula con ${signo} en origen queda como texto`, () => {
     const { enviar, datos } = cargar();
     assert.strictEqual(enviar(pedido({ origen: formula })), 'ok');
-    assert.strictEqual(datos()[0][10], `'${formula}`);
+    assert.strictEqual(datos()[0][9], `'${formula}`);
   });
   test(`fórmula con ${signo} en lineas se rechaza`, () => assertRechazado(pedido({ lineas: formula })));
-  for (const [campo, columna] of [['utm_source', 11], ['utm_medium', 12], ['utm_campaign', 13]]) {
+  for (const [campo, columna] of [['utm_source', 10], ['utm_medium', 11], ['utm_campaign', 12]]) {
     test(`fórmula con ${signo} en ${campo} queda vacía`, () => {
       const { enviar, datos } = cargar();
       assert.strictEqual(enviar(pedido({ [campo]: formula })), 'ok');
@@ -169,31 +168,31 @@ for (const signo of ['=', '+', '-', '@']) {
 test('un UTM válido que empieza con guion sigue neutralizado', () => {
   const { enviar, datos } = cargar();
   assert.strictEqual(enviar(pedido({ utm_source: '-abc.1_x' })), 'ok');
-  assert.strictEqual(datos()[0][11], "'-abc.1_x");
+  assert.strictEqual(datos()[0][10], "'-abc.1_x");
 });
 
 for (const prefijo of [' ', '   ', '\n', '\t', '\r\n ', '\u0000', ' ']) {
   test(`fórmula tras el prefijo ${JSON.stringify(prefijo)} también queda como texto`, () => {
     const { enviar, datos } = cargar();
     assert.strictEqual(enviar(pedido({ origen: `${prefijo}=1+1` })), 'ok');
-    assert.strictEqual(datos()[0][10], "'=1+1");
+    assert.strictEqual(datos()[0][9], "'=1+1");
   });
 }
 
 test('recorta el origen largo, aplana sus saltos de línea y vacía el UTM demasiado largo', () => {
   const { enviar, datos } = cargar();
   assert.strictEqual(enviar(pedido({ origen: 'a\nb'.repeat(300), utm_source: 'x'.repeat(101), utm_medium: 'x'.repeat(100) })), 'ok');
-  assert.strictEqual(datos()[0][10].length, 200);
-  assert.ok(!/[\r\n\t]/.test(datos()[0][10]));
-  assert.strictEqual(datos()[0][11], '');
-  assert.strictEqual(datos()[0][12].length, 100);
+  assert.strictEqual(datos()[0][9].length, 200);
+  assert.ok(!/[\r\n\t]/.test(datos()[0][9]));
+  assert.strictEqual(datos()[0][10], '');
+  assert.strictEqual(datos()[0][11].length, 100);
 });
 
 for (const [nombre, lineas, piezas] of [
   ['lineas sin el formato', 'dos plantas rojas', 2],
   ['producto desconocido', '2 × Maceta 9" Roja', 2],
   ['variedad desconocida', '2 × Maceta 6" Azul', 2],
-  ['separador equivocado', '1 × Maceta 6" Roja, 1 × Colgante Rosa', 2],
+  ['separador equivocado', '1 × Maceta 6" Roja, 1 × Maceta 4" Rosa', 2],
   ['cantidad en cero', '0 × Maceta 6" Roja', 0],
   ['cantidad de cinco cifras', '10000 × Maceta 6" Roja', 10000],
 ]) {
@@ -202,14 +201,20 @@ for (const [nombre, lineas, piezas] of [
 
 test('acepta todos los productos y variedades del catálogo', () => {
   const { enviar, datos } = cargar();
-  const lineas = '1 × Maceta 5" Roja | 1 × Maceta 7" Jaspeada | 1 × Colgante Rosa | 1 × Macetón 12" Roja';
-  assert.strictEqual(enviar(pedido({ lineas, piezas: 4, escalon: 'Menudeo', total: 1822 })), 'ok');
+  const lineas = '1 × Maceta 4" Roja | 1 × Maceta 5" Rosa | 1 × Maceta 6" Jaspeada | 1 × Maceta 7" Roja';
+  assert.strictEqual(enviar(pedido({ lineas, piezas: 4, escalon: 'Menudeo', total: 666 })), 'ok');
   assert.strictEqual(datos()[0][1], lineas);
+});
+
+test('rechaza tamaños que no se venden esta temporada', () => {
+  for (const lineas of ['1 × Maceta 8" Roja', '1 × Colgante Roja', '1 × Macetón 12" Roja']) {
+    assertRechazado(pedido({ lineas, piezas: 1, escalon: 'Menudeo', total: 100 }));
+  }
 });
 
 test('rechaza piezas que no igualan la suma de las líneas', () => assertRechazado(pedido({ piezas: 17 })));
 
-for (const [piezas, correcto, incorrecto] of [[11, 'Menudeo', 'Mayoreo'], [12, 'Mayoreo', 'Menudeo'], [50, 'Mayoreo Plus', 'Mayoreo'], [200, 'Proyecto', 'Mayoreo Plus']]) {
+for (const [piezas, correcto, incorrecto] of [[11, 'Menudeo', 'Mayoreo'], [12, 'Mayoreo', 'Menudeo'], [49, 'Mayoreo', 'Pedido grande'], [50, 'Pedido grande', 'Mayoreo']]) {
   const lineas = `${piezas} × Maceta 6" Roja`;
   test(`${piezas} piezas: acepta ${correcto} y rechaza ${incorrecto}`, () => {
     const { enviar, datos } = cargar();
@@ -220,10 +225,10 @@ for (const [piezas, correcto, incorrecto] of [[11, 'Menudeo', 'Mayoreo'], [12, '
 }
 
 test('rechaza un total mayor que piezas por el precio máximo', () => {
-  const lineas = '2 × Macetón 12" Roja';
+  const lineas = '2 × Maceta 7" Roja';
   const { enviar, datos } = cargar();
-  assert.strictEqual(enviar(pedido({ lineas, piezas: 2, escalon: 'Menudeo', total: 1970 })), 'ok');
-  assert.strictEqual(enviar(pedido({ lineas, piezas: 2, escalon: 'Menudeo', total: 1971 })), 'error');
+  assert.strictEqual(enviar(pedido({ lineas, piezas: 2, escalon: 'Menudeo', total: 458 })), 'ok');
+  assert.strictEqual(enviar(pedido({ lineas, piezas: 2, escalon: 'Menudeo', total: 459 })), 'error');
   assert.strictEqual(datos().length, 1);
 });
 
@@ -233,7 +238,7 @@ test('no guarda campos fuera del contrato, como nombre o teléfono', () => {
   const texto = JSON.stringify(filas());
   assert.ok(!texto.includes('Persona Prueba'));
   assert.ok(!texto.includes('8330000000'));
-  assert.strictEqual(datos()[0].length, 14);
+  assert.strictEqual(datos()[0].length, 13);
 });
 
 for (const [nombre, cambios] of [
@@ -268,7 +273,7 @@ test('sin postData no truena ni agrega fila', () => {
   assert.strictEqual(datos().length, 0);
 });
 
-for (const campo of [['preventa', 5], ['factura', 9]]) {
+for (const campo of [['factura', 8]]) {
   test(`${campo[0]} acepta booleanos reales`, () => {
     const { enviar, datos } = cargar();
     enviar(pedido({ [campo[0]]: true }));

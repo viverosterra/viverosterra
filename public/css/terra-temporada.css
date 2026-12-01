@@ -11,12 +11,8 @@
 .vt-temporada .vt-navidad__centro{fill:var(--vt-navidad)}
 .vt-temporada .vt-navidad__txt{flex:1;min-width:0;display:grid;gap:1px;font-size:var(--vt-text-xs);line-height:1.25}
 .vt-temporada .vt-navidad__txt b{font-size:var(--vt-text-sm);line-height:1.2}
-/* los días de preventa (terra.js): desde 1024 px siguen a los precios; abajo de eso los sustituyen (solo si hay texto)
-   para que el banner no crezca */
 .vt-temporada .vt-navidad__estado,.vt-temporada .vt-navidad__mas{display:none}
-@media (max-width:1023px){.vt-temporada .vt-navidad__txt:has(.vt-navidad__hasta:not(:empty)) .vt-navidad__precios{display:none}}
-/* Antes de que terra.js escriba los días que faltan, el renglón de precios ocupa el mismo renglón único (cortado con
-   puntos suspensivos si no cabe): al llegar la frase el banner no cambia de alto ni empuja la portada (CLS). */
+/* En celular el renglón de precios ocupa un solo renglón (cortado con puntos suspensivos si no cabe). */
 @media (max-width:1023px){.vt-temporada .vt-navidad__txt>span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}}
 .vt-temporada .vt-navidad__cta{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:var(--vt-radius-tag);background:var(--vt-bone);color:var(--vt-navidad);font-size:var(--vt-text-sm);font-weight:700;white-space:nowrap}
 .vt-temporada .vt-navidad__flecha{transition:transform var(--vt-duration-fast) var(--vt-ease-out)}
@@ -30,7 +26,6 @@
   .vt-temporada .vt-navidad__estado,.vt-temporada .vt-navidad__mas{display:inline}
   .vt-temporada .vt-navidad__cta{padding:0 18px;font-size:var(--vt-text-base)}
 }
-@media (min-width:1024px){.vt-temporada .vt-navidad__hasta:not(:empty)::before{content:" · "}}
 @media (prefers-reduced-motion:reduce){.vt-temporada .vt-navidad__flecha{transition:none}.vt-temporada .vt-navidad:hover .vt-navidad__flecha{transform:none}}
 /* Auditoría de la home (2026-11-19): la portada con pliegue descuenta el banner (64 px y su filete) para que el botón
    principal siga completo en la primera pantalla del celular. */

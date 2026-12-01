@@ -118,9 +118,9 @@ class DatosTest(unittest.TestCase):
             f"costal ${P['tierra_negra_costal']}", "a granel $1,500 por m³",
             "camión de 5 m³ $3,500, camión de 8 m³ $5,200, camión de 14 m³ $8,000",
             f"${P['marmol_saco']} el saco, {datos.MARMOL_CONDICION}",
-            f"maceta de 5\" a ${NB['productos'][0]['precios'][0]} por pieza al menudeo y desde "
-            f"${NB['productos'][0]['precios'][-1]} en pedidos de {NB['cortes'][-1]} piezas o más",
-            "Precio de preventa: 5% menos en pedidos de menos de 200 piezas confirmados a más tardar el 30 de noviembre de 2026",
+            'Nochebuenas 2026, por pieza en menudeo y en mayoreo (desde 12 piezas, sumando tamaños y colores): Maceta 4" $89 y $75; '
+            'Maceta 5" $149 y $125; Maceta 6" $199 y $165; Maceta 7" $229 y $189. Pedidos de 50 piezas o más se cotizan por '
+            "WhatsApp. Pide con 2 a 3 días de anticipación. Entregas hasta el 24 de diciembre de 2026.",
         ):
             with self.subTest(frase=frase):
                 self.assertIn(frase, LLMS)

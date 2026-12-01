@@ -14,15 +14,16 @@ FOTOS = (
         "rotulo": "Nochebuena roja",
         "uso": "hero",
     },
-    # Maceta 8" (fotos del dueño, 2026-11-11): recorte, contraste y nitidez suaves; sin cambiar la planta.
+    # Fotos del dueño (2026-11-11), de maceta 8: recorte, contraste y nitidez suaves; sin cambiar la planta. Dueño (2026-12-01):
+    # la maceta 8 no se vende esta temporada, así que el pie y el texto alternativo no dicen el tamaño; las fotos no cambian.
     {
         "id": "maceta-8",
         "src": "/img/nochebuenas/nochebuena-roja-maceta-8-tampico-800.webp",
         "srcset": "/img/nochebuenas/nochebuena-roja-maceta-8-tampico-800.webp 800w, /img/nochebuenas/nochebuena-roja-maceta-8-tampico-1200.webp 1200w",
         "ancho": 800,
         "alto": 800,
-        "alt": "Nochebuena roja de maceta de 8 pulgadas, frondosa, sobre tezontle en el invernadero",
-        "rotulo": 'Maceta 8", nochebuena roja',
+        "alt": "Nochebuena roja en maceta, frondosa, sobre tezontle en el invernadero",
+        "rotulo": "Nochebuena roja en maceta",
         "uso": "galeria",
     },
     {
@@ -31,8 +32,8 @@ FOTOS = (
         "srcset": "/img/nochebuenas/nochebuena-roja-maceta-8-hilera-tampico-800.webp 800w, /img/nochebuenas/nochebuena-roja-maceta-8-hilera-tampico-1200.webp 1200w",
         "ancho": 800,
         "alto": 600,
-        "alt": "Hilera de nochebuenas rojas de maceta de 8 pulgadas en el invernadero",
-        "rotulo": 'Macetas 8" en hilera',
+        "alt": "Hilera de nochebuenas rojas en maceta en el invernadero",
+        "rotulo": "Nochebuenas rojas en hilera",
         "uso": "galeria",
     },
     {
