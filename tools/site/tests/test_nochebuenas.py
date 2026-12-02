@@ -129,6 +129,18 @@ class ContenidoVisibleTest(unittest.TestCase):
                 self.assertNotIn(frase, html.unescape(re.sub(r'<script type="application/json" id="nb-config">.*?</script>', "",
                                                              self.html, flags=re.S)).replace("proyectos", ""))
 
+    def test_el_precio_final_se_confirma_sin_espantar(self):
+        """Dueño (2026-12-02): el total es un estimado; se dice junto a la decisión (cotizador, pasos, tabla y preguntas)."""
+        for frase in ("Total estimado", "Confirmar por WhatsApp",
+                      "Te confirmamos precio final, existencia y entrega antes de que pagues. Se abre WhatsApp con tu pedido escrito.",
+                      "¿El total del cotizador es el precio final?", "Es un estimado con los precios publicados."):
+            with self.subTest(frase=frase):
+                self.assertIn(frase, self.visible)
+        portada = texto(self.main[:self.main.index("</section>")]).lower()
+        for frase in ("estimado", "precio final", "sujeto"):
+            self.assertNotIn(frase, portada)
+        self.assertNotRegex(self.visible.lower(), r"sujetos? a cambio|sin previo aviso")
+
     def test_sin_otros_esquemas_de_pago(self):
         for patron in (r"\b30\s?%", r"\b40\s?%", r"\bresto\b"):
             with self.subTest(patron=patron):
@@ -171,7 +183,8 @@ class ContenidoVisibleTest(unittest.TestCase):
         self.assertEqual(filas, ['Maceta 4" $89 $75 Cotización', 'Maceta 5" $149 $125 Cotización',
                                  'Maceta 6" $199 $165 Cotización', 'Maceta 7" $229 $189 Cotización'])
         self.assertIn("El mayoreo se calcula con el total del pedido: puedes combinar tamaños y colores. Pedidos de 50 piezas o "
-                      "más se cotizan por WhatsApp. Mismo precio en roja, rosa y jaspeada.", self.visible)
+                      "más se cotizan por WhatsApp. Mismo precio en roja, rosa y jaspeada. "
+                      "Precios al 1 de diciembre de 2026. Te confirmamos el final por WhatsApp.", self.visible)
 
     def test_preguntas_literales(self):
         for frase in ("En Viveros Terra, desde $89 la de 4 pulgadas en menudeo y desde $75 en pedidos de 12 piezas o más. Por tamaño, "
@@ -196,7 +209,7 @@ class ContenidoVisibleTest(unittest.TestCase):
         self.assertNotIn(contenido.PREGUNTA_CUANDO, [q for q, _a in contenido.PREGUNTAS_POSTEMPORADA])
 
     def test_como_funciona_y_fechas_que_se_ocultan(self):
-        for frase in ("Cotizas en línea", "Confirmas y apartas por WhatsApp", "Revisamos tu pedido contigo y lo apartas con anticipo.",
+        for frase in ("Cotizas en línea", "Confirmas y apartas por WhatsApp", "Te confirmamos precio final, existencia y entrega. Al apartar con tu anticipo, el precio ya no cambia.",
                       "Recibes en tu domicilio o recoges en el vivero"):
             with self.subTest(frase=frase):
                 self.assertIn(frase, self.visible)
@@ -244,7 +257,7 @@ class ContenidoVisibleTest(unittest.TestCase):
     def test_cierre_con_contacto_y_actualizacion(self):
         cierre = self.main[self.main.index("vt-cierre-titulo"):]
         plano = texto(cierre)
-        for frase in (datos.DOMICILIO_COMPLETO, datos.HORARIO, "Última actualización: 1 de diciembre de 2026"):
+        for frase in (datos.DOMICILIO_COMPLETO, datos.HORARIO, "Última actualización: 2 de diciembre de 2026"):
             with self.subTest(frase=frase):
                 self.assertIn(frase, plano)
         self.assertIn(datos.MAPS_URL, cierre)

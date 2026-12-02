@@ -89,18 +89,23 @@ PORTADAS = {
 }
 AVISO = "Avísame en la próxima temporada"
 
+# Dueño (2026-12-02): el total del cotizador es un estimado y el precio final se confirma por WhatsApp. Se dice como un
+# servicio («te confirmamos antes de que pagues»), no como advertencia, y nunca en la portada. Al dar el anticipo el precio
+# queda fijo (confirmado por el dueño).
+PRECIO_FIJO = "Al apartar con tu anticipo, el precio ya no cambia."
 COTIZADOR = {
     "titulo": "Arma tu pedido y mira el total",
     "lede": f"Agrega tamaños y colores. Desde {MINIMO_MAYOREO} piezas aplica el precio de mayoreo.",
-    "cta": {"temporada": "Enviar pedido por WhatsApp"},
-    "nota": "Se abre WhatsApp con tu pedido escrito. Tú decides si lo envías.",
+    "cta": {"temporada": "Confirmar por WhatsApp"},
+    "nota": "Te confirmamos precio final, existencia y entrega antes de que pagues. Se abre WhatsApp con tu pedido escrito.",
 }
 TABLA = {
     "titulo": "Precio por pieza según el total del pedido",
     "caption": f"Nochebuenas {ANIO}: precio por pieza, en pesos, según el total de piezas del pedido.",
     "cotizacion": "Cotización",
     "nota": (f"El mayoreo se calcula con el total del pedido: puedes combinar tamaños y colores. Pedidos de {PIEZAS_GRANDE} "
-             "piezas o más se cotizan por WhatsApp. Mismo precio en roja, rosa y jaspeada."),
+             "piezas o más se cotizan por WhatsApp. Mismo precio en roja, rosa y jaspeada. "
+             f"Precios al {fecha_larga(NB['precios_al'], con_anio=True)}. Te confirmamos el final por WhatsApp."),
 }
 PARA = (
     {"id": "empresas", "titulo": "Empresas y regalos corporativos", "corto": "tu empresa",
@@ -143,7 +148,7 @@ COMO = {
         {"titulo": "Cotizas en línea", "quien": "tu", "cuando": "En esta página",
          "texto": "Eliges tamaño, color y cantidad. El total se calcula al momento."},
         {"titulo": "Confirmas y apartas por WhatsApp", "quien": "juntos", "cuando": "Al confirmar",
-         "texto": "Revisamos tu pedido contigo y lo apartas con anticipo."},
+         "texto": f"Te confirmamos precio final, existencia y entrega. {PRECIO_FIJO}"},
         {"titulo": "Recibes en tu domicilio o recoges en el vivero", "quien": "nosotros", "cuando": "En la fecha acordada",
          # SEO fase 2b (mapa §4a): la temporada enlaza el vivero, y el vivero, la temporada.
          "texto": ('Tú eliges. Entregamos en Tampico, Madero y Altamira, o pasas al <a href="/vivero-tampico">vivero en '
@@ -182,6 +187,9 @@ PREGUNTAS = (
     ("¿Desde cuántas piezas es mayoreo?",
      f'Desde {MINIMO_MAYOREO} piezas, sumando tamaños y colores. {dinero(_mayoreo(PRODUCTO_CHICO["clave"]))} la de '
      f'{_PULGADAS}" y {dinero(_mayoreo("6"))} la de 6". Desde {PIEZAS_GRANDE} piezas te cotizamos precio especial.'),
+    ("¿El total del cotizador es el precio final?",
+     "Es un estimado con los precios publicados. Por WhatsApp te confirmamos precio final, existencia y entrega antes de que "
+     f"pagues. {PRECIO_FIJO}"),
     ("¿Entregan en Madero y Altamira?",
      f"Sí. La entrega va incluida desde {ENTREGA_DESDE} por pedido. Debajo de ese monto, según tu ubicación o colonia y te la cotizamos por WhatsApp."),
     ("¿Facturan?", f"Sí, con {datos.FACTURA}."),

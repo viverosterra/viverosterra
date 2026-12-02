@@ -75,14 +75,16 @@ test('mensaje con el formato del dueño', () => {
 • 6 × Maceta 5" Rosa: $149 c/u → $125 c/u por volumen = $750
 Total: 26 piezas · Total estimado: $4,146
 Entrega: Madero · 18 dic · Requiero factura
-Tipo de cliente: Restaurante/hotel`);
+Tipo de cliente: Restaurante/hotel
+¿Me confirman el precio final, la existencia y la entrega?`);
 });
 test('mensaje sin datos opcionales y sin preventa', () => {
   const texto = nb.mensaje(nb.cotizar([L('6',1)],cfg),{},cfg);
   assert.strictEqual(texto,
 `Hola Viveros Terra 🌺 Quiero cotizar Nochebuenas 2026:
 • 1 × Maceta 6" Roja: $199 c/u = $199
-Total: 1 pieza · Total estimado: $199`);
+Total: 1 pieza · Total estimado: $199
+¿Me confirman el precio final, la existencia y la entrega?`);
   assert.doesNotMatch(texto, /preventa|anticipo/i);
 });
 test('los importes de las líneas suman el total', () => {

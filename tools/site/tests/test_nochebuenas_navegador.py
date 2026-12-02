@@ -114,7 +114,7 @@ class NochebuenasNavegadorTest(unittest.TestCase):
         self.assertNotIn("$", href.split("text=", 1)[1])
         self.assertIn("Es un pedido de 50+ piezas, ¿me cotizan precio especial?", href)
         self.poner(page, 0, "6", 12)
-        expect(cta).to_have_text("Enviar pedido por WhatsApp")
+        expect(cta).to_have_text("Confirmar por WhatsApp")
 
     def test_doce_de_seis(self):
         page = self.abrir(self.contexto())
@@ -138,7 +138,8 @@ class NochebuenasNavegadorTest(unittest.TestCase):
         self.assertEqual(self.salida(page, "entrega"), "Entrega incluida")
         href = unquote(page.locator(CTA).get_attribute("href"))
         for parte in ('16 × Maceta 6" Roja', '4 × Maceta 7" Jaspeada', '6 × Maceta 5" Rosa',
-                      "Total: 26 piezas · Total estimado: $4,146", "Entrega: Madero · Requiero factura"):
+                      "Total: 26 piezas · Total estimado: $4,146", "Entrega: Madero · Requiero factura",
+                      "¿Me confirman el precio final, la existencia y la entrega?"):
             with self.subTest(parte=parte):
                 self.assertIn(parte, href)
 
