@@ -24,14 +24,12 @@ _FLOR = ('<svg class="vt-navidad__flor" viewBox="-16 -16 32 32" aria-hidden="tru
 
 def _banner_temporada(t):
     """Banner navideño, primero en <main>; todo el banner enlaza a la página de temporada. Vacío fuera de temporada.
-    El <span data-vt-hasta> sale vacío: terra.js escribe los días que faltan de preventa (solo días); en celular esa
-    frase sustituye al renglón de precios (terra-temporada.css) para que el banner no crezca."""
+    Dueño (2026-12-01): sin preventa, el banner ya no cuenta días."""
     if not t:
         return ""
     return (f'<aside class="vt-navidad-x" aria-label="{t["aviso"]}"><a class="vt-navidad" data-cta="{TIPO}:banner-nochebuenas" '
             f'href="{t["href"]}">{_FLOR}<span class="vt-navidad__txt"><b>{t["titulo"]}<span class="vt-navidad__estado"> · '
             f'{t["estado"]}</span></b><span><span class="vt-navidad__precios">{t["texto"]}</span>'
-            f'<span class="vt-navidad__hasta" data-vt-hasta="{t["hasta"]}" data-vt-build="{datos.ACTUALIZADO}"></span>'
             f'</span></span><span class="vt-navidad__cta">'
             f'Ver<span class="vt-navidad__mas"> nochebuenas</span><span class="vt-navidad__flecha" aria-hidden="true">→</span>'
             '</span></a></aside>')

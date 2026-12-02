@@ -23,7 +23,6 @@ DESCRIPCION_MIN, DESCRIPCION_MAX = 70, 155
 _APROBADO = "Título y descripción aprobados por el dueño (semana del 2026-11-09): no se tocan en la fase 0."
 EXCEPCIONES_LARGO = {
     "/": _APROBADO,
-    datos.NOCHEBUENAS["ruta"]: _APROBADO,
     # Los cinco artículos que esperaban su fusión ya no existen: SEO fase 2c (301 en vercel.json).
 }
 MATERIALES_H1 = {

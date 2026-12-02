@@ -24,9 +24,13 @@ NB = datos.NOCHEBUENAS
 RUTA = NB["ruta"]
 URL = datos.SITIO + RUTA
 RAIZ = paginas.PUBLIC.parent
-TITULO = "Nochebuenas en Tampico desde $65 · Mayoreo 2026 | Viveros Terra"
-DESCRIPCION = ('Nochebuena roja, rosa y jaspeada en 5", 6", 7", colgante y macetón. Precio por volumen, factura y entrega en '
+ACTIVOS = datos.nb_activos()
+# Dueño (2026-12-01): el título pedido tenía 63 caracteres; sin «en» cabe en 60.
+TITULO = "Nochebuenas Tampico desde $75 · Mayoreo 2026 | Viveros Terra"
+DESCRIPCION = ('Nochebuena roja, rosa y jaspeada en maceta de 4", 5", 6" y 7". Mayoreo desde 12 piezas, factura y entrega en '
                "Tampico, Madero y Altamira.")
+# Dueño (2026-12-01): lo que ya no se dice en la página (preventa terminada; 8", colgante y macetón sin venta esta temporada).
+RETIRADAS = ("preventa", "$65", "Proyecto", "200+", "30 de noviembre", "Mayoreo Plus", 'Maceta 8"', "Colgante", "Macetón")
 PROHIBIDAS = ("gratis", "gratuit", "sin costo", "sin cargo", "garantia", "garantía", "garantias", "garantías", "reponemos", "reposición", "con iva", "oasis", "paraíso",
               "mágico", "transformar", "increíble", "espectacular", "sueño", "más vendido")
 NOMBRES_OPINIONES = ("Carlos Herrera", "María Fernanda Ruiz", "Raúl Sánchez", "Adriana Morales")
@@ -98,7 +102,7 @@ class ContenidoVisibleTest(unittest.TestCase):
 
     def test_hero_literal(self):
         for frase in ("Temporada 2026 · Pedidos abiertos", "Nochebuenas 2026 en Tampico: menudeo y mayoreo",
-                      "Desde $65 por pieza en volumen · Factura CFDI · Entrega en Tampico, Madero y Altamira",
+                      "Desde $75 por pieza en mayoreo · Factura CFDI · Entrega en Tampico, Madero y Altamira",
                       "Cotizar mi pedido"):
             with self.subTest(frase=frase):
                 self.assertIn(frase, self.visible)
@@ -118,6 +122,13 @@ class ContenidoVisibleTest(unittest.TestCase):
             with self.subTest(palabra=palabra):
                 self.assertNotIn(palabra, minusculas)
 
+    def test_sin_lo_retirado_el_1_de_diciembre(self):
+        for frase in RETIRADAS:
+            with self.subTest(frase=frase):
+                self.assertNotIn(frase, self.visible)
+                self.assertNotIn(frase, html.unescape(re.sub(r'<script type="application/json" id="nb-config">.*?</script>', "",
+                                                             self.html, flags=re.S)).replace("proyectos", ""))
+
     def test_sin_otros_esquemas_de_pago(self):
         for patron in (r"\b30\s?%", r"\b40\s?%", r"\bresto\b"):
             with self.subTest(patron=patron):
@@ -134,7 +145,8 @@ class ContenidoVisibleTest(unittest.TestCase):
     def test_etiqueta_del_hero_muestra_la_condicion_en_una_fila(self):
         portada = self.main[:self.main.index("</section>")]
         filas = [texto(f) for f in re.findall(r'<p class="vt-etiqueta__fila">.*?</p>', portada, re.S)]
-        self.assertEqual(filas, ['Maceta 5", menudeo $105', "Mayoreo, 12 piezas $75", "200 piezas o más $65"])
+        self.assertEqual(filas, ['Maceta 4" menudeo $89', "Mayoreo, desde 12 piezas $75"])
+        self.assertIn("$75", texto(portada))
         self.assertNotIn("vt-etiqueta__nota", portada)
 
     def test_sin_opiniones_con_nombre(self):
@@ -154,26 +166,22 @@ class ContenidoVisibleTest(unittest.TestCase):
         tabla = re.search(r"<table\b.*?</table>", self.main, re.S).group(0)
         self.assertIn("<caption>", tabla)
         encabezados = [texto(h) for h in re.findall(r"<thead>.*?</thead>", tabla, re.S)]
-        for columna in ("Tamaño", "1–11 pzas", "12–49", "50–199", "200+"):
-            self.assertIn(columna, encabezados[0])
-        for p in NB["productos"]:
-            fila = next(f for f in re.findall(r"<tr>.*?</tr>", tabla, re.S) if html.escape(p["nombre"], quote=True) in f or p["nombre"] in f)
-            for precio in p["precios"]:
-                self.assertIn(c.dinero(precio), fila)
-        self.assertIn("$985", texto(tabla))
-        self.assertIn("$65", texto(tabla))
-        self.assertIn("Los escalones se calculan con el total del pedido: puedes combinar tamaños y colores. Mismo precio en roja, "
-                      "rosa y jaspeada.", self.visible)
+        self.assertEqual(encabezados[0], "Tamaño 1–11 pzas Menudeo 12–49 pzas Mayoreo 50+ pzas")
+        filas = [texto(f) for f in re.findall(r"<tbody>.*?</tbody>", tabla, re.S)[0].split("</tr>") if "<th" in f]
+        self.assertEqual(filas, ['Maceta 4" $89 $75 Cotización', 'Maceta 5" $149 $125 Cotización',
+                                 'Maceta 6" $199 $165 Cotización', 'Maceta 7" $229 $189 Cotización'])
+        self.assertIn("El mayoreo se calcula con el total del pedido: puedes combinar tamaños y colores. Pedidos de 50 piezas o "
+                      "más se cotizan por WhatsApp. Mismo precio en roja, rosa y jaspeada.", self.visible)
 
     def test_preguntas_literales(self):
-        for frase in ("En Viveros Terra, desde $105 la de 5 pulgadas en menudeo y desde $65 en pedidos de 200 piezas o más.",
-                      "Desde 12 piezas, sumando tamaños y colores. $75 la de 5\" y $119 la de 6\".",
-                      'Maceta 5" $105 y $75', 'Maceta 6" $150 y $119', 'Maceta 7" $190 y $169', "Colgante $339 y $279",
-                      'Macetón 12" sobre pedido, desde $865', "$3,500", "te la cotizamos por WhatsApp", "CFDI 4.0",
-                      # Decisión del dueño (2026-11-21): antes «Lo antes posible. Confírmanos por WhatsApp…».
-                      "La preventa de mayoreo cierra el 30 de noviembre y entregamos antes del 12 de diciembre. Si ya pasó "
-                      "esa fecha, escríbenos por WhatsApp y te decimos qué hay disponible.",
-                      "antes del 30 de noviembre", "antes del 12 de diciembre", "hasta febrero", "18–24 °C",
+        for frase in ("En Viveros Terra, desde $89 la de 4 pulgadas en menudeo y desde $75 en pedidos de 12 piezas o más. Por tamaño, "
+                      'menudeo y mayoreo: Maceta 4" $89 y $75; Maceta 5" $149 y $125; Maceta 6" $199 y $165; Maceta 7" $229 y '
+                      "$189. Pedidos de 50 piezas o más se cotizan por WhatsApp.",
+                      'Desde 12 piezas, sumando tamaños y colores. $75 la de 4" y $165 la de 6". Desde 50 piezas te cotizamos '
+                      "precio especial.", "$3,500", "te la cotizamos por WhatsApp", "CFDI 4.0",
+                      # Dueño (2026-12-01): sin preventa.
+                      "¿Cuándo debo pedir?", "Con 2 a 3 días de anticipación. Entregamos hasta el 24 de diciembre.",
+                      "hasta febrero", "18–24 °C",
                       "cubremaceta", "aire acondicionado", "veterinario", "mismo precio que la roja"):
             with self.subTest(frase=frase):
                 self.assertIn(frase, self.visible)
@@ -183,27 +191,23 @@ class ContenidoVisibleTest(unittest.TestCase):
         faq = faq[:faq.index("</section>")]
         self.assertNotIn("<details", faq)
         self.assertEqual(len(re.findall(r"<h3\b", faq)), len(contenido.PREGUNTAS))
-        # Las preguntas no llevan fechas que caducan (no se ocultan con data-nb-hasta). Única excepción, por decisión
-        # del dueño (2026-11-21): «¿Cuándo debo pedir…?», cuya respuesta dice qué hacer si la fecha ya pasó.
-        self.assertEqual(contenido.RESPUESTA_CUANDO.count("30 de noviembre"), 1)
-        self.assertIn("Si ya pasó esa fecha", contenido.RESPUESTA_CUANDO)
-        self.assertNotIn("30 de noviembre", texto(faq).replace(contenido.RESPUESTA_CUANDO, ""))
+        # La única fecha de las preguntas es la de «¿Cuándo debo pedir?» (dueño, 2026-12-01); en postemporada no sale.
+        self.assertNotIn("24 de diciembre", texto(faq).replace(contenido.RESPUESTA_CUANDO, ""))
         self.assertNotIn(contenido.PREGUNTA_CUANDO, [q for q, _a in contenido.PREGUNTAS_POSTEMPORADA])
 
     def test_como_funciona_y_fechas_que_se_ocultan(self):
-        for frase in ("Cotizas en línea", "Confirmas y apartas por WhatsApp", "50% de anticipo en mayoreo y en precio preventa",
+        for frase in ("Cotizas en línea", "Confirmas y apartas por WhatsApp", "Revisamos tu pedido contigo y lo apartas con anticipo.",
                       "Recibes en tu domicilio o recoges en el vivero"):
             with self.subTest(frase=frase):
                 self.assertIn(frase, self.visible)
-        self.assertRegex(self.main, r'data-nb-hasta="2026-11-30"[^>]*>Precio preventa hasta el 30 de noviembre<')
-        self.assertRegex(self.main, r'data-nb-hasta="2026-11-30"[^>]*>Mayoreo con entrega antes del 12 de diciembre: confirma antes '
-                                    r"del 30 de noviembre<")
+        self.assertRegex(self.main, r'data-nb-hasta="2026-12-24"[^>]*>Entregas hasta el 24 de diciembre\. Pide con 2 a 3 días de '
+                                    r"anticipación\.<")
 
     def test_seis_destinatarios_con_cta_propio(self):
         seccion = self.main[self.main.index("vt-h-para"):]
         seccion = seccion[:seccion.index("</section>")]
         self.assertEqual(seccion.count("Mínimo sugerido: 12 piezas"), 6)
-        self.assertEqual(seccion.count("Pide antes del 30 de noviembre"), 6)
+        self.assertEqual(seccion.count("Pide con 2 a 3 días de anticipación"), 6)
         enlaces = re.findall(r'<a [^>]*data-cta="(nochebuenas:[^"]+)"[^>]*href="(https://wa\.me/[^"]+)"', seccion)
         self.assertEqual(len(enlaces), 6)
         self.assertEqual(len({cta for cta, _ in enlaces}), 6)
@@ -240,7 +244,7 @@ class ContenidoVisibleTest(unittest.TestCase):
     def test_cierre_con_contacto_y_actualizacion(self):
         cierre = self.main[self.main.index("vt-cierre-titulo"):]
         plano = texto(cierre)
-        for frase in (datos.DOMICILIO_COMPLETO, datos.HORARIO, "Última actualización: 22 de noviembre de 2026"):
+        for frase in (datos.DOMICILIO_COMPLETO, datos.HORARIO, "Última actualización: 1 de diciembre de 2026"):
             with self.subTest(frase=frase):
                 self.assertIn(frase, plano)
         self.assertIn(datos.MAPS_URL, cierre)
@@ -310,10 +314,10 @@ class CotizadorMarcadoTest(unittest.TestCase):
         cfg = json.loads(crudo)
         self.assertEqual(cfg["wa"], datos.TELEFONO_WA)
         self.assertEqual(cfg["cortes"], list(NB["cortes"]))
-        self.assertEqual([p["clave"] for p in cfg["productos"]], ["5", "6", "7", "8", "colgante", "12"])
-        self.assertEqual(cfg["preventa"]["hasta"], NB["preventa"]["hasta"])
-        self.assertEqual(cfg["anticipo_pct"], 50)
-        self.assertEqual(NB["entrega_mayoreo_antes"], "2026-12-12")
+        # Dueño (2026-12-01): al cotizador solo llegan los tamaños activos; sin preventa.
+        self.assertEqual([p["clave"] for p in cfg["productos"]], ["4", "5", "6", "7"])
+        self.assertNotIn("preventa", cfg)
+        self.assertEqual(cfg["nombres_escalon"], ["Menudeo", "Mayoreo", "Pedido grande"])
 
     def test_fila_inicial(self):
         self.assertEqual(self.caja.count("data-nb-linea"), 1)
@@ -337,7 +341,7 @@ class CotizadorMarcadoTest(unittest.TestCase):
             self.assertIn(f'data-nb-campo="{nombre}"', self.caja)
         self.assertRegex(self.caja, r'<input [^>]*type="date"[^>]*data-nb-campo="fecha"')
         self.assertRegex(self.caja, r'<input [^>]*type="checkbox"[^>]*data-nb-campo="factura"')
-        for salida in ("total", "escalon", "ahorro", "nudge", "preventa", "entrega", "sobre-pedido", "proyecto", "piezas", "desglose",
+        for salida in ("total", "escalon", "ahorro", "nudge", "grande", "entrega", "sobre-pedido", "piezas", "desglose",
                        "vacio", "maximo", "tope", "unitario"):
             with self.subTest(salida=salida):
                 self.assertIn(f'data-nb-o="{salida}"', self.caja)
@@ -351,7 +355,7 @@ class CotizadorMarcadoTest(unittest.TestCase):
         self.assertIn('id="nb-ticket"', self.caja)
         cta = self.caja.index('data-cta="nochebuenas:cotizador"')
         self.assertLess(self.caja.index('data-nb-o="total"'), cta)
-        for salida in ("nudge", "ahorro", "preventa", "entrega", "sobre-pedido", "proyecto", "maximo"):
+        for salida in ("nudge", "ahorro", "grande", "entrega", "sobre-pedido", "maximo"):
             with self.subTest(salida=salida):
                 self.assertGreater(self.caja.index(f'data-nb-o="{salida}"'), cta)
         self.assertRegex(self.caja, r'class="vt-nb-avisos" aria-live="polite"')
@@ -381,7 +385,7 @@ class JsonLdTest(unittest.TestCase):
 
     def test_grafo_completo(self):
         tipos = [n["@type"] for n in self.nodos]
-        self.assertEqual(tipos.count("Product"), 6)
+        self.assertEqual(tipos.count("Product"), 4)  # solo los tamaños activos (dueño, 2026-12-01)
         # SEO fase 1: el negocio es la entidad única, de tipo GardenStore + LocalBusiness.
         for tipo in ("WebPage", "FAQPage", "BreadcrumbList", ["GardenStore", "LocalBusiness"]):
             self.assertEqual(tipos.count(tipo), 1)
@@ -403,9 +407,9 @@ class JsonLdTest(unittest.TestCase):
                                 "name": datos.NOMBRE, "url": f"{datos.SITIO}/", "telephone": datos.TELEFONO_TEL})
 
     def test_ofertas_por_escalon(self):
-        rangos = [(1, 11), (12, 49), (50, 199), (200, None)]
-        self.assertEqual([p["@id"] for p in productos(self.html)], [f"{URL}#nochebuena-{p['clave']}" for p in NB["productos"]])
-        for producto, datos_p in zip(productos(self.html), NB["productos"]):
+        rangos = [(1, 11), (12, 49)]  # 50+ se cotiza: sin oferta publicada
+        self.assertEqual([p["@id"] for p in productos(self.html)], [f"{URL}#nochebuena-{p['clave']}" for p in ACTIVOS])
+        for producto, datos_p in zip(productos(self.html), ACTIVOS):
             ofertas = producto["offers"]["offers"]
             self.assertEqual([o["price"] for o in ofertas], list(datos_p["precios"]))
             for oferta, (minimo, maximo) in zip(ofertas, rangos):
@@ -419,7 +423,7 @@ class JsonLdTest(unittest.TestCase):
                     self.assertEqual("maxValue" in cantidad, maximo is not None)
 
     def test_precios_low_y_high(self):
-        for producto, datos_p in zip(productos(self.html), NB["productos"]):
+        for producto, datos_p in zip(productos(self.html), ACTIVOS):
             with self.subTest(producto=datos_p["clave"]):
                 oferta = producto["offers"]
                 self.assertEqual(oferta["@type"], "AggregateOffer")
@@ -446,23 +450,13 @@ class ModosTest(unittest.TestCase):
     def disponibilidad(self, nombre):
         return [p["offers"]["availability"].rsplit("/", 1)[1] for p in productos(modo(nombre))]
 
-    def test_temporada_en_stock_y_macetón_sobre_pedido(self):
-        self.assertEqual(self.disponibilidad("temporada"), ["InStock", "InStock", "InStock", "InStock", "InStock", "PreOrder"])
+    def test_temporada_en_stock(self):
+        self.assertEqual(self.disponibilidad("temporada"), ["InStock"] * 4)
 
-    def test_preventa(self):
-        pagina = modo("preventa")
-        self.assertEqual(set(self.disponibilidad("preventa")), {"PreOrder"})
-        self.assertIn("Aparta tus Nochebuenas 2026 para tu empresa", texto(pagina))
-        self.assertIn('data-nb-modo="preventa"', pagina)
-        self.assertRegex(texto(pagina), r"[Pp]recios de referencia")
-        self.assertIn("data-nb-cotizador", pagina)
-        main = re.search(r"<main\b.*</main>", pagina, re.S).group(0)
-        etiqueta = re.search(r'<p class="vt-etiqueta__precio">.*?</p>', main, re.S).group(0)
-        self.assertIn("referencia", texto(etiqueta).lower())
-        faq = next(n for n in grafo(pagina) if n["@type"] == "FAQPage")
-        self.assertIn("referencia", faq["mainEntity"][0]["acceptedAnswer"]["text"])
-        self.assertIn("Apartar por WhatsApp", texto(main[:main.index("</section>")]))
-        self.assertRegex(pagina, r"data-nb-bar[^>]*hidden>.*?>Apartar mi pedido</a>")
+    def test_sin_modo_preventa(self):
+        # Dueño (2026-12-01): la preventa terminó y se retiró su lógica; solo quedan temporada y postemporada.
+        self.assertEqual(set(contenido.PORTADAS), {"temporada", "postemporada"})
+        self.assertNotIn("preventa", datos.NOCHEBUENAS)
 
     def test_postemporada(self):
         pagina = modo("postemporada")
@@ -501,11 +495,9 @@ class ModosTest(unittest.TestCase):
         self.assertIn("próxima temporada", ctx["mensaje"])
         self.assertNotIn("cotizar", ctx["mensaje"].lower())
         self.assertIn("próxima temporada", ctx["mensaje_pie"])
-        with patch.dict(datos.NOCHEBUENAS, modo="preventa"):
-            self.assertIn("apartar", paginas.contexto(RUTA)["mensaje"].lower())
 
-    def test_los_tres_modos_son_indexables_con_el_mismo_canonical(self):
-        for nombre in ("temporada", "preventa", "postemporada"):
+    def test_los_dos_modos_son_indexables_con_el_mismo_canonical(self):
+        for nombre in ("temporada", "postemporada"):
             pagina = modo(nombre)
             with self.subTest(modo=nombre):
                 self.assertIn('<meta name="robots" content="index, follow">', pagina)
@@ -548,7 +540,7 @@ class ConfiguracionTest(unittest.TestCase):
 
     def test_home_y_hub_enlazan_la_pagina(self):
         home = (paginas.PUBLIC / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Desde $105 en menudeo y desde $65 por volumen", home)
+        self.assertIn("Desde $75 en mayoreo", home)
         hub = (paginas.PUBLIC / "plantas-palmas-arboles-tampico" / "index.html").read_text(encoding="utf-8")
         main_home = re.search(r"<main\b.*</main>", home, re.S).group(0)
         main_hub = re.search(r"<main\b.*</main>", hub, re.S).group(0)
@@ -567,18 +559,20 @@ if __name__ == "__main__":
 
 
 class Maceta8Test(unittest.TestCase):
-    """Decisión del dueño 2026-11-11: Maceta 8" a $699/$589/$539/$519 (costo $400), en existencia, con sus dos fotos."""
+    """Maceta 8" (dueño 2026-11-11, con dos fotos). Dueño 2026-12-01: no se vende esta temporada; los precios se quedan en
+    datos con "activo": False y las fotos siguen en la galería, sin el tamaño en el pie."""
 
-    def test_precio_y_existencia(self):
+    def test_precio_guardado_e_inactivo(self):
         p = next(p for p in datos.NOCHEBUENAS["productos"] if p["clave"] == "8")
-        self.assertEqual(p["precios"], (699, 589, 539, 519))
-        self.assertFalse(p.get("sobre_pedido"))
-        self.assertGreater(p["precios"][-1], 400, "el precio de proyecto queda arriba del costo")
+        self.assertEqual(p["precios"], (699, 589))
+        self.assertFalse(p["activo"])
+        self.assertGreater(p["precios"][-1], 400, "el mayoreo queda arriba del costo")
 
-    def test_fotos_en_la_galeria(self):
+    def test_fotos_en_la_galeria_sin_el_tamano(self):
         from contenido.nochebuenas_fotos import FOTOS
-        ids = [f["id"] for f in FOTOS if f["uso"] == "galeria"]
-        self.assertEqual(ids[:2], ["maceta-8", "maceta-8-hilera"])
+        fotos = [f for f in FOTOS if f["uso"] == "galeria"][:2]
+        self.assertEqual([f["id"] for f in fotos], ["maceta-8", "maceta-8-hilera"])
+        self.assertEqual([f["rotulo"] for f in fotos], ["Nochebuena roja en maceta", "Nochebuenas rojas en hilera"])
         html = (Path(__file__).resolve().parents[3] / "public/post/nochebuenas-tampico-madero-mayoreo/index.html").read_text(encoding="utf-8")
-        self.assertIn("<td>$699</td><td>$589</td><td>$539</td><td>$519</td>", html)
+        self.assertNotIn("$699", html)
         self.assertIn("nochebuena-roja-maceta-8-tampico-800.webp", html)

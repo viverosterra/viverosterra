@@ -210,9 +210,10 @@ def precios():
     riego, sintetico = P["riego_m2"], P["sintetico_instalado_m2"]
     barato = min(m["rollo"] for m in data.MODELOS)
     camiones = ", ".join(f"camión de {m3} m³ {_dinero(precio)}" for m3, precio in datos.TIERRA_CAMIONES)
-    menudeo, volumen = NB["productos"][0]["precios"][0], NB["productos"][0]["precios"][-1]
-    preventa = NB["preventa"]
-    limite = f"{int(preventa['hasta'][8:])} de {entidad.mes_largo(preventa['hasta'])}"
+    activos = datos.nb_activos()
+    por_tamano = "; ".join(f'{p["nombre"]} {_dinero(p["precios"][0])} y {_dinero(p["precios"][1])}' for p in activos)
+    hasta = NB["entregas_hasta"]
+    entregas = f"{int(hasta[8:])} de {entidad.mes_largo(hasta)}"
     return (
         f"Pasto San Agustín en rollo, solo el pasto: {_dinero(P['pasto_solo_m2'])} por m² (no lleva IVA)",
         # Decisión del dueño (2026-11-10): el instalado considera el terreno listo; lo que falte se cotiza aparte.
@@ -246,10 +247,10 @@ def precios():
         f"Mármol blanco: {_dinero(P['marmol_saco'])} el saco, {datos.MARMOL_CONDICION}",
         f"Piedra bola de río: {datos.PIEDRA_BOLA_VENTA}, {datos.SEGUN_COTIZACION.lower()}",
         f"Materiales: {datos.CONDICIONES_MATERIALES_TODAS}".rstrip("."),  # dueño, 2026-11-21
-        (f"Nochebuenas {NB['temporada']}: maceta de 5\" a {_dinero(menudeo)} por pieza al menudeo y desde "
-         f"{_dinero(volumen)} en pedidos de {NB['cortes'][-1]} piezas o más. Precio de preventa: "
-         f"{round(preventa['descuento'] * 100)}% menos en pedidos de menos de {NB['cortes'][-1]} piezas confirmados a "
-         f"más tardar el {limite}. Sin garantía ni reposición"),
+        # Dueño (2026-12-01): menudeo de 1 a 11 piezas, mayoreo de 12 a 49 y desde 50 se cotiza; sin preventa.
+        (f"Nochebuenas {NB['temporada']}, por pieza en menudeo y en mayoreo (desde {NB['cortes'][1]} piezas, sumando "
+         f"tamaños y colores): {por_tamano}. Pedidos de {NB['cortes'][-1]} piezas o más se cotizan por WhatsApp. "
+         f"{NB['anticipacion']} Entregas hasta el {entregas}. Sin garantía ni reposición"),
     )
 
 

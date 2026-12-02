@@ -3,15 +3,15 @@
 // Instrucciones de instalación: apps-script/README.md
 
 const HOJA = 'Pedidos Nochebuenas 2026';
-const COLUMNAS = ['fecha_hora','lineas','piezas','escalon','total','preventa','zona','fecha_deseada','tipo_cliente','factura','origen','utm_source','utm_medium','utm_campaign'];
-const ESCALONES = ['Menudeo','Mayoreo','Mayoreo Plus','Proyecto'];
+const COLUMNAS = ['fecha_hora','lineas','piezas','escalon','total','zona','fecha_deseada','tipo_cliente','factura','origen','utm_source','utm_medium','utm_campaign'];
+const ESCALONES = ['Menudeo','Mayoreo','Pedido grande'];
 const ZONAS = ['','Tampico','Madero','Altamira','Recojo en vivero'];
 const TIPOS = ['','Hogar','Empresa/regalo','Restaurante/hotel','Comercio/plaza','Gobierno','Evento/posada','Iglesia/escuela'];
-const CORTES = [1, 12, 50, 200];
-const PRECIO_MAXIMO = 985;
+const CORTES = [1, 12, 50]; // dueño (2026-12-01): 50+ es Pedido grande y se cotiza (total 0)
+const PRECIO_MAXIMO = 229; // el menudeo más caro de los tamaños activos (Maceta 7")
 const MAX_CUERPO = 5000, MAX_LINEAS_TEXTO = 1500, MAX_POR_MINUTO = 30, MAX_POR_DIA = 2000, MAX_FILAS = 5000;
 const SEGUNDOS_MAX_CACHE = 21600; // el máximo que admite CacheService: cada escritura renueva el contador del día
-const LINEA = /^([1-9]\d{0,3}) × (?:Maceta [567]"|Colgante|Macetón 12") (?:Roja|Rosa|Jaspeada)$/;
+const LINEA = /^([1-9]\d{0,3}) × (?:Maceta [4567]") (?:Roja|Rosa|Jaspeada)$/;
 const UTM = /^[\w.\-]{0,100}$/;
 const FECHA_ISO = /^(\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01]))?$/;
 
@@ -62,7 +62,7 @@ function utm(valor) {
 }
 function fila(d, ahora) {
   const piezas = numero(d.piezas, 100000);
-  return [ahora, lineasValidas(d.lineas, piezas), piezas, escalonDe(d.escalon, piezas), numero(d.total, piezas * PRECIO_MAXIMO), siNo(d.preventa),
+  return [ahora, lineasValidas(d.lineas, piezas), piezas, escalonDe(d.escalon, piezas), numero(d.total, piezas * PRECIO_MAXIMO),
     deCatalogo(d.zona, ZONAS), fecha(d.fecha_deseada), deCatalogo(d.tipo_cliente, TIPOS), siNo(d.factura),
     limpiar(d.origen, 200), utm(d.utm_source), utm(d.utm_medium), utm(d.utm_campaign)];
 }

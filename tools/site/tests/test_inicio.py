@@ -35,7 +35,7 @@ class InicioTest(unittest.TestCase):
         self.assertRegex(MAIN.lstrip(), rf'^<aside class="vt-navidad-x" aria-label="Temporada de Nochebuenas"><a class="vt-navidad" data-cta="home:banner-nochebuenas" href="{ruta}">')
         banner = re.search(r'<a class="vt-navidad".*?</a>', MAIN, re.S).group(0)
         plano = re.sub(r"<[^>]+>", "", banner)
-        for frase in ("Nochebuenas 2026", "Pedidos abiertos", "Desde $105 en menudeo y desde $65 por volumen", "Ver nochebuenas"):
+        for frase in ("Nochebuenas 2026", "Pedidos abiertos", "Desde $75 en mayoreo", "Ver nochebuenas"):
             self.assertIn(frase, plano)
         self.assertEqual(MAIN.count(f'href="{ruta}"'), 1, "un solo enlace de temporada en la home: el banner sustituye a la franja")
         self.assertIn('<body class="vt-pagina vt-inicio vt-temporada">', HTML)
@@ -196,15 +196,12 @@ class InicioTest(unittest.TestCase):
         self.assertIn('(<a href="/protocolo-cuidados-pasto-san-agustin#garantia">ver condiciones</a>).', cierre)
         self.assertIn(f"Llamar {datos.TELEFONO_VISIBLE}", cierre)
 
-    def test_banner_con_los_dias_de_preventa_vacios_en_el_html(self):
-        """Spec del hero §9: el <span> sale vacío con la fecha de datos.py; terra.js escribe los días que faltan."""
-        hasta = datos.NOCHEBUENAS["preventa"]["hasta"]
+    def test_banner_sin_dias_de_preventa(self):
+        """Dueño (2026-12-01): terminó la preventa; el banner ya no cuenta días."""
         banner = re.search(r'<a class="vt-navidad".*?</a>', MAIN, re.S).group(0)
-        self.assertEqual(banner.count("data-vt-hasta"), 1)
-        self.assertIn(f'<span class="vt-navidad__precios">Desde $105 en menudeo y desde $65 por volumen</span>'
-                      f'<span class="vt-navidad__hasta" data-vt-hasta="{hasta}" data-vt-build="{datos.ACTUALIZADO}"></span>', banner)
+        self.assertIn('<span class="vt-navidad__precios">Desde $75 en mayoreo</span>', banner)
+        self.assertNotIn("data-vt-hasta", HTML)
         self.assertNotRegex(re.sub(r"<[^>]+>", "", banner), r"(?i)preventa|faltan")
-        self.assertEqual(HTML.count("data-vt-hasta"), 1)
 
     def test_enlace_a_las_resenas_de_google_en_opiniones(self):
         opiniones = MAIN[MAIN.index('id="vt-h-opiniones"'):MAIN.index('id="vt-h-como"')]
