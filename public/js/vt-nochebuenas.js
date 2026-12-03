@@ -15,7 +15,8 @@
   const TEXTO_SOBRE_PEDIDO = 'Sobre pedido · sujeto a disponibilidad';
   // Dueño (2026-12-01): desde el último corte (50 piezas) no hay precio publicado; se cotiza por WhatsApp.
   const TEXTO_GRANDE = 'Pedido grande: te cotizamos precio especial por WhatsApp';
-  const CTA_NORMAL = 'Enviar pedido por WhatsApp';
+  const CTA_NORMAL = 'Confirmar por WhatsApp';
+  const PIDE_CONFIRMAR = '¿Me confirman el precio final, la existencia y la entrega?'; // dueño (2026-12-02)
   const CTA_GRANDE = 'Pedir cotización por WhatsApp';
   const LINEA_NUEVA = Object.freeze({ clave: '6', variedad: 'Roja', cantidad: 1 });
 
@@ -124,7 +125,7 @@
       cot.grande ? `Total: ${piezasTexto(cot.piezas)}` : `Total: ${piezasTexto(cot.piezas)} · Total estimado: ${dinero(cot.total)}`,
       entregaTexto ? `Entrega: ${entregaTexto}` : '',
       extras.tipo ? `Tipo de cliente: ${extras.tipo}` : '',
-      cot.grande ? `Es un pedido de ${cfg.cortes[cfg.cortes.length - 1]}+ piezas, ¿me cotizan precio especial?` : '',
+      cot.grande ? `Es un pedido de ${cfg.cortes[cfg.cortes.length - 1]}+ piezas, ¿me cotizan precio especial?` : PIDE_CONFIRMAR,
     ].filter(Boolean).join('\n');
   }
 

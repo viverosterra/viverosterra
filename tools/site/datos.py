@@ -450,7 +450,8 @@ NOCHEBUENAS = {
     "entrega_incluida_desde": 3500,
     "anticipacion": "Pide con 2 a 3 días de anticipación.",
     "entregas_hasta": "2026-12-24",
-    "ultima_actualizacion": "2026-12-01",
+    "precios_al": "2026-12-01",  # día en que se fijaron los precios: cambiarlo solo cuando cambien ellos
+    "ultima_actualizacion": "2026-12-02",
 }
 
 
