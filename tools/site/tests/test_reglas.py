@@ -85,7 +85,7 @@ COTIZA_GRATIS_RE = re.compile(r"\bcotiza\w*\W+(?:\w+\W+){0,4}?(?:gratis|gratuit\
 # precios va junto a "con IVA" en la misma etiqueta, tabla o frase. No cuentan "salvo las palmas", la poda de palmas (es un
 # servicio) ni el pasto sintético. Pendiente de decidir por el dueño: el precio de pasto *instalado* cuando va solo.
 IVA_INCLUIDO_RE = re.compile(r"\bcon\s+IVA\b|\bIVA\s+incluido\b(?!\s+cuando\s+aplica)|\bincluyen?\s+(?:el\s+)?IVA\b", re.I)
-SIN_IVA_RE = re.compile(r"\bpalmas?\b|\bareca\b|\bcoco\s+plumoso\b|\bpasto\b(?!\s+sint[eé]tico)|\bSan\s+Agust[ií]n\b"
+SIN_IVA_RE = re.compile(r"\bpalmas?\b|\bareca\b|\bcoco\s+plumoso\b|\bpasto\b(?!\s+(?:sint[eé]tico|artificial))|\bSan\s+Agust[ií]n\b"
                         r"|\bplantas?\b|\b[aá]rbol(?:es)?\b|\bflamboy[aá]n\b", re.I)
 FILA_SIN_IVA_RE = re.compile(r"(?:palmas?|pasto\s+san\s+agust[ií]n(?!\s+instalado)|solo\s+el\s+pasto|mayoreo(?:\s+de\s+pasto)?,?\s+solo"
                              r"|[aá]rboles|plantas)\b", re.I)
@@ -452,7 +452,8 @@ class ReglasDelDuenoTest(unittest.TestCase):
                       '<meta name="description" content="Palma areca desde $250, IVA incluido.">'):
             self.assertTrue(iva_en_precios_sin_iva(sucio), sucio)
         for limpio in (tarjeta.format("", "Palmas"), tarjeta.format("Con IVA", "Pasto instalado"),
-                       tarjeta.format("Con IVA", "Pasto sintético"), tarjeta.format("Con IVA", "Tezontle rojo"),
+                       tarjeta.format("Con IVA", "Pasto sintético"), tarjeta.format("Con IVA", "Pasto artificial"),
+                       tarjeta.format("Con IVA", "Tezontle rojo"),
                        tabla.format("Precios 2026 con IVA, salvo las palmas, que no llevan IVA.", "Palmas"),
                        tabla.format("Precios 2026 con IVA.", "Poda de palmas y árboles"),
                        tabla.format("Precios 2026 con IVA.", "Pasto San Agustín instalado"),

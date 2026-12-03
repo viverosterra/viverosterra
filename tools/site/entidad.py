@@ -33,7 +33,7 @@ DESCRIPCION = (
 # Lo que el negocio hace y vende (cada uno tiene su página y su precio en datos.PRECIOS).
 SABE_DE = (
     "Pasto San Agustín en rollo (Stenotaphrum secundatum)", "Instalación de pasto en rollo", "Pasto al mayoreo para obras",
-    "Pasto sintético", "Diseño de jardines", "Sistemas de riego automático", "Mantenimiento de jardines y áreas verdes",
+    "Pasto sintético", "Pasto artificial", "Instalación de pasto sintético", "Diseño de jardines", "Sistemas de riego automático", "Mantenimiento de jardines y áreas verdes",
     "Poda de árboles y palmas", "Palmas tropicales", "Plantas de jardín y de interior", "Árboles ornamentales",
     "Tierra negra vegetal", "Tezontle rojo", "Mármol blanco", "Piedra bola de río",
 )

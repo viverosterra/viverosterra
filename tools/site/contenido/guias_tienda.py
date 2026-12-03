@@ -106,6 +106,8 @@ AZOTEA_FAQ = (
     ("¿Envían a mi ciudad?", f"Sí, a los 32 estados, en rollo de 2 × 25 m con factura {datos.FACTURA}. El envío se "
      'cobra por rollo; consulta la <a href="/pasto-sintetico/cuantos-rollos#envio-por-estado">tabla de envío por '
      "estado</a>."),
+    ("¿Instalan pasto sintético en Tampico?", f"Sí. {datos.NOMBRE} instala pasto sintético (pasto artificial) en Tampico, Madero "
+     'y Altamira. Ve precios de <a href="/pasto-sintetico-tampico">pasto sintético en Tampico</a>.'),
 )
 
 
@@ -164,6 +166,8 @@ ALBERCA_FAQ = (
     ("¿Qué modelo aguanta más paso?", "Capri 20, de alta densidad, para áreas con mucho movimiento; Irlanda 25 si "
      "también hay perros."),
     ("¿Cuánto tarda en llegar?", "De 3 a 5 días hábiles después de confirmar el pago, con guía de rastreo."),
+    ("¿Instalan pasto sintético en Tampico?", f"Sí. {datos.NOMBRE} vende el material e instala pasto "
+     'sintético (pasto artificial) en Tampico, Madero y Altamira. Ve precios y modelos de <a href="/pasto-sintetico-tampico">pasto sintético en Tampico</a>.'),
 )
 
 

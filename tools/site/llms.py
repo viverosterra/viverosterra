@@ -75,7 +75,7 @@ SECCIONES = (
          "aspersión, goteo o microaspersión, precio por m² y cuándo no conviene"),
     )),
     ("Pasto sintético", (
-        ("Pasto sintético en Tampico", "/pasto-sintetico-tampico", "venta en showroom e instalación local"),
+        ("Pasto sintético en Tampico", "/pasto-sintetico-tampico", "Viveros Terra vende el material e instala pasto sintético (pasto artificial) en Tampico, Madero y Altamira"),
         ("Tienda con envío a todo México", "/pasto-sintetico",
          f"{len(data.MODELOS)} modelos, fichas técnicas, cotizador y tabla de envío"),
         ("Pasto sintético para perros", "/pasto-sintetico/perros", "modelo, drenaje, olor y limpieza"),
@@ -184,7 +184,7 @@ def negocio():
         f"Facturación: {datos.FACTURA}",
         f"Calificación: {datos.GOOGLE}",
         (f"Trayectoria: {datos.INSTALACIONES} instalaciones de pasto, {datos.CLIENTES} clientes, {datos.M2_INSTALADOS} "
-         f"instalados, {datos.SISTEMAS_RIEGO} sistemas de riego y {datos.VARIEDADES} variedades de plantas"),
+         f"de pasto natural instalados, {datos.M2_SINTETICO} de pasto sintético residencial, {datos.SISTEMAS_RIEGO} sistemas de riego y {datos.VARIEDADES} variedades de plantas"),
         f"Clientes empresariales: {clientes}",
         "Perfiles oficiales: " + " · ".join(u for _n, u in datos.REDES),
     )

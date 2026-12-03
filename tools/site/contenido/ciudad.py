@@ -76,7 +76,7 @@ def _preguntas_envio(x, zona):
     rec_50 = ROLLO * rec["rollo"] + flete
     items = [
         (f"¿Cuánto cuesta el envío a {n}?",
-         f"A {largo} el flete es de {dinero(flete)} por rollo de {ROLLO} m² (zona {zona}, "
+         f"A {largo} el flete es de {dinero(flete)} por rollo de {ROLLO} m² de pasto sintético o artificial (zona {zona}, "
          f"{data.ZONA_ESTADOS[zona][0]}). Con {rec['nombre']}, el que más recomendamos en {n}, {ROLLO} m² salen en "
          f"{dinero(rec_50)} con envío, {dinero(rec_50 / ROLLO)}/m² puesto. De 51 a 100 m² son dos rollos y "
          f"{dinero(2 * flete)} de flete; nunca va escondido en el precio."),
@@ -202,7 +202,7 @@ def contenido(x):
         "portada": {
             "kicker": f"Envío a {x['nombre']} · 9 modelos",
             "h1": f'Pasto sintético en {x["nombre"]} <span class="vt-serif">con envío a tu casa</span>',
-            "respuesta": (f"Te enviamos el pasto sintético a {x['nombre_largo']}. Desde <b>${desde}/m²</b> ya con envío, "
+            "respuesta": (f"{datos.NOMBRE} te envía pasto sintético a {x['nombre_largo']}. Desde <b>${desde}/m²</b> ya con envío, "
                           "en rollo de 50 m² con factura."),
             # Precio puesto en la ciudad, en la etiqueta (antes solo iba dentro del párrafo): los mismos datos del cuadro.
             "etiqueta": {"codigo": "Con envío", "aviso": "Con factura", "nombre": m["nombre"],

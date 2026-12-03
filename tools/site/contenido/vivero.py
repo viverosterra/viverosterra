@@ -138,6 +138,7 @@ TEMPORADA = (
                "Madero.")},
     {"titulo": "Pasto instalado y jardines",
      "texto": (f'<a href="/pasto-en-rollo-tampico">Pasto en rollo instalado</a> desde {dinero(P["pasto_instalado_m2"])}/m², '
+               f'<a href="/pasto-sintetico-tampico">pasto sintético</a> desde {dinero(P["sintetico_tienda_m2"])}/m² el material, '
                f'<a href="/diseno-jardines-tampico">diseño de jardines</a> desde {dinero(P["diseno"])} y '
                f'<a href="/mantenimiento-jardines-tampico">mantenimiento</a> desde {dinero(P["mantenimiento_mes"])} al mes. '
                f"{datos.TERRENO_LISTO_CORTO}")},

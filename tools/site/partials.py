@@ -251,7 +251,7 @@ DATOS_PIE = (
     ("Horario", "Lun a vie 9 a 18 h", "Sábado 9 a 14 h"),
     ("REPSE", datos.REPSE, "Padrón de la STPS"),
     ("Factura", datos.FACTURA, "Persona física o moral"),
-    ("Desde", str(datos.DESDE), f"{datos.M2_INSTALADOS} instalados"),
+    ("Desde", str(datos.DESDE), f"{datos.M2_INSTALADOS} de pasto natural"),
 )
 
 

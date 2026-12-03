@@ -158,7 +158,7 @@ CONTENIDO = {
              "href": "/pasto-sintetico",
              "img": "/img/obra/indice/toscana-28-1-300.webp", "ancho": 300, "alto": 300,
              "texto": (f"9 modelos con envío a todo México desde {datos.SINTETICO_NACIONAL_DESDE}. El envío se cobra por "
-                       'rollo, según tu estado. ¿En Tampico? <a href="/pasto-sintetico-tampico">Lo instalamos</a>.'),
+                       'rollo, según tu estado. <a href="/pasto-sintetico-tampico">En Tampico también lo instalamos</a>.'),
              "desde": dinero(P["sintetico_tienda_m2"]), "unidad": "/m² material"},
             {"titulo": "Diseño, mantenimiento y riego", "servicio": "jardin", "cotizar": "jardín",
              "href": "/mantenimiento-jardines-tampico",

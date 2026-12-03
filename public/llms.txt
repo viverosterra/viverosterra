@@ -19,7 +19,7 @@ Datos del negocio:
 - Registro REPSE (STPS): 773725, consultable en https://repse.stps.gob.mx/
 - Facturación: CFDI 4.0
 - Calificación: 4.6 en Google (24 reseñas)
-- Trayectoria: +1,500 instalaciones de pasto, +900 clientes, +500,000 m² instalados, +200 sistemas de riego y +200 variedades de plantas
+- Trayectoria: +1,500 instalaciones de pasto, +900 clientes, +500,000 m² de pasto natural instalados, unos 10,000 m² de pasto sintético residencial, +200 sistemas de riego y +200 variedades de plantas
 - Clientes empresariales: BMW, Taghleef Industries, Gobierno de Tampico, Grupo Velas, Velamar, Flex y Renault
 - Perfiles oficiales: https://www.facebook.com/viverosterra/ · https://www.instagram.com/viverosterramx · https://www.tiktok.com/@viverosterra · https://www.youtube.com/@viverosterramx · https://www.linkedin.com/company/viveros-terra-tampico
 
@@ -91,7 +91,7 @@ Texto completo de las páginas principales: https://www.viverosterra.com/llms-fu
 
 ## Pasto sintético
 
-- [Pasto sintético en Tampico](https://www.viverosterra.com/pasto-sintetico-tampico): venta en showroom e instalación local
+- [Pasto sintético en Tampico](https://www.viverosterra.com/pasto-sintetico-tampico): Viveros Terra vende el material e instala pasto sintético (pasto artificial) en Tampico, Madero y Altamira
 - [Tienda con envío a todo México](https://www.viverosterra.com/pasto-sintetico): 9 modelos, fichas técnicas, cotizador y tabla de envío
 - [Pasto sintético para perros](https://www.viverosterra.com/pasto-sintetico/perros): modelo, drenaje, olor y limpieza
 - [¿Cuántos rollos de pasto sintético necesito?](https://www.viverosterra.com/pasto-sintetico/cuantos-rollos): calculadora: rollo de 2 × 25 m, tiras de 2 m, 10% para cortes y flete por estado
