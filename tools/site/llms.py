@@ -184,7 +184,7 @@ def negocio():
         f"Facturación: {datos.FACTURA}",
         f"Calificación: {datos.GOOGLE}",
         (f"Trayectoria: {datos.INSTALACIONES} instalaciones de pasto, {datos.CLIENTES} clientes, {datos.M2_INSTALADOS} "
-         f"instalados, {datos.SISTEMAS_RIEGO} sistemas de riego y {datos.VARIEDADES} variedades de plantas"),
+         f"de pasto natural instalados, {datos.M2_SINTETICO} de pasto sintético residencial, {datos.SISTEMAS_RIEGO} sistemas de riego y {datos.VARIEDADES} variedades de plantas"),
         f"Clientes empresariales: {clientes}",
         "Perfiles oficiales: " + " · ".join(u for _n, u in datos.REDES),
     )

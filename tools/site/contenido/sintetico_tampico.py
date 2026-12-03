@@ -57,7 +57,7 @@ PREGUNTAS = (
     # Respuestas de IA (2026-12-03): Google nombra negocios al contestar; la página no respondía «quién» ni «pasto artificial».
     ("¿Qué empresa vende e instala pasto sintético en Tampico, Madero y Altamira?",
      f"{datos.NOMBRE} vende el material e instala pasto sintético en Tampico, Ciudad Madero y Altamira. Es un vivero y "
-     f"empresa de jardinería que trabaja en la zona desde {datos.DESDE}, con local en {datos.CALLE}, Cd. Madero. Maneja "
+     f"empresa de jardinería que trabaja en la zona desde {datos.DESDE}, con local en {datos.CALLE}, Cd. Madero. Lleva {datos.M2_SINTETICO} de pasto sintético instalados en casas. Maneja "
      f"{len(data.MODELOS)} modelos de {data.MODELOS[0]['mm']} a {data.MODELOS[-1]['mm']} mm, emite factura {datos.FACTURA} y "
      f"cuenta con REPSE {datos.REPSE}. WhatsApp: {data.PHONE_DISPLAY}."),
     ("¿Pasto sintético y pasto artificial son lo mismo?",
@@ -181,6 +181,7 @@ CONTENIDO = {
     "portada": {
         "kicker": "Pasto sintético · Tampico, Madero y Altamira",
         "pos": "50% 62%",
+        "instalado": (datos.M2_SINTETICO.capitalize(), "De sintético, en casas"),
         "dato": "Cortes desde 2 m², a tu medida",  # auditoría 2026-11-20: decía «Los 9 modelos en existencia»
         "enlaces": (("Calcula tu material", "#cotizador"), ("Cómo llegar al vivero", "#showroom")),
         "h1": 'Pasto sintético en Tampico <span class="vt-serif">material o instalado</span>',

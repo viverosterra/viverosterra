@@ -290,8 +290,10 @@ def cuadro_datos(celdas=DATOS_EMPRESA, tira=False):
     return f'<dl class="vt-datos{" vt-datos--tira" if tira else ""}">{cuerpo}</dl>'
 
 
-def tira_datos():
-    return cuadro_datos(DATOS_TIRA, tira=True)
+def tira_datos(instalado=None):
+    """instalado=(cifra, nota): la de la propia página cuando no es pasto natural (los +500,000 m² solo son de natural)."""
+    celdas = tuple((t, *instalado) if instalado and t == "Instalado" else (t, v, s) for t, v, s in DATOS_TIRA)
+    return cuadro_datos(celdas, tira=True)
 
 
 # ---------- fotos documentales, prueba y clientes ----------
@@ -1157,7 +1159,7 @@ def portada(p, tipo, migas_items=None, pliegue=True, datos_html=None, clase=""):
     foto = f'<div class="vt-portada__foto"{estilo_foto(p)}>{figura(p["foto"], principal=True)}</div>' if p.get("foto") else ""
     precio = p.get("etiqueta_html") or (etiqueta(p["etiqueta"]) if p.get("etiqueta") else "")
     boton = p.get("cta") or boton_wa(p["mensaje"], f"{tipo}:hero", p.get("cta_texto", CTA_WA))
-    cuadro = tira_datos() if datos_html is None else datos_html
+    cuadro = tira_datos(p.get("instalado")) if datos_html is None else datos_html
     return (
         f'<section class="{clase_portada(p, pliegue, clase)}" aria-labelledby="vt-h1"><div class="vt-wrap">'
         f'<div class="vt-portada__grid"><div class="vt-portada__pliegue">{ruta}'

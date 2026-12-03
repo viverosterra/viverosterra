@@ -69,6 +69,12 @@ class SinteticoIaTest(unittest.TestCase):
         self.assertEqual(len(otros), 2)
         self.assertTrue(all("artificial" in x for x in otros))
 
+    def test_los_metros_instalados_de_sintetico_son_los_de_sintetico(self):
+        """Dueño (2026-12-03): los +500,000 m² son solo de pasto natural; de sintético, unos 10,000 m² residenciales."""
+        self.assertNotIn(datos.M2_INSTALADOS, texto(TAMPICO))
+        self.assertIn("Unos 10,000 m²", texto(TAMPICO))
+        self.assertIn(f"{datos.M2_SINTETICO} de pasto sintético instalados en casas", texto(TAMPICO))
+
     def test_fichas_y_guias_de_instalacion_enlazan_a_tampico(self):
         rutas = [f"/pasto-sintetico/{m['slug']}" for m in data.MODELOS]
         for ruta in rutas + ["/pasto-sintetico/perros", "/pasto-sintetico/azotea", "/pasto-sintetico/alberca", "/vivero-tampico"]:
