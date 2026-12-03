@@ -75,7 +75,7 @@ SECCIONES = (
          "aspersión, goteo o microaspersión, precio por m² y cuándo no conviene"),
     )),
     ("Pasto sintético", (
-        ("Pasto sintético en Tampico", "/pasto-sintetico-tampico", "venta en showroom e instalación local"),
+        ("Pasto sintético en Tampico", "/pasto-sintetico-tampico", "Viveros Terra vende el material e instala pasto sintético (pasto artificial) en Tampico, Madero y Altamira"),
         ("Tienda con envío a todo México", "/pasto-sintetico",
          f"{len(data.MODELOS)} modelos, fichas técnicas, cotizador y tabla de envío"),
         ("Pasto sintético para perros", "/pasto-sintetico/perros", "modelo, drenaje, olor y limpieza"),

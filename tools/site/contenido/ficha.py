@@ -36,7 +36,7 @@ PASOS = (
 
 def preguntas(m):
     """Las 7 preguntas que publicaba la ficha, con sus enlaces (pares pregunta, respuesta en HTML en línea)."""
-    precio = (f"Cuesta ${m['rollo']}/m² en rollo completo de 50 m², ${m['t2']}/m² de 10 a 49 m² y ${m['t1']}/m² en "
+    precio = (f"En {datos.NOMBRE}, el {m['nombre']} (pasto sintético o artificial de {m['mm']} mm) cuesta ${m['rollo']}/m² en rollo completo de 50 m², ${m['t2']}/m² de 10 a 49 m² y ${m['t1']}/m² en "
               "cortes de 2 a 9 m² en el vivero de Cd. Madero. Los precios incluyen IVA. El envío se cobra por rollo "
               f"según el estado: de {dinero(min(data.ZONAS.values()))} a {dinero(max(data.ZONAS.values()))}.")
     extra = [list(par) for par in m["faq_extra"]]
@@ -51,7 +51,8 @@ def preguntas(m):
         ("¿Cuánto tarda en llegar y cuál es el pedido mínimo?", ENTREGA),
         tuple(extra[1]),
         ("¿Lo puedo instalar yo?", f'{INSTALAR} Aquí está la <a href="/blog/como-instalar-pasto-sintetico">guía paso a '
-                                   "paso</a>."),
+                                   "paso</a>. Si estás en Tampico, Madero o Altamira, también te lo instalamos: "
+                                   'mira <a href="/pasto-sintetico-tampico">pasto sintético en Tampico</a>.'),
         ("¿Puedo devolverlo?", f'{DEVOLVER} Consulta la <a href="/politicas">política de envíos y devoluciones</a>.'),
     )
 

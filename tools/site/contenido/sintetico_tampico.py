@@ -54,6 +54,16 @@ PREGUNTAS = (
      f"Solo el material cuesta desde ${MIN_RETAIL}/m² en rollo completo. Toscana 18 va de ${T18['rollo']}/m² en rollo a "
      f"${T18['t1']}/m² en cortes de 2 a 9 m². Toscana 28 va de ${T28['rollo']}/m² a ${T28['t1']}/m². Los precios "
      "incluyen IVA."),
+    # Respuestas de IA (2026-12-03): Google nombra negocios al contestar; la página no respondía «quién» ni «pasto artificial».
+    ("¿Qué empresa vende e instala pasto sintético en Tampico, Madero y Altamira?",
+     f"{datos.NOMBRE} vende el material e instala pasto sintético en Tampico, Ciudad Madero y Altamira. Es un vivero y "
+     f"empresa de jardinería que trabaja en la zona desde {datos.DESDE}, con local en {datos.CALLE}, Cd. Madero. Maneja "
+     f"{len(data.MODELOS)} modelos de {data.MODELOS[0]['mm']} a {data.MODELOS[-1]['mm']} mm, emite factura {datos.FACTURA} y "
+     f"cuenta con REPSE {datos.REPSE}. WhatsApp: {data.PHONE_DISPLAY}."),
+    ("¿Pasto sintético y pasto artificial son lo mismo?",
+     "Sí. Pasto sintético, pasto artificial y césped artificial son nombres del mismo producto: fibras plásticas tejidas "
+     "sobre una base perforada que deja pasar el agua. Lo que cambia entre modelos es la altura, el peso por m² y la "
+     "garantía, no el nombre."),
     ("¿Cuál es la compra mínima?",
      "En el vivero vendemos desde 2 m². El rollo mide 2 m de ancho, así que los cortes van de 2 en 2 m²."),
     ("¿Puedo recogerlo el mismo día?",
@@ -105,8 +115,23 @@ def _fila_precio(m):
             f"${m['t1']}", f"${m['t2']}", f"<b>${m['rollo']}</b>")
 
 
+def _fila_uso(uso, slug):
+    m = data.BY_SLUG[slug]
+    return (uso, f'<a href="/pasto-sintetico/{slug}">{m["nombre"]}</a><br><small>{m["mm"]} mm · {m["peso"]} g/m²</small>',
+            f"${m['rollo']} a ${m['t1']}", f"{m['garantia']} años")
+
+
+def _fila_area(m2):
+    """Material (del modelo más barato al más caro, con el precio por volumen de esos m²) e instalado para m2 metros."""
+    nivel = "rollo" if m2 >= data.ROLLO_M2 else "t2"
+    precios = [m[nivel] for m in data.MODELOS]
+    return (f"{m2} m²", f"{dinero(m2 * min(precios))} a {dinero(m2 * max(precios))}",
+            f"<b>{dinero(round(m2 * INST_MIN))} a {dinero(round(m2 * INST_MAX))}</b>")
+
+
 SERVICIO = {
     "@type": "Service", "@id": f"{URL}#instalacion", "name": "Instalación de pasto sintético en Tampico",
+    "alternateName": "Instalación de pasto artificial en Tampico",
     "serviceType": "Instalación de pasto sintético", "provider": {"@id": NEGOCIO},
     "areaServed": [{"@type": "City", "name": c} for c in ("Tampico", "Ciudad Madero", "Altamira")],
     "offers": {"@type": "AggregateOffer", "priceCurrency": "MXN", "lowPrice": f"{INST_MIN:.2f}", "highPrice": f"{INST_MAX:.2f}",
@@ -114,6 +139,7 @@ SERVICIO = {
 }
 MATERIAL = {
     "@type": "Product", "@id": f"{URL}#material", "name": "Pasto sintético en rollo (material) en Tampico",
+    "alternateName": "Pasto artificial en rollo en Tampico",
     "description": (f"{len(data.MODELOS)} modelos de pasto sintético de {data.MODELOS[0]['mm']} a {data.MODELOS[-1]['mm']} mm, "
                     "cortados a tu medida desde 2 m², en el showroom de Cd. Madero."),
     "image": OG_IMG,
@@ -150,7 +176,7 @@ CONTENIDO = {
     },
     "jsonld": {"producto": SERVICIO, "nodos": (MATERIAL,), "migas": MIGAS_LD},
     # Tienda, subproyecto 1: el material antes que la prueba (spec 2026-11-12-tampico-material-primero).
-    "orden": ("opciones", "cotizador", "precio", "prueba", "obras", "proceso", "garantia", "pago", "faq", "visita"),
+    "orden": ("opciones", "cotizador", "precio", "objecion", "prueba", "obras", "proceso", "garantia", "pago", "faq", "visita"),
     "migas": (("Inicio", "/"), ("Pasto sintético en Tampico", None)),
     "portada": {
         "kicker": "Pasto sintético · Tampico, Madero y Altamira",
@@ -211,6 +237,25 @@ CONTENIDO = {
                   "filas": tuple(_fila_precio(m) for m in data.MODELOS)},
         "caption": ("Si el modelo no está en el vivero, llega en 3 a 5 días hábiles. Lo enviamos en cuanto confirmas tu "
                     f"pedido con el pago. Precios vigentes en {datos.ANIO}."),
+    },
+    # Respuestas de IA (2026-12-03): uso, tamaño y material o instalado, las tres cosas que pregunta el resumen de Google.
+    "objecion": {
+        "titulo": "Qué pasto sintético elegir en Tampico",
+        "lede": "Elige por el uso y después por el tamaño. Si dudas, mándanos una foto de tu espacio por WhatsApp.",
+        "comparativa": {
+            "plegable": "Ver el modelo según el uso",  # cerrada en celular (5 fichas, dos pantallas); abierta desde 768 px
+            "columnas": ("Para qué lo quieres", "Modelo", "Material por m²", "Garantía de fábrica"),
+            "filas": (_fila_uso("Jardín familiar", "toscana-28"), _fila_uso("Niños, perros y pisoteo diario", "irlanda-25"),
+                      _fila_uso("Balcón, terraza o muro", "aruba-10"), _fila_uso("Jardín chico y uso ligero", "toscana-18"),
+                      _fila_uso("Aspecto más natural", "japones-35")),
+            "caption": "Precio con IVA: el menor es por rollo de 50 m²; el mayor, por cortes de 2 a 9 m² en el vivero.",
+            "cierre": ('¿Es para perros o para una azotea? Lee las guías de <a href="/pasto-sintetico/perros">pasto sintético '
+                       'para perros</a> y <a href="/pasto-sintetico/azotea">en azotea</a>.')},
+        "titulo_2": "Cuánto cuesta un jardín de 20, 50 o 100 m²",
+        "comparativa_2": {
+            "columnas": ("Área", "Solo el material", "Instalado"), "filas": tuple(_fila_area(n) for n in (20, 50, 100)),
+            "caption": (f"Estimado con IVA, del modelo más económico al más caro; precios {datos.ANIO}. No incluye sobrante para "
+                        "cortes, envío local ni preparación del terreno.")},
     },
     "cotizador": {
         "titulo": "Calcula tu material y llévatelo", "titulo_calc": "Calculadora de material", "modelo": "toscana-28",

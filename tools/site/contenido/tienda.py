@@ -51,6 +51,9 @@ PREGUNTAS = (
     ("¿Qué incluye un rollo?",
      f"Un rollo mide 2 m de ancho por 25 m de largo: {data.ROLLO_M2} m². Puedes pedir desde {data.MIN_NACIONAL_M2} m² y te "
      "enviamos el corte."),
+    ("¿Pasto sintético y pasto artificial son lo mismo?",
+     "Sí. También se le dice césped artificial o césped sintético. Es el mismo producto: lo que debes comparar es la altura, el "
+     "peso por m², la garantía y el precio con envío."),
     ("¿Hacen instalación fuera de Tampico?",
      "A nivel nacional enviamos solo el material, con guía de instalación. La instalación profesional es solo en "
      "Tampico, Ciudad Madero y Altamira."),

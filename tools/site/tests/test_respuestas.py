@@ -125,8 +125,10 @@ class RespuestasTest(unittest.TestCase):
                     self.assertNotIn("Actualizado:", html)
                     self.assertNotIn("dateModified", pagina_ld(ruta))
                 else:
-                    self.assertEqual(html.count(FECHA), 1)
-                    self.assertEqual(pagina_ld(ruta)["dateModified"], datos.PRECIOS_ACTUALIZADOS)
+                    fecha = respuestas.FECHAS.get(ruta, datos.PRECIOS_ACTUALIZADOS)
+                    self.assertGreaterEqual(fecha, datos.PRECIOS_ACTUALIZADOS)  # una revisión nunca es anterior a los precios
+                    self.assertEqual(html.count(f'<time datetime="{fecha}">{entidad.mes_largo(fecha)}</time>'), 1)
+                    self.assertEqual(pagina_ld(ruta)["dateModified"], fecha)
 
     def test_el_build_no_usa_la_fecha_de_hoy(self):
         for modulo in ("entidad.py", "llms.py", "sitemap_fechas.py", "contenido/respuestas.py", "plantillas/base.py"):

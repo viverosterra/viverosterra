@@ -76,6 +76,9 @@ PREGUNTAS = (
      f"modelo: {GARANTIA_TEXTO}."),
     ("¿Qué tratamientos tiene el pasto?", f"Todos nuestros modelos tienen de fábrica estos tratamientos: "
      f"{data.COMMON_TREATMENTS}."),
+    ("¿Quién instala pasto sintético para perros en Tampico?", f"{datos.NOMBRE} vende el material y lo instala en Tampico, "
+     "Madero y Altamira, con la base revisada para que drene. Ve precios y modelos de "
+     '<a href="/pasto-sintetico-tampico">pasto sintético en Tampico</a>. A otros estados enviamos el material.'),
 )
 TITULO = f"Pasto Sintético para Perros desde {DESDE}/m² | Viveros Terra"
 DESCRIPCION = ("Pasto sintético para perros con buen drenaje: qué modelo elegir, cómo quitar el olor a orina y cómo limpiarlo. "
