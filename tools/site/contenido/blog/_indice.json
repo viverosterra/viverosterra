@@ -128,6 +128,34 @@
    "titulo": "Nuevos artículos",
    "tarjetas": [
     {
+     "href": "/blog/como-trasplantar-plantas-maceta-tampico",
+     "foto": {
+      "tipo": "foto",
+      "src": "/img/catalogo/monstera-pinanona-tampico.webp",
+      "alt": "Monstera en maceta lista para trasplantar a una maceta más grande",
+      "ancho": 480,
+      "alto": 480
+     },
+     "categoria": "Jardines · Guías",
+     "titulo": "Cómo trasplantar una planta a una maceta más grande sin que se estrese",
+     "texto": "Señales de que se quedó sin espacio, qué maceta y sustrato elegir, paso a paso y cuidados de los primeros días.",
+     "minutos": 8
+    },
+    {
+     "href": "/blog/sansevieria-lengua-de-suegra-tampico",
+     "foto": {
+      "tipo": "foto",
+      "src": "/img/catalogo/sansiviera-tampico.webp",
+      "alt": "Lengua de suegra (Sansevieria trifasciata) en maceta",
+      "ancho": 480,
+      "alto": 720
+     },
+     "categoria": "Plantas de interior",
+     "titulo": "Lengua de suegra en Tampico: cuidados, riego y reproducción",
+     "texto": "La planta casi indestructible: luz, cada cuánto regarla, por qué se pudre y cómo reproducirla. Cotiza por WhatsApp.",
+     "minutos": 7
+    },
+    {
      "href": "/blog/jardin-bajo-mantenimiento-tampico",
      "foto": {
       "tipo": "foto",
