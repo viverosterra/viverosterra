@@ -128,6 +128,62 @@
    "titulo": "Nuevos artículos",
    "tarjetas": [
     {
+     "href": "/blog/como-trasplantar-plantas-maceta-tampico",
+     "foto": {
+      "tipo": "foto",
+      "src": "/img/catalogo/monstera-pinanona-tampico.webp",
+      "alt": "Monstera en maceta lista para trasplantar a una maceta más grande",
+      "ancho": 480,
+      "alto": 480
+     },
+     "categoria": "Jardines · Guías",
+     "titulo": "Cómo trasplantar una planta a una maceta más grande sin que se estrese",
+     "texto": "Señales de que se quedó sin espacio, qué maceta y sustrato elegir, paso a paso y cuidados de los primeros días.",
+     "minutos": 8
+    },
+    {
+     "href": "/blog/sansevieria-lengua-de-suegra-tampico",
+     "foto": {
+      "tipo": "foto",
+      "src": "/img/catalogo/sansiviera-tampico.webp",
+      "alt": "Lengua de suegra (Sansevieria trifasciata) en maceta",
+      "ancho": 480,
+      "alto": 720
+     },
+     "categoria": "Plantas de interior",
+     "titulo": "Lengua de suegra en Tampico: cuidados, riego y reproducción",
+     "texto": "La planta casi indestructible: luz, cada cuánto regarla, por qué se pudre y cómo reproducirla. Cotiza por WhatsApp.",
+     "minutos": 7
+    },
+    {
+     "href": "/blog/jardin-bajo-mantenimiento-tampico",
+     "foto": {
+      "tipo": "foto",
+      "src": "/img/catalogo/agave-atenuata-tampico.webp",
+      "alt": "Agave atenuata, planta de bajo mantenimiento para jardín en Tampico",
+      "ancho": 480,
+      "alto": 640
+     },
+     "categoria": "Jardines · Guías",
+     "titulo": "Jardín de bajo mantenimiento en Tampico: 14 plantas y 5 claves",
+     "texto": "Menos pasto, plantas que casi no piden riego ni poda, tierra tapada y riego automático: un jardín que no te quite los fines de semana.",
+     "minutos": 8
+    },
+    {
+     "href": "/blog/croto-codiaeum-variegatum-tampico",
+     "foto": {
+      "tipo": "foto",
+      "src": "/img/catalogo/croto-petra-tampico.webp",
+      "alt": "Croto Petra (Codiaeum variegatum) de hojas amarillas, naranjas y rojas",
+      "ancho": 480,
+      "alto": 480
+     },
+     "categoria": "Plantas",
+     "titulo": "Croto en Tampico: cuidados, sol y cómo lograr más color",
+     "texto": "El arbusto que da color todo el año: luz, riego, variedades Petra y Tornillo y por qué tira las hojas. Cotiza por WhatsApp.",
+     "minutos": 8
+    },
+    {
      "href": "/blog/plantas-de-sombra-jardin-tampico",
      "foto": {
       "tipo": "foto",
