@@ -258,6 +258,8 @@ BLOG = {
     "plagas-comunes-jardin-tampico": 'Hola, leí su artículo "Plagas comunes del jardín en Tampico: cómo identificarlas y controlarlas" y quiero cotizar.',
     "plantas-interior-tampico": 'Hola, leí su artículo "¿Qué plantas de interior resisten el calor y el aire acondicionado?" y quiero cotizar.',
     "plantas-seguras-mascotas-jardin-tampico": "Hola, vi el artículo de plantas seguras para mascotas y quiero cotizar plantas",
+    "ave-del-paraiso-strelitzia-tampico": "Hola, vi el artículo del ave del paraíso y quiero cotizar",
+    "plantas-para-regalar-navidad-tampico": "Hola, vi el artículo de plantas para regalar en Navidad y quiero cotizar",
     "sansevieria-lengua-de-suegra-tampico": "Hola, vi el artículo de la lengua de suegra y quiero cotizar",
     "como-trasplantar-plantas-maceta-tampico": "Hola, vi el artículo de cómo trasplantar plantas y quiero cotizar",
     "croto-codiaeum-variegatum-tampico": "Hola, vi el artículo del croto y quiero cotizar",
