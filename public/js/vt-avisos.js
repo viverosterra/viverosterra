@@ -4,7 +4,8 @@
    - Máximo 2 avisos por visita (sessionStorage). Si la persona cierra uno, no sale otro en esa visita.
    - Rota sin repetir entre visitas (localStorage guarda los ya vistos; al verlos todos vuelve a empezar).
    - El botón es un enlace normal a wa.me con data-cta="aviso:NN": terra.js lo mide (generate_lead) y le pone la firma.
-   - Todo son trabajos y productos reales de Viveros Terra; no hay contadores ni urgencias inventadas.
+   - El primer aviso de la visita es un trabajo; el segundo, una reseña real de Google (texto del cliente tal como está en Google).
+   - Todo son trabajos, productos y reseñas reales de Viveros Terra; no hay contadores ni urgencias inventadas.
    Las funciones puras se exportan para node --test. */
 (function (root) {
   'use strict';
@@ -46,6 +47,22 @@
     ["31", "aviso-31-pasto-campo-atardecer", "Del campo a tu proyecto: pasto San Agustín recién cosechado.", "Campo de pasto en rollo", "Hola, vi en su página el pasto San Agustín por mayoreo. Quiero cotizar."]
   ];
 
+  // Reseñas reales de Google (5 estrellas), texto del cliente tal como lo escribió. [id, nombre, texto, mensaje de WhatsApp]
+  // Laura F.: fragmento de su reseña (los "…" marcan lo que se dejó fuera).
+  const RESENAS = [
+    ["r1", "Angel Omar G.", "Excelente servicio muy atentos y buenos precios estuvieron atentos en todo momento súper recomendados🙌🏽", "Hola, vi las reseñas en su página y quiero cotizar."],
+    ["r2", "compeanmariann", "Gran atención y mucha comunicación.", "Hola, vi las reseñas en su página y quiero cotizar."],
+    ["r3", "Alfonso T.", "Compré césped japonés y estaba muy hermoso", "Hola, vi en su página la reseña del pasto japonés y quiero cotizar."],
+    ["r4", "Laura F.", "Me han regalado en mi cumpleaños dos plantas florales de este vivero y me encantaron 💞 … siguen preciosas y creciendo . Lo recomiendo !", "Hola, vi en su página lo de regalar plantas y quiero ver opciones."],
+    ["r5", "Jorge T.", "EXCELENTE SERVICIO Y VARIEDAD... RECOMENDABLES", "Hola, vi las reseñas en su página y quiero cotizar."],
+    ["r6", "Catarino V.", "Es una atención al cliente personalizado y eficiente muy amable", "Hola, vi las reseñas en su página y quiero cotizar."]
+  ];
+
+  // El primero de la visita es un trabajo; el segundo, una reseña.
+  function tipo(mostrados) {
+    return mostrados === 1 ? 'resena' : 'trabajo';
+  }
+
   function permitido(ruta) {
     return !OMITIR.test(ruta || '/');
   }
@@ -59,7 +76,7 @@
   }
 
   function enlace(aviso) {
-    return WA + encodeURIComponent(aviso[4]);
+    return WA + encodeURIComponent(aviso[aviso.length - 1]);
   }
 
   const CSS = '.vt-trabajo{position:fixed;left:12px;right:12px;bottom:calc(var(--vt-bar-h,56px) + env(safe-area-inset-bottom) + 12px);' +
@@ -69,6 +86,11 @@
     '.vt-trabajo.is-visible{opacity:1;transform:none}' +
     '.vt-trabajo img{flex:none;width:64px;height:64px;border-radius:8px;object-fit:cover;background:#e7efe9}' +
     '.vt-trabajo p{margin:0 0 6px}' +
+    '.vt-trabajo .vt-ini{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#1f5a32;color:#fff;font-weight:700;font-size:22px}' +
+    '.vt-trabajo .vt-est{display:block;margin:0 0 2px;color:#b7791f;font-size:13px;letter-spacing:1px}' +
+    '.vt-trabajo .vt-est span{color:#5a6b5f;letter-spacing:0;font-size:12px}' +
+    '.vt-trabajo blockquote{margin:0 0 2px;font-style:italic}' +
+    '.vt-trabajo cite{display:block;margin:0 0 6px;font-style:normal;font-size:12px;color:#5a6b5f}' +
     '.vt-trabajo a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:999px;background:#1f8a4c;color:#fff;font-weight:600;font-size:13px;text-decoration:none}' +
     '.vt-trabajo a:focus-visible,.vt-trabajo button:focus-visible{outline:2px solid #1f5a32;outline-offset:2px}' +
     '.vt-trabajo button{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;color:#5a6b5f;font-size:20px;line-height:1;cursor:pointer}' +
@@ -90,10 +112,13 @@
     function mostrar() {
       const mostrados = leer(ses, 'vtAvisos', 0);
       if (mostrados >= MAX_VISITA || leer(ses, 'vtAvisoCerrado', false) || doc.hidden) return;
-      const vistos = leer(loc, 'vtAvisosVistos', []);
-      const aviso = siguiente(AVISOS, vistos, Math.random);
-      const nuevosVistos = vistos.length >= AVISOS.length ? [aviso[0]] : vistos.concat(aviso[0]);
-      guardar(loc, 'vtAvisosVistos', nuevosVistos);
+      const esResena = tipo(mostrados) === 'resena';
+      const lista = esResena ? RESENAS : AVISOS;
+      const claveVistos = esResena ? 'vtResenasVistas' : 'vtAvisosVistos';
+      const vistos = leer(loc, claveVistos, []);
+      const aviso = siguiente(lista, vistos, Math.random);
+      const nuevosVistos = vistos.length >= lista.length ? [aviso[0]] : vistos.concat(aviso[0]);
+      guardar(loc, claveVistos, nuevosVistos);
       guardar(ses, 'vtAvisos', mostrados + 1);
 
       if (!doc.getElementById('vt-trabajo-css')) {
@@ -102,20 +127,31 @@
       const caja = doc.createElement('div');
       caja.setAttribute('role', 'complementary');
       caja.className = 'vt-trabajo';
-      caja.setAttribute('aria-label', 'Trabajo de Viveros Terra');
-      const img = doc.createElement('img');
-      img.src = '/img/avisos/' + aviso[1] + '-200.webp';
-      img.srcset = '/img/avisos/' + aviso[1] + '-200.webp 1x, /img/avisos/' + aviso[1] + '-400.webp 2x';
-      img.alt = aviso[3]; img.width = 64; img.height = 64; img.decoding = 'async';
-      const cuerpo = doc.createElement('div');
-      const p = doc.createElement('p'); p.textContent = aviso[2];
+      caja.setAttribute('aria-label', esResena ? 'Reseña de Google de un cliente' : 'Trabajo de Viveros Terra');
+      let img; const cuerpo = doc.createElement('div');
+      if (esResena) {
+        img = doc.createElement('span'); img.className = 'vt-ini'; img.setAttribute('aria-hidden', 'true');
+        img.textContent = aviso[1].charAt(0).toUpperCase();
+        const est = doc.createElement('span'); est.className = 'vt-est'; est.textContent = '★★★★★ ';
+        const fuente = doc.createElement('span'); fuente.textContent = 'Reseña en Google'; est.appendChild(fuente);
+        est.setAttribute('aria-label', '5 estrellas, reseña en Google');
+        const q = doc.createElement('blockquote'); q.textContent = '“' + aviso[2] + '”';
+        const c = doc.createElement('cite'); c.textContent = aviso[1];
+        cuerpo.appendChild(est); cuerpo.appendChild(q); cuerpo.appendChild(c);
+      } else {
+        img = doc.createElement('img');
+        img.src = '/img/avisos/' + aviso[1] + '-200.webp';
+        img.srcset = '/img/avisos/' + aviso[1] + '-200.webp 1x, /img/avisos/' + aviso[1] + '-400.webp 2x';
+        img.alt = aviso[3]; img.width = 64; img.height = 64; img.decoding = 'async';
+        const p = doc.createElement('p'); p.textContent = aviso[2]; cuerpo.appendChild(p);
+      }
       const a = doc.createElement('a');
       a.href = enlace(aviso); a.target = '_blank'; a.rel = 'noopener';
-      a.setAttribute('data-cta', 'aviso:' + aviso[0]);
+      a.setAttribute('data-cta', (esResena ? 'resena:' : 'aviso:') + aviso[0]);
       a.textContent = 'Cotiza por WhatsApp';
       const x = doc.createElement('button');
       x.type = 'button'; x.setAttribute('aria-label', 'Cerrar aviso'); x.textContent = '×';
-      cuerpo.appendChild(p); cuerpo.appendChild(a);
+      cuerpo.appendChild(a);
       caja.appendChild(img); caja.appendChild(cuerpo); caja.appendChild(x);
       doc.body.appendChild(caja);
 
@@ -138,7 +174,7 @@
     win.setTimeout(mostrar, PRIMERO_MS);
   }
 
-  const api = { AVISOS, MAX_VISITA, permitido, siguiente, enlace };
+  const api = { AVISOS, RESENAS, MAX_VISITA, tipo, permitido, siguiente, enlace };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.VTAvisos = Object.freeze(api);
   iniciar(document, root);

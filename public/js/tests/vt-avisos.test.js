@@ -3,7 +3,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
-const { AVISOS, MAX_VISITA, permitido, siguiente, enlace } = require('../vt-avisos.js');
+const { AVISOS, RESENAS, MAX_VISITA, tipo, permitido, siguiente, enlace } = require('../vt-avisos.js');
 
 test('cada aviso tiene sus dos imágenes, texto corto y mensaje sin rayas', () => {
   const ids = new Set();
@@ -41,4 +41,17 @@ test('el enlace va al WhatsApp de Viveros Terra con el mensaje de la foto', () =
   const url = enlace(AVISOS[0]);
   assert.ok(url.startsWith('https://wa.me/528333268008?text='));
   assert.strictEqual(decodeURIComponent(url.split('text=')[1]), AVISOS[0][4]);
+});
+
+test('las reseñas tienen nombre, texto y mensaje, y el segundo aviso de la visita es una reseña', () => {
+  assert.strictEqual(RESENAS.length, 6);
+  const ids = new Set();
+  for (const [id, nombre, texto, wa] of RESENAS) {
+    assert.ok(/^r\d+$/.test(id) && !ids.has(id), id); ids.add(id);
+    assert.ok(nombre.length > 1 && texto.length > 10 && texto.length <= 160, id);
+    assert.ok(!wa.includes('___'));
+    assert.ok(decodeURIComponent(enlace(RESENAS[0]).split('text=')[1]) === RESENAS[0][3]);
+  }
+  assert.strictEqual(tipo(0), 'trabajo');
+  assert.strictEqual(tipo(1), 'resena');
 });
