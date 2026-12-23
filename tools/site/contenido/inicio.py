@@ -219,6 +219,8 @@ CONTENIDO = {
         "titulo": "Lo que dicen nuestros clientes en Tampico",
         "lede": f"{datos.CLIENTES} familias y empresas en Tamaulipas y Veracruz · {datos.GOOGLE}.",
         "items": TESTIMONIOS,
+        # Decisión del dueño (2026-12-23): las cuatro de arriba se quedan y debajo van sus reseñas de Google.
+        "google": datos.RESENAS_GOOGLE,
     },
     "proceso": {
         "titulo": "Cuatro pasos. Cada quien sabe qué le toca.",

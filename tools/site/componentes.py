@@ -375,17 +375,17 @@ def logos():
     return f'<ul class="vt-logos" aria-label="Clientes de Viveros Terra">{"".join(_logo(*l) for l in LOGOS)}</ul>'
 
 
-def testimonios(items, fila=False):
+def testimonios(items, fila=False, destacar=True, etiqueta="Opiniones de clientes"):
     """Opiniones reales con nombre (publicadas con permiso del dueño). items: (cita, nombre, servicio · lugar). La
     primera va destacada a todo lo ancho; las demás, compactas. fila=True (servicios, Entrega C de experiencia): en
     celular van una junto a otra con desplazamiento horizontal (scroll-snap), en vez de apiladas; la lista se puede
-    enfocar para recorrerla con el teclado."""
+    enfocar para recorrerla con el teclado. destacar=False: todas compactas (las reseñas de Google de la home)."""
     destacado = ' class="vt-testimonios__dest"'
-    filas = "".join(f'<li{destacado if i == 0 else ""}><figure class="vt-testimonio"><blockquote>'
+    filas = "".join(f'<li{destacado if i == 0 and destacar else ""}><figure class="vt-testimonio"><blockquote>'
                     f'<p>“{cita}”</p></blockquote><figcaption><b>{nombre}</b><span>{detalle}</span></figcaption></figure>'
                     f'</li>' for i, (cita, nombre, detalle) in enumerate(items))
     if fila:
-        return (f'<ul class="vt-testimonios vt-testimonios--fila" tabindex="0" aria-label="Opiniones de clientes">'
+        return (f'<ul class="vt-testimonios vt-testimonios--fila" tabindex="0" aria-label="{etiqueta}">'
                 f'{filas}</ul>')
     return f'<ul class="vt-testimonios">{filas}</ul>'
 

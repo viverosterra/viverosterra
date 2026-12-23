@@ -273,6 +273,20 @@ OPINIONES = (
      "puntualidad. Nuestras áreas verdes se mantienen en excelente estado.",
      "Lic. Adriana Morales", "Mantenimiento de áreas verdes · Tampico"),
 )
+# Reseñas de Google de 5 estrellas que el dueño mandó (2026-12-23) para la home, debajo de OPINIONES, y para los avisos
+# (public/js/vt-avisos.js, RESENAS: mismas citas y nombres). Texto del cliente tal como está en Google; nombre corto. En la
+# de Laura F. los «…» marcan lo que se dejó fuera («esto fue hace un mes», en una reseña de hace 3 años). Solo texto
+# visible: nunca aggregateRating ni Review con calificación. No se presentan las de OPINIONES como de Google.
+RESENAS_GOOGLE = (
+    ("Excelente servicio muy atentos y buenos precios estuvieron atentos en todo momento súper recomendados🙌🏽",
+     "Angel Omar G.", "5 estrellas · Reseña en Google"),
+    ("Gran atención y mucha comunicación.", "compeanmariann", "5 estrellas · Reseña en Google"),
+    ("Compré césped japonés y estaba muy hermoso", "Alfonso T.", "5 estrellas · Reseña en Google"),
+    ("Me han regalado en mi cumpleaños dos plantas florales de este vivero y me encantaron 💞 … siguen preciosas y "
+     "creciendo . Lo recomiendo !", "Laura F.", "5 estrellas · Reseña en Google"),
+    ("EXCELENTE SERVICIO Y VARIEDAD... RECOMENDABLES", "Jorge T.", "5 estrellas · Reseña en Google"),
+    ("Es una atención al cliente personalizado y eficiente muy amable", "Catarino V.", "5 estrellas · Reseña en Google"),
+)
 # Otras opiniones reales con nombre, publicadas con permiso del dueño (2026-11-07), textuales, de las páginas anteriores
 # a la Etapa 2: la de /pasto-sintetico-tampico y las dos de /pasto-en-rollo-tampico que 2a había retirado.
 OPINION_SINTETICO_TAMPICO = (

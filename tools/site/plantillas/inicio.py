@@ -78,6 +78,12 @@ def _fila_wa(seccion):
     return f'<div class="vt-inicio__fila" data-hero-cta>{c.boton_wa(mensaje, f"{TIPO}:{seccion}", texto)}{promesa}</div>'
 
 
+def _google(items):
+    """Reseñas de Google debajo de las opiniones con nombre, todas compactas y con su etiqueta de Google."""
+    return ('<h3 class="vt-mt vt-inicio__google">Reseñas en Google</h3>'
+            + c.testimonios(items, fila=True, destacar=False, etiqueta="Reseñas de clientes en Google"))
+
+
 def _resenas():
     total = datos.GOOGLE.partition("(")[2].split()[0]
     return (f'<p class="vt-inicio__resenas"><a href="{esc(datos.MAPS_URL)}" target="_blank" rel="noopener">'
@@ -120,7 +126,8 @@ def render(k):
                  lede=o["lede"]),
         # Plan visual V2: las opiniones son el momento oscuro a media página; en celular, una junto a otra (fila).
         c.momento(c.bloque(4, "Opiniones", "vt-h-opiniones", op["titulo"],
-                           c.testimonios(op["items"], fila=True) + _resenas() + _fila_wa("opiniones"),
+                           c.testimonios(op["items"], fila=True) + _google(op["google"]) + _resenas()
+                           + _fila_wa("opiniones"),
                            lede=op["lede"])),
         c.bloque(5, "Cómo trabajamos", "vt-h-como", pr["titulo"], c.pasos(pr["pasos"]) + _fila_wa("proceso"),
                  lede=pr["lede"], tinte=True),

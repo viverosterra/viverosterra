@@ -265,7 +265,31 @@ class InicioTest(unittest.TestCase):
             with self.subTest(nombre=nombre):
                 self.assertIn(f"<b>{nombre}</b>", opiniones)
                 self.assertIn(inicio_cita, opiniones)
-        self.assertEqual(opiniones.count("<blockquote>"), 4)
+        # Las cuatro van primero; debajo, las reseñas de Google (decisión del dueño, 2026-12-23).
+        self.assertEqual(opiniones.count("<blockquote>"), 4 + len(datos.RESENAS_GOOGLE))
+        self.assertLess(opiniones.index("Lic. Adriana Morales"), opiniones.index("Reseñas en Google"))
+
+    def test_resenas_de_google_debajo_de_las_cuatro_y_marcadas_como_de_google(self):
+        """Decisión del dueño (2026-12-23): las 6 reseñas de Google van debajo, con su etiqueta, sin tocar las cuatro."""
+        opiniones = MAIN[MAIN.index('id="vt-h-opiniones"'):MAIN.index('id="vt-h-como"')]
+        google = opiniones[opiniones.index("Reseñas en Google"):opiniones.index("vt-inicio__resenas")]
+        self.assertEqual(len(datos.RESENAS_GOOGLE), 6)
+        for cita, nombre, detalle in datos.RESENAS_GOOGLE:
+            with self.subTest(nombre=nombre):
+                self.assertIn(f"<b>{nombre}</b>", google)
+                self.assertIn(cita, google)
+                self.assertEqual(detalle, "5 estrellas · Reseña en Google")
+        self.assertEqual(google.count("<blockquote>"), 6)
+        self.assertNotIn("vt-testimonios__dest", google)
+        for nombre in ("Carlos Herrera", "María Fernanda Ruiz", "Raúl Sánchez", "Adriana Morales"):
+            self.assertNotIn(nombre, google)
+        self.assertNotIn("aggregateRating", HTML)
+
+    def test_resenas_de_google_iguales_en_los_avisos(self):
+        avisos = (paginas.PUBLIC / "js" / "vt-avisos.js").read_text(encoding="utf-8")
+        for cita, nombre, _ in datos.RESENAS_GOOGLE:
+            with self.subTest(nombre=nombre):
+                self.assertIn(f'"{nombre}", "{cita}"', avisos)
 
     def test_cotizacion_solo_por_whatsapp_y_medidor(self):
         """Decisión del dueño: sin formulario de cotización por correo en la home."""
