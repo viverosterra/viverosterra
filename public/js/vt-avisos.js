@@ -1,6 +1,6 @@
 /* Viveros Terra · vt-avisos.js · avisos pequeños con fotos de trabajos reales.
    - terra.js carga este archivo en todas las páginas (menos gracias, datos de envío, cuestionario y 404).
-   - A los 10 s aparece una tarjeta en una esquina: foto en miniatura, una línea de texto y botón a WhatsApp.
+   - A los 10 s aparece una tarjeta abajo (a la derecha en escritorio, para no tapar el botón del hero): foto en miniatura, una línea de texto y botón a WhatsApp.
    - Máximo 2 avisos por visita (sessionStorage). Si la persona cierra uno, no sale otro en esa visita.
    - Rota sin repetir entre visitas (localStorage guarda los ya vistos; al verlos todos vuelve a empezar).
    - El botón es un enlace normal a wa.me con data-cta="aviso:NN": terra.js lo mide (generate_lead) y le pone la firma.
@@ -72,7 +72,7 @@
     '.vt-trabajo a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:999px;background:#1f8a4c;color:#fff;font-weight:600;font-size:13px;text-decoration:none}' +
     '.vt-trabajo a:focus-visible,.vt-trabajo button:focus-visible{outline:2px solid #1f5a32;outline-offset:2px}' +
     '.vt-trabajo button{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;color:#5a6b5f;font-size:20px;line-height:1;cursor:pointer}' +
-    '@media (min-width:1024px){.vt-trabajo{left:24px;right:auto;bottom:24px;width:360px}}' +
+    '@media (min-width:1024px){.vt-trabajo{left:auto;right:24px;bottom:24px;width:360px}}' +
     '@media (prefers-reduced-motion:reduce){.vt-trabajo{transition:none;transform:none}}';
 
   function leer(store, clave, defecto) {
