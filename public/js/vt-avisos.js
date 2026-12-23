@@ -62,18 +62,18 @@
     return WA + encodeURIComponent(aviso[4]);
   }
 
-  const CSS = '.vt-aviso{position:fixed;left:12px;right:12px;bottom:calc(var(--vt-bar-h,56px) + env(safe-area-inset-bottom) + 12px);' +
+  const CSS = '.vt-trabajo{position:fixed;left:12px;right:12px;bottom:calc(var(--vt-bar-h,56px) + env(safe-area-inset-bottom) + 12px);' +
     'z-index:940;display:flex;gap:12px;align-items:center;max-width:380px;padding:10px 36px 10px 10px;background:#fff;color:#14231a;' +
     'border:1px solid rgba(20,35,26,.12);border-radius:12px;box-shadow:0 12px 32px -12px rgba(20,35,26,.45);font:400 14px/1.35 var(--vt-font-sans,system-ui,sans-serif);' +
     'opacity:0;transform:translateY(12px);transition:opacity .3s ease,transform .3s ease}' +
-    '.vt-aviso.is-visible{opacity:1;transform:none}' +
-    '.vt-aviso img{flex:none;width:64px;height:64px;border-radius:8px;object-fit:cover;background:#e7efe9}' +
-    '.vt-aviso p{margin:0 0 6px}' +
-    '.vt-aviso a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:999px;background:#1f8a4c;color:#fff;font-weight:600;font-size:13px;text-decoration:none}' +
-    '.vt-aviso a:focus-visible,.vt-aviso button:focus-visible{outline:2px solid #1f5a32;outline-offset:2px}' +
-    '.vt-aviso button{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;color:#5a6b5f;font-size:20px;line-height:1;cursor:pointer}' +
-    '@media (min-width:1024px){.vt-aviso{left:24px;right:auto;bottom:24px;width:360px}}' +
-    '@media (prefers-reduced-motion:reduce){.vt-aviso{transition:none;transform:none}}';
+    '.vt-trabajo.is-visible{opacity:1;transform:none}' +
+    '.vt-trabajo img{flex:none;width:64px;height:64px;border-radius:8px;object-fit:cover;background:#e7efe9}' +
+    '.vt-trabajo p{margin:0 0 6px}' +
+    '.vt-trabajo a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:999px;background:#1f8a4c;color:#fff;font-weight:600;font-size:13px;text-decoration:none}' +
+    '.vt-trabajo a:focus-visible,.vt-trabajo button:focus-visible{outline:2px solid #1f5a32;outline-offset:2px}' +
+    '.vt-trabajo button{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;color:#5a6b5f;font-size:20px;line-height:1;cursor:pointer}' +
+    '@media (min-width:1024px){.vt-trabajo{left:24px;right:auto;bottom:24px;width:360px}}' +
+    '@media (prefers-reduced-motion:reduce){.vt-trabajo{transition:none;transform:none}}';
 
   function leer(store, clave, defecto) {
     try { const v = store.getItem(clave); return v === null ? defecto : JSON.parse(v); } catch (e) { return defecto; }
@@ -96,11 +96,12 @@
       guardar(loc, 'vtAvisosVistos', nuevosVistos);
       guardar(ses, 'vtAvisos', mostrados + 1);
 
-      if (!doc.getElementById('vt-aviso-css')) {
-        const st = doc.createElement('style'); st.id = 'vt-aviso-css'; st.textContent = CSS; doc.head.appendChild(st);
+      if (!doc.getElementById('vt-trabajo-css')) {
+        const st = doc.createElement('style'); st.id = 'vt-trabajo-css'; st.textContent = CSS; doc.head.appendChild(st);
       }
-      const caja = doc.createElement('aside');
-      caja.className = 'vt-aviso';
+      const caja = doc.createElement('div');
+      caja.setAttribute('role', 'complementary');
+      caja.className = 'vt-trabajo';
       caja.setAttribute('aria-label', 'Trabajo de Viveros Terra');
       const img = doc.createElement('img');
       img.src = '/img/avisos/' + aviso[1] + '-200.webp';
