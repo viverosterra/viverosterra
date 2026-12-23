@@ -1,4 +1,5 @@
 /* Viveros Terra · terra.js · shell compartido (Etapa 1).
+   - Carga public/js/vt-avisos.js (avisos con fotos de trabajos reales) al terminar de iniciar.
    - Mide por delegación cada clic en WhatsApp (generate_lead) y teléfono (click_to_call) con data-cta.
    - Firma los mensajes de WhatsApp con "Vengo de viverosterra.com" para atribuir el chat, tanto en los enlaces como en
      los que las páginas abren con window.open (calculadoras, catálogo, formulario de la home).
@@ -380,9 +381,20 @@
     doc.querySelectorAll('details[data-vt-plegable]').forEach((d) => { d.open = true; });
   }
 
+  // Avisos con fotos de trabajos reales (public/js/vt-avisos.js): se cargan aparte, después del resto, en todas las
+  // páginas; ese archivo decide en cuáles no salen y cuántos ve cada visita.
+  function avisos(doc) {
+    if (doc.querySelector('script[data-vt-avisos]')) return;
+    const s = doc.createElement('script');
+    s.src = '/js/vt-avisos.js';
+    s.defer = true;
+    s.setAttribute('data-vt-avisos', '');
+    doc.body.appendChild(s);
+  }
+
   const api = { FIRMA, HERO_CTA, ABIERTO, tipoEnlace, sinHuecos, conFirma, evento, eventoWhatsapp, abierto, prestamoVigente };
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ...api, medir, menu, barra, medicion, firmarAperturas, plegables, horario, reloj, prestamos };
+    module.exports = { ...api, medir, menu, barra, medicion, firmarAperturas, plegables, horario, reloj, prestamos, avisos };
     return;
   }
   root.VTTerra = Object.freeze(api);
@@ -392,7 +404,7 @@
   firmarAperturas(root);
   medir(document, root);
   const alDia = () => { horario(document, new Date()); };
-  const iniciar = () => { menu(document, root); barra(document, root); plegables(document, root); alDia(); };
+  const iniciar = () => { menu(document, root); barra(document, root); plegables(document, root); alDia(); avisos(document); };
   reloj(document, root, alDia);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();

@@ -1,4 +1,5 @@
 /* Viveros Terra · terra.js · shell compartido (Etapa 1).
+   - Carga public/js/vt-avisos.js (avisos con fotos de trabajos reales) al terminar de iniciar.
    - Mide por delegación cada clic en WhatsApp (generate_lead) y teléfono (click_to_call) con data-cta.
    - Firma los mensajes de WhatsApp con "Vengo de viverosterra.com" para atribuir el chat, tanto en los enlaces como en
      los que las páginas abren con window.open (calculadoras, catálogo, formulario de la home).
@@ -334,7 +335,7 @@
   }
 
   // El build escribe su fecha (AAAA-MM-DD, de datos.py) en data-vt-build. Un cliente con la fecha anterior a esa tiene
-  // el reloj mal: no se le muestra "Abierto ahora" ni los días de preventa. Sin fecha de build legible no se bloquea.
+  // el reloj mal: no se le muestra "Abierto ahora". Sin fecha de build legible no se bloquea.
   function relojAtrasado(fecha, build) {
     if (!FECHA_RE.test(String(build || ''))) return false;
     const hoy = enMexico(fecha);
@@ -363,39 +364,6 @@
     });
   }
 
-  // Días que faltan para una fecha "AAAA-MM-DD" (la escribe el build en data-vt-hasta), contados con la fecha de México:
-  // 0 el mismo día, negativo después y null si la fecha no se puede leer o el reloj del cliente va antes del build. Con
-  // fecha de build, nunca son más que los que había ese día.
-  const DIA_MS = 86400000;
-  const utc = (iso) => { const m = iso.match(FECHA_RE); return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])); };
-  function diasHasta(fecha, hasta, build) {
-    const hoy = enMexico(fecha);
-    if (!FECHA_RE.test(String(hasta || '')) || !hoy || !FECHA_RE.test(hoy.iso)) return null;
-    const dias = Math.round((utc(hasta) - utc(hoy.iso)) / DIA_MS);
-    if (!FECHA_RE.test(String(build || ''))) return dias;
-    if (hoy.iso < build) return null;
-    return Math.min(dias, Math.round((utc(hasta) - utc(build)) / DIA_MS));
-  }
-
-  // Sin separador inicial: en escritorio lo pone el CSS del banner y en celular la frase sustituye al renglón de precios.
-  // Auditoría de la home (nov. 2026): «faltan 11 días» no decía si empezaba o terminaba; ahora la fecha de cierre.
-  const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre',
-    'noviembre', 'diciembre'];
-  function textoPreventa(dias, hasta) {
-    if (!Number.isInteger(dias) || dias < 0) return '';
-    if (dias === 0) return 'Último día de preventa';
-    const m = String(hasta || '').match(FECHA_RE);
-    return m ? 'Preventa hasta el ' + Number(m[3]) + ' de ' + MESES[Number(m[2]) - 1] : 'Preventa abierta';
-  }
-
-  // Banner de temporada: solo días, sin horas ni cuenta regresiva; pasada la fecha el <span> queda vacío.
-  function preventa(doc, ahora) {
-    doc.querySelectorAll('[data-vt-hasta]').forEach((el) => {
-      const hasta = el.getAttribute('data-vt-hasta');
-      el.textContent = textoPreventa(diasHasta(ahora, hasta, el.getAttribute('data-vt-build')), hasta);
-    });
-  }
-
   // Recalcula cada minuto mientras la página está visible y al volver a la pestaña: una página abierta desde la tarde
   // no sigue diciendo "Abierto ahora" después del cierre.
   const CADA_MS = 60000;
@@ -413,9 +381,20 @@
     doc.querySelectorAll('details[data-vt-plegable]').forEach((d) => { d.open = true; });
   }
 
+  // Avisos con fotos de trabajos reales (public/js/vt-avisos.js): se cargan aparte, después del resto, en todas las
+  // páginas; ese archivo decide en cuáles no salen y cuántos ve cada visita.
+  function avisos(doc) {
+    if (doc.querySelector('script[data-vt-avisos]')) return;
+    const s = doc.createElement('script');
+    s.src = '/js/vt-avisos.js';
+    s.defer = true;
+    s.setAttribute('data-vt-avisos', '');
+    doc.body.appendChild(s);
+  }
+
   const api = { FIRMA, HERO_CTA, ABIERTO, tipoEnlace, sinHuecos, conFirma, evento, eventoWhatsapp, abierto, prestamoVigente };
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { ...api, medir, menu, barra, medicion, firmarAperturas, plegables, horario, diasHasta, textoPreventa, preventa, reloj, prestamos };
+    module.exports = { ...api, medir, menu, barra, medicion, firmarAperturas, plegables, horario, reloj, prestamos, avisos };
     return;
   }
   root.VTTerra = Object.freeze(api);
@@ -424,8 +403,8 @@
   root.VTBarra = prestamos(document);
   firmarAperturas(root);
   medir(document, root);
-  const alDia = () => { horario(document, new Date()); preventa(document, new Date()); };
-  const iniciar = () => { menu(document, root); barra(document, root); plegables(document, root); alDia(); };
+  const alDia = () => { horario(document, new Date()); };
+  const iniciar = () => { menu(document, root); barra(document, root); plegables(document, root); alDia(); avisos(document); };
   reloj(document, root, alDia);
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
