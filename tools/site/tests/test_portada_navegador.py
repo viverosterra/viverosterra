@@ -20,7 +20,7 @@ except ImportError:
 AXE = Path(__file__).resolve().parents[1] / "vendor" / "axe.min.js"
 # Una página por plantilla (o variante) con botón principal en el hero.
 VENTA = {
-    "inicio": "/", "servicio": "/pasto-en-rollo-tampico/", "servicio de jardín": "/mantenimiento-jardines-tampico/",
+    "servicio": "/pasto-en-rollo-tampico/", "servicio de jardín": "/mantenimiento-jardines-tampico/",
     "sintético en Tampico": "/pasto-sintetico-tampico/", "hub de plantas": "/plantas-palmas-arboles-tampico/",
     "subcategoría": "/palmas-tropicales-tampico/", "material con foto": "/tierra-negra-vegetal-tampico/",
     "material sin foto": "/tezontle-rojo-tampico/", "empresas": "/mayoreo-pasto-tampico/", "zona": "/jardineria-altamira/",
@@ -30,8 +30,8 @@ VENTA = {
 }
 # Cabeceras de lectura: sin botón grande, con el WhatsApp como enlace de texto.
 LECTURA = {"blog": "/blog/", "artículo": "/blog/pasto-san-agustin-vs-japones/"}
-# La home conserva su diseño aprobado (2026-11-09): en celular la foto va después del botón y la línea de confianza.
-SIN_FOTO_ARRIBA = {"inicio", "material sin foto", "catálogo"}
+# La home tiene portada propia desde su rediseño (2026-12-24): se prueba en test_inicio_navegador.py.
+SIN_FOTO_ARRIBA = {"material sin foto", "catálogo"}
 CELULARES = ((375, 667), (360, 640), (375, 812))
 ESCRITORIOS = ((1366, 650), (1440, 900))
 ANCHOS = (320, 360, 375, 414, 600, 768, 1024, 1280, 1440, 1920)
