@@ -1,6 +1,7 @@
 """Contenido de la home (/). Solo datos: la plantilla es tools/site/plantillas/inicio.py.
 
-Copy de la maqueta aprobada (docs/diseno/hibrido/index.html) con los datos vivos de datos.py. Título, descripción,
+Rediseño completo elegido por el dueño el 2026-12-24 (segunda propuesta): una sola familia tipográfica, fotos reales con
+su colonia y cada servicio se cotiza en su renglón. Los datos salen de datos.py. Título, descripción,
 canonical, Open Graph y JSON-LD de negocio se conservan como estaban publicados (los títulos se reescriben en la
 Etapa 3 y el grafo único llega en la Etapa 4). Sin BreadcrumbList ni hreflang (SEO fase 0, 2026-11-10): la home no
 es una ruta y el sitio tiene un solo idioma. PARIDAD dice a dónde fue cada encabezado, pregunta, precio o enlace de la
@@ -9,11 +10,13 @@ página anterior que ya no aparece igual (prueba: tools/site/tests/test_paridad.
 import datos
 from contenido import respuestas
 import entidad
-from componentes import dinero
-import mensualidades  # noqa: E402 (componentes pone tools/pasto en sys.path)
+from componentes import dinero, garantia_pasto
+import data  # noqa: E402 (componentes pone tools/pasto en sys.path)
+import mensualidades  # noqa: E402
 
 P = datos.PRECIOS
 MINIMO = P["pasto_mayoreo_minimo_m2"]
+SINTETICO_DESDE_T2 = 10  # m²: segundo precio por volumen, igual que TIER2_MIN_M2 de tienda-pasto.js (test_inicio.py)
 EMPRESAS = f"{', '.join(datos.CLIENTES_B2B[:-1])} y {datos.CLIENTES_B2B[-1]}"
 # Spec del hero (2026-11-09, §2): las metas ya no dicen "gratis"; dicen lo que sí pasa (precio a la vista y la promesa).
 COTIZA = f"Cotiza por WhatsApp: {datos.PROMESA[0].lower()}{datos.PROMESA[1:]}."
@@ -45,8 +48,6 @@ META = {
         ("twitter:image", f"{datos.SITIO}/img/jardineria-areas-verdes-tampico.webp"),
     ),
 }
-
-OBRA = "/img/obra"
 
 PREGUNTAS = (
     ("¿Cuánto cuesta el pasto en rollo en Tampico?", datos.RESPUESTA_PRECIO_PASTO),
@@ -80,17 +81,14 @@ PREGUNTAS = (
      f"Sí. Tenemos registro REPSE {datos.REPSE}, facturamos {datos.FACTURA} y entregamos por etapas según el avance de "
      f"obra. Nos han contratado {EMPRESAS}. "
      f'<a href="/mayoreo-pasto-tampico">Mayoreo de pasto</a> desde {MINIMO} m².'),
+    # Rediseño (2026-12-24): era la nota junto a la tabla de precios.
+    ("¿Sirve el pasto si mi patio tiene sombra?",
+     "En sombra profunda el San Agustín no prende. Si es tu caso, te lo decimos al medir, antes de que compres el pasto."),
 )
 
-# Auditoría de la home (2026-11-19, entrega A): cada botón de sección abre un mensaje con contexto, para que el chat
-# no empiece con «¿qué necesitas?». Las rayas «___» no se mandan (datos.sin_huecos); el portada y el encabezado siguen con
-# el mensaje general.
+# Rediseño de la home (aprobado por el dueño, 2026-12-24): portada, cotizadores y cierre. Los cotizadores arman su propio
+# mensaje (public/js/vt-inicio.js); sin JavaScript, cada botón abre el mensaje de datos.MENSAJES de su servicio.
 MENSAJES = {
-    "obras": "Hola, vi sus jardines en la web y quiero cotizar el mío.\nColonia: ___\nMetros aprox.: ___",
-    "opiniones": "Hola, quiero cotizar mi jardín.\nColonia: ___\nMetros aprox.: ___",
-    "proceso": "Hola, les mando medidas y foto de mi espacio.\nColonia: ___\nMetros aprox.: ___",
-    "precios": "Hola, quiero mi precio cerrado.\nServicio: ___\nColonia: ___\nMetros aprox.: ___",
-    "faq": "Hola, tengo una pregunta: ___",
     "cierre": "Hola, quiero cotizar. Les mando medidas y foto del espacio.\nColonia: ___\nMetros aprox.: ___",
 }
 
@@ -106,157 +104,125 @@ TEMPORADA = None if _NB["modo"] == "postemporada" else {
     "cta": "Ver nochebuenas", "href": _NB["ruta"],
 }
 
+INICIO = "/img/inicio"
+SINTETICO = min(data.MODELOS, key=lambda m: m["rollo"])  # el más económico: el que cotiza la home
+
+# Precios que lee public/js/vt-inicio.js (data-precios): el JS no guarda ninguno.
+PRECIOS_JS = {
+    "natural": {"instalado": P["pasto_instalado_m2"], "solo": P["pasto_solo_m2"], "mayoreo": P["pasto_mayoreo_m2"],
+                "minimo": MINIMO, "incluye": datos.INSTALADO_INCLUYE},
+    "sintetico": {"modelo": SINTETICO["nombre"], "t1": SINTETICO["t1"], "t2": SINTETICO["t2"],
+                  "rollo": SINTETICO["rollo"], "desdeT2": SINTETICO_DESDE_T2, "rolloM2": data.ROLLO_M2,
+                  "minimoPedido": data.MIN_SHOWROOM_M2, "minimoEnvio": data.MIN_NACIONAL_M2,
+                  "instalado": P["sintetico_instalado_m2"][0]},
+    "jardin": {"mantenimiento": P["mantenimiento_mes"], "diseno": P["diseno"], "riego": list(P["riego_m2"]),
+               "garantiaRiego": datos.GARANTIA_RIEGO},
+}
+
 CONTENIDO = {
-    "respuesta": respuestas.de("/"),  # SEO fase 1: respuesta directa bajo la portada
+    "respuesta": respuestas.de("/"),  # SEO fase 1: respuesta directa, ahora al empezar las preguntas
     "meta": META,
     "temporada": TEMPORADA,
     "jsonld": {"sitio": entidad.sitio(), "negocio": entidad.negocio(), "speakable": entidad.SPEAKABLE},
     "portada": {
-        "kicker": f"Vivero y cuadrilla propia · Desde {datos.DESDE}",
-        "h1": "Pasto, jardines y plantas en Tampico.",
-        "lema": "Todo para tu jardín, en un solo lugar.",
-        "lede": (f"Pasto San Agustín en rollo, diseño de jardines y {datos.VARIEDADES} variedades de plantas, en Tampico, "
-                 "Madero y Altamira."),
-        "etiqueta": {
-            "codigo": "Pasto · 01", "aviso": f"Precios {datos.ANIO}", "nombre": "Pasto San Agustín",
-            "cientifico": "Stenotaphrum secundatum", "antes": "San Agustín instalado · desde",
-            # "con IVA" va en la banda del instalado; la fila de solo pasto no lo lleva (dueño, 2026-11-10).
-            "monto": dinero(P["pasto_instalado_m2"]), "unidad": "/m² con IVA",
-            # Decisión del dueño (2026-11-10): el instalado considera el terreno listo; la condición va pegada al precio.
-            "cond": datos.TERRENO_LISTO_CORTO,
-            "filas": (("Solo pasto, tú lo instalas", f"{dinero(P['pasto_solo_m2'])} /m²"),),
-            "nota": (f"Ejemplo: 8 × 6 m = 48 m² instalado × {dinero(P['pasto_instalado_m2'])} = "
-                     f"{dinero(48 * P['pasto_instalado_m2'])}."),
-        },
+        "h1": "Pasto, jardines y plantas en Tampico",
+        "lede": (f"Vivero en Ciudad Madero con cuadrilla propia desde {datos.DESDE}. Vendemos el pasto, lo instalamos y "
+                 "cuidamos tu jardín."),
+        "precio": ("Pasto instalado, desde", dinero(P["pasto_instalado_m2"]), "por m², con IVA"),
+        # Decisión del dueño (2026-11-10): el instalado considera el terreno listo; la condición va en la portada.
+        "cond": datos.TERRENO_LISTO_CORTO,
         "mensaje": datos.MENSAJES["general"],
-        "pos": "50% 32%",  # encuadre en celular: la camisa de la cuadrilla y los rollos (pliegue, auditoría 2026-11-19)
-        "foto": {"src": f"{OBRA}/cuadrilla-tendiendo-pasto-san-agustin.webp",
-                 "srcset": (f"{OBRA}/cuadrilla-tendiendo-pasto-san-agustin-640.webp 640w, "
-                            f"{OBRA}/cuadrilla-tendiendo-pasto-san-agustin.webp 1024w"),
-                 "sizes": "(min-width:1024px) 40vw, 100vw", "ancho": 1024, "alto": 1536,
-                 # Entrega B: en celular, recorte horizontal ligero (la vertical de 177 KB se veía recortada a la mitad).
-                 "movil": {"srcset": (f"{OBRA}/cuadrilla-tendiendo-pasto-san-agustin-movil-480.webp 480w, "
-                                      f"{OBRA}/cuadrilla-tendiendo-pasto-san-agustin-movil-780.webp 780w"),
-                           "sizes": "100vw", "hasta": 1023},
-                 "alt": "Integrante de la cuadrilla de Viveros Terra tendiendo rollos de pasto San Agustín en un jardín.",
-                 "numero": 1, "lugar": "Instalación de pasto en rollo · Tampico–Madero", "etapa": "Rollo de 40 × 60 cm"},
+        "foto": {"src": f"{INICIO}/jardin-pasto-alberca.webp", "ancho": 1200, "alto": 918,
+                 "movil": {"srcset": (f"{INICIO}/jardin-pasto-alberca-movil-600.webp 600w, "
+                                      f"{INICIO}/jardin-pasto-alberca-movil-900.webp 900w"),
+                           "sizes": "100vw", "hasta": 899},
+                 "alt": ("Jardín residencial con pasto parejo alrededor de una alberca, con palmas y muro de piedra.")},
     },
-    "que_hacemos": {
-        "titulo": "¿Qué necesitas? Cada servicio con su precio.",
-        "lede": ("Pasto, jardinería, plantas y obra para empresas: para que llegues a la plática sabiendo cuánto cuesta. "
-                 "Donde dice “desde”, el total depende de tus metros y del terreno."),
-        "items": (
-            {"titulo": "Pasto natural", "servicio": "pasto-natural", "cotizar": "pasto",
-             "href": "/pasto-en-rollo-tampico",
-             # Auditoría de la home (2026-11-19, entrega B): miniaturas a su tamaño (300 px) en vez de la foto completa.
-             "img": "/img/obra/indice/rollos-pasto-san-agustin-camioneta-300.webp", "ancho": 300, "alto": 300,
-             "texto": (f"San Agustín en rollo, cortado para tu pedido. {dinero(P['pasto_solo_m2'])}/m² solo pasto; "
-                       "instalado en un día."),
-             "desde": dinero(P["pasto_instalado_m2"]), "unidad": "/m² instalado",
-             "cond": datos.TERRENO_LISTO_CORTO},  # decisión del dueño (2026-11-10)
-            {"titulo": "Pasto sintético", "servicio": "pasto-sintetico", "cotizar": "sintético",
-             "href": "/pasto-sintetico",
-             "img": "/img/obra/indice/toscana-28-1-300.webp", "ancho": 300, "alto": 300,
-             "texto": (f"9 modelos con envío a todo México desde {datos.SINTETICO_NACIONAL_DESDE}. El envío se cobra por "
-                       'rollo, según tu estado. <a href="/pasto-sintetico-tampico">En Tampico también lo instalamos</a>.'),
-             "desde": dinero(P["sintetico_tienda_m2"]), "unidad": "/m² material"},
-            {"titulo": "Diseño, mantenimiento y riego", "servicio": "jardin", "cotizar": "jardín",
-             "href": "/mantenimiento-jardines-tampico",
-             "img": "/img/obra/indice/mantenimiento-jardin-poda-tampico-300.webp", "ancho": 300, "alto": 300,
-             "texto": (f'Plan Terra de <a href="/diseno-jardines-tampico">diseño</a> desde {dinero(P["diseno"])}. '
-                       "Mantenimiento con poda, fertilización y control de plagas. "
-                       f'<a href="/sistema-riego-tampico">Riego automático</a> desde {dinero(P["riego_m2"][0])}/m².'),
-             "desde": dinero(P["mantenimiento_mes"]), "unidad": "/mes"},
-            {"titulo": "Plantas y palmas", "servicio": "plantas", "cotizar": "plantas",
-             "href": "/plantas-palmas-arboles-tampico",
-             "img": "/img/obra/indice/palmas-en-costal-vivero-300.webp", "ancho": 300, "alto": 300,
-             # SEO fase 2b (mapa §4a): el inicio enlaza la página del vivero desde el contenido.
-             "texto": (f'{datos.VARIEDADES} variedades en el <a href="/vivero-tampico">vivero en Ciudad Madero</a>. '
-                       "Las que sembramos nosotros llevan 30 días de "
-                       "garantía de arraigo, con el riego indicado."),
-             "desde": dinero(P["palma_desde"]), "unidad": "palma chica"},
-            {"titulo": "Empresas y constructoras", "servicio": "empresas", "cotizar": "proyecto",
-             "href": "/mayoreo-pasto-tampico",
-             "img": "/img/obra/indice/sistema-riego-chorros-cruzados-300.webp", "ancho": 300, "alto": 300,
-             "texto": (f"Mayoreo de pasto (solo pasto) desde {MINIMO} m², "
-                       '<a href="/palmas-mayoreo-proyectos">palmas para proyectos</a>, mantenimiento recurrente y '
-                       f"entrega por etapas. REPSE {datos.REPSE} y {datos.FACTURA}."),
-             "desde": dinero(P["pasto_mayoreo_m2"]), "unidad": "/m² mayoreo"},
+    "cotizar": {
+        "titulo": "¿Qué necesitas?",
+        "lede": ("Toca un servicio y cotízalo aquí mismo. Precios con IVA, salvo el pasto sin instalar y las plantas."),
+        "mas": ("Ver la lista completa de precios", "/precios"),
+        "servicios": (
+            {"clave": "natural", "servicio": "pasto-natural", "nombre": "Pasto natural",
+             "sub": "Instalado, con terreno listo", "desde": dinero(P["pasto_instalado_m2"]), "unidad": "por m²",
+             "img": f"{INICIO}/servicio-pasto-natural.webp",
+             "enlaces": (("Pasto en rollo", "/pasto-en-rollo-tampico"), ("Tierra negra", datos.TIERRA_NEGRA_RUTA),
+                         ("Cuidados del pasto", "/protocolo-cuidados-pasto-san-agustin"))},
+            {"clave": "sintetico", "servicio": "pasto-sintetico", "nombre": "Pasto sintético",
+             "sub": f"Solo material, en rollo de {data.ROLLO_M2} m²", "desde": dinero(SINTETICO["rollo"]), "unidad": "por m²",
+             "img": f"{INICIO}/servicio-pasto-sintetico.webp",
+             "enlaces": ((f"Ver los {len(data.MODELOS)} modelos", "/pasto-sintetico"),
+                         ("Instalación en Tampico", "/pasto-sintetico-tampico"),
+                         ("Para perros", "/pasto-sintetico/perros"),
+                         ("Cuántos rollos necesito", "/pasto-sintetico/cuantos-rollos"))},
+            {"clave": "jardin", "servicio": "jardin", "nombre": "Mantenimiento y jardín", "sub": "También diseño y riego",
+             "desde": dinero(P["mantenimiento_mes"]), "unidad": "al mes",
+             "img": f"{INICIO}/servicio-mantenimiento-jardin.webp",
+             "enlaces": (("Planes de mantenimiento", "/mantenimiento-jardines-tampico"),
+                         ("Diseño de jardines", "/diseno-jardines-tampico"),
+                         ("Riego automático", "/sistema-riego-tampico"))},
+            {"clave": "plantas", "servicio": "plantas", "nombre": "Plantas y palmas",
+             "sub": f"Más de {datos.VARIEDADES.lstrip('+')} variedades", "desde": dinero(P["palma_desde"]),
+             "unidad": "palma chica", "img": f"{INICIO}/servicio-plantas-palmas.webp",
+             "enlaces": (("Ver todas", "/plantas-palmas-arboles-tampico"), ("Palmas", "/palmas-tropicales-tampico"),
+                         ("Plantas para jardín", "/plantas-para-jardin-tampico"),
+                         ("De interior", "/plantas-de-interior-tampico"),
+                         ("Árboles ornamentales", "/arboles-ornamentales-tampico"),
+                         ("Árboles para banqueta", "/arboles-para-banqueta-tampico"),
+                         ("Vivero en Ciudad Madero", "/vivero-tampico"))},
+            {"clave": "empresas", "servicio": "empresas", "nombre": "Empresas", "sub": f"Solo el pasto, {MINIMO} m² o más",
+             "desde": dinero(P["pasto_mayoreo_m2"]), "unidad": "por m²", "img": f"{INICIO}/servicio-empresas.webp",
+             "enlaces": (("Mayoreo de pasto", "/mayoreo-pasto-tampico"), ("Palmas para proyectos", "/palmas-mayoreo-proyectos"),
+                         ("Áreas verdes para empresas", "/empresas"))},
         ),
+        "plantas": (("palma areca", "Palma areca", P["palma_desde"]), ("coco plumoso", "Coco plumoso", P["palma_desde"]),
+                    ("flamboyán", "Flamboyán", P["flamboyan"]), ("palma real", "Palma real", P["palma_real"])),
+        "foto_riego": {"src": f"{INICIO}/instalacion-riego-cuadrilla.webp", "ancho": 675, "alto": 900,
+                       "alt": ("Dos personas de la cuadrilla con chaleco de Viveros Terra instalan tubería de riego en un "
+                               "jardín.")},
     },
-    "medidor": {
-        "titulo": "Mide tu patio. Te decimos cuánto cuesta.",
-        "lede": "Pon el largo y el ancho de tu patio. Tu cálculo se manda solo al WhatsApp.",
-    },
+    # Fotos del dueño (avisos con trabajos reales, 2026-12-23), con la colonia o ciudad que él dio.
     "obras": {
-        "titulo": "Jardines que hemos hecho en Tampico.",
-        "lede": "Trabajos nuestros, con la etapa en que se tomó cada foto.",
-        "figuras": (
-            {"src": f"{OBRA}/terra/jardin-residencial-pasto-alberca.webp", "ancho": 1200, "alto": 918, "numero": 2,
-             "srcset": (f"{OBRA}/terra/jardin-residencial-pasto-alberca-720.webp 720w, "
-                        f"{OBRA}/terra/jardin-residencial-pasto-alberca.webp 1200w"),
-             "sizes": "(min-width:900px) 60vw, 82vw",
-             "alt": "Jardín residencial con pasto parejo alrededor de una alberca de forma libre, con palmeras y muro de piedra.",
-             "lugar": "Jardín residencial con pasto", "etapa": "Terminado"},
-            {"src": f"{OBRA}/pasto-san-agustin-recien-instalado.webp", "ancho": 640, "alto": 960, "numero": 3,
-             "alt": "Pasto San Agustín recién instalado junto a un andador.", "lugar": "Después",
-             "etapa": "Día de instalación"},
-            {"src": f"{OBRA}/rollos-pasto-san-agustin-camioneta.webp", "ancho": 900, "alto": 1111, "numero": 4,
-             "srcset": (f"{OBRA}/rollos-pasto-san-agustin-camioneta-560.webp 560w, "
-                        f"{OBRA}/rollos-pasto-san-agustin-camioneta.webp 900w"),
-             "sizes": "(min-width:900px) 30vw, 82vw",
-             "alt": "Colaborador de Viveros Terra cargando rollos de pasto recién cortados en la camioneta, con una carretilla llena al frente.",
-             "lugar": "Rollos recién cortados", "etapa": "En la camioneta de reparto"},
-            {"src": f"{OBRA}/instalacion-tuberia-riego-jardin.webp", "ancho": 900, "alto": 600, "numero": 5,
-             "alt": "Cuadrilla de Viveros Terra instalando tubería de riego en un jardín.", "lugar": "Riego automático",
-             "etapa": "Instalación de tubería"},
-            {"src": f"{OBRA}/palmas-en-costal-vivero.webp", "ancho": 640, "alto": 961, "numero": 6,
-             "alt": "Palmas en costal listas para entrega en el patio del vivero.", "lugar": "Patio del vivero",
-             "etapa": "Palmas para entrega"},
+        "titulo": "Trabajos nuestros",
+        "fotos": (
+            {"img": "pasto-sintetico-alberca-altamira", "lugar": "Quinta en Altamira", "que": "Pasto sintético de 28 mm",
+             "alt": "Alberca de forma ovalada rodeada de pasto sintético, con palapa al fondo."},
+            {"img": "patio-olivo-negro-el-ojital-tampico", "lugar": "El Ojital, Tampico", "que": "Olivo negro y plantas",
+             "alt": "Patio con un olivo negro y plantas bajas junto a un muro blanco."},
+            {"img": "jardinera-alberca-haciendas-del-rul", "lugar": "Haciendas del Rul", "que": "Jardinera junto a la alberca",
+             "alt": "Jardinera con helechos y plantas moradas frente a un muro de piedra clara."},
+            {"img": "azotea-pasto-sintetico-petrolera-tampico", "lugar": "Col. Petrolera, Tampico",
+             "que": "Azotea con sintético", "alt": "Azotea cubierta con pasto sintético, pérgola y hamaca."},
+            {"img": "olivos-negros-maceta-petrolera-chairel", "lugar": "Petrolera Chairel", "que": "Olivos negros en maceta",
+             "alt": "Dos olivos negros en macetas de concreto."},
         ),
+        "clientes": "También nos han contratado",
     },
     "opiniones": {
-        "titulo": "Lo que dicen nuestros clientes en Tampico",
-        "lede": f"{datos.CLIENTES} familias y empresas en Tamaulipas y Veracruz · {datos.GOOGLE}.",
+        "titulo": "Lo que dicen nuestros clientes en Tampico",  # título protegido (dueño, 2026-11-07; test_paridad.py)
         "items": TESTIMONIOS,
         # Decisión del dueño (2026-12-23): las cuatro de arriba se quedan y debajo van sus reseñas de Google.
         "google": datos.RESENAS_GOOGLE,
     },
     "proceso": {
-        "titulo": "Cuatro pasos. Cada quien sabe qué le toca.",
-        "lede": "Tú mandas la foto y riegas. Nosotros medimos, llevamos e instalamos.",
+        "titulo": "Cómo se instala tu pasto",
         "pasos": (
-            {"titulo": "Nos mandas medidas y foto", "quien": "tu", "cuando": "Día 0 · por WhatsApp",
-             "texto": f"Tu colonia, los metros aproximados y una foto del espacio. {datos.PROMESA}."},
-            {"titulo": "Medimos y decidimos", "quien": "juntos", "cuando": "Visita para medir",
-             "texto": (f"{datos.VISITA_COSTO_CORTO}. Recorremos el espacio contigo y, si hace falta tierra negra o "
-                       f"nivelación, te decimos cuánto cuesta antes de empezar. {datos.ANTICIPO}")},
-            {"titulo": "Instalamos en un día", "quien": "nosotros", "cuando": "Día de instalación",
-             "texto": f"El pasto llega del campo {datos.LLEGADA_PASTO}, se corta para tu pedido y va directo a tu jardín."},
-            {"titulo": "El primer riego", "quien": "tu", "cuando": "Días 1 a 20",
-             "texto": (f"{datos.PRIMER_RIEGO} Si una sección no arraiga en {datos.ARRAIGO}, la reponemos sin costo, "
-                       f'{datos.GARANTIA_TERRENO}, siguiendo el protocolo de riego (<a href="/protocolo-cuidados-pasto-san-agustin#garantia">condiciones de la garantía</a>).')},
+            ("Nos mandas medidas y foto", "Tú", "Por WhatsApp, con tu colonia."),
+            ("Medimos y te damos el precio cerrado", "Juntos",
+             f"Si hace falta tierra negra o nivelar, lo sabes antes de empezar. {datos.VISITA_COSTO_CORTO}. Se aparta con un "
+             "anticipo."),
+            ("Instalamos en un día", "Nosotros", f"El pasto llega del campo {datos.LLEGADA_PASTO}, cortado para tu pedido."),
+            ("Riegas 20 días", "Tú", f"{datos.PRIMER_RIEGO} {garantia_pasto()}"),
         ),
-    },
-    "precios": {
-        "titulo": f"Precios {datos.ANIO}: qué incluye y qué no.",
-        "lede": (f"Precios con IVA, salvo el pasto sin instalar: {datos.PASTO_SIN_IVA[0].lower()}{datos.PASTO_SIN_IVA[1:]}. "
-                 "Donde dice “desde”, el total depende de tus metros y del terreno: al medir te damos el precio cerrado."),
-        "nota": ("En sombra profunda el San Agustín no prende. Si es tu caso, te lo decimos al medir, antes de que "
-                 "compres el pasto.", f"Desde el vivero, {datos.CALLE_CORTA}"),
-        "filas": (
-            {"nombre": "Pasto San Agustín instalado", "unidad": "/m²", "precio": P["pasto_instalado_m2"], "desde": True,
-             "rec": True, "detalle": (f"{datos.INSTALADO_INCLUYE} Tendido en un día; arraigo en {datos.ARRAIGO}.")},
-            {"nombre": "Pasto San Agustín, solo el pasto", "unidad": "/m²", "precio": P["pasto_solo_m2"],
-             "detalle": "Se corta para tu pedido. Recoges en el vivero o te lo llevamos. No lleva IVA."},
-            {"nombre": "Mayoreo de pasto, solo pasto", "unidad": "/m²", "precio": P["pasto_mayoreo_m2"], "desde": True,
-             "detalle": f"Pedidos de {MINIMO} m² o más, con entregas por etapas y factura {datos.FACTURA}. No lleva IVA."},
-        ),
-        "caption": (f'Precios {datos.ANIO}. {datos.PASTO_SIN_IVA}; los demás lo incluyen. {datos.TERRENO_LISTO}'),
-        "mas": ("Ver la lista completa de precios", "/precios"),
+        "foto": {"src": f"{INICIO}/cuadrilla-pasto-plaza-fuente.webp", "ancho": 1000, "alto": 705,
+                 "srcset": (f"{INICIO}/cuadrilla-pasto-plaza-fuente-640.webp 640w, "
+                            f"{INICIO}/cuadrilla-pasto-plaza-fuente.webp 1000w"),
+                 "sizes": "(min-width:900px) 46vw, 100vw",
+                 "alt": "Cuadrilla con chaleco junto a pasto recién tendido en una plaza con fuente.",
+                 "pie": "Pasto recién tendido en una plaza"},
     },
     "faq": {
-        "titulo": "Lo que nos preguntan antes de empezar.",
+        "titulo": "Preguntas",
         "preguntas": PREGUNTAS,
         "titulo_guias": "Guías para el clima de Tampico",
         "guias": (
@@ -268,24 +234,21 @@ CONTENIDO = {
             ("Riego automático: tipos, costo y cuándo conviene", "/blog/sistema-riego-automatizado-tampico"),
         ),
     },
-    "cobertura": {
-        "titulo": "Jardinería en Tampico, Madero, Altamira y la Huasteca.",
-        "lede": ("Pasto en rollo, diseño de jardines, riego y mantenimiento en toda la zona conurbada; en la Huasteca, "
-                 "por proyecto."),
-        "zonas": datos.ZONAS, "por_proyecto": datos.ZONAS_POR_PROYECTO,
-    },
+    "cobertura": {"titulo": "Jardinería en Tampico, Madero, Altamira y la Huasteca",
+                  "zonas": datos.ZONAS, "por_proyecto": datos.ZONAS_POR_PROYECTO},
     "cierre": {
-        "titulo": f"Mándanos medidas y foto. {datos.PROMESA}.",
-        "lede": "Tu colonia, los metros aproximados y qué quieres hacer.",
-        "visita": f"Si hace falta, agendamos una visita para medir y cotizar. {datos.VISITA_COSTO}",
+        "titulo": "Mándanos una foto de tu espacio",
+        "lede": "Con tu colonia y los metros aproximados te damos precio.",
+        "boton": "Mandar foto por WhatsApp",
         "mensaje": MENSAJES["cierre"],
+        "vivero": "O ven al vivero",
     },
 }
 
 # Elemento de la home anterior → elemento nuevo que lo cubre, o motivo de su retiro (tests/paridad/index.json).
-SERVICIOS_EN_INDICE = "Ahora es una fila del índice “¿Qué necesitas? Cada servicio con su precio.”, con su precio."
-PRECIOS_EN_LISTA = ("Tierra negra y tezontle siguen con su precio en la lista completa de /precios, enlazada bajo la tabla "
-                    "del pasto (auditoría de la home, 2026-11-19).")
+SERVICIOS_EN_INDICE = "Ahora es un renglón de “¿Qué necesitas?”, con su precio."
+PRECIOS_EN_LISTA = ("Tierra negra y tezontle siguen con su precio en la lista completa de /precios, enlazada bajo los "
+                    "cotizadores (rediseño, 2026-12-24).")
 GUIA_EN_LISTA = "Sigue enlazada desde la lista “Guías para el clima de Tampico”, con el mismo texto de enlace."
 PASOS_VIEJOS = "Los 5 pasos genéricos se reemplazan por los 4 pasos con NOSOTROS / TÚ / JUNTOS (spec §4.1)."
 SIN_GRATIS = ("Decía “Cotización gratis hoy”: la home ya no dice “gratis” (spec del hero, 2026-11-09, §2); ahora dice "
@@ -299,39 +262,39 @@ PARIDAD = {
     "reemplazos": {
         # SEO fase 2c (2026-11-11, mapa §2 G9): el artículo de «¿conviene?» se fusionó con 301 en la guía de riego.
         "/blog/sistema-riego-automatico-conviene-tampico": "/blog/sistema-riego-automatizado-tampico",
-        "Jardinería en Tampico, pasto en rollo y vivero desde 2007.": "Pasto, jardines y plantas en Tampico.",
-        "¿Cuánto cuesta tu jardín?": "Mide tu patio. Te decimos cuánto cuesta.",
-        "Todo lo que tu jardín necesita, en un solo lugar": "¿Qué necesitas? Cada servicio con su precio.",
+        "Jardinería en Tampico, pasto en rollo y vivero desde 2007.": "Pasto, jardines y plantas en Tampico",
+        "¿Cuánto cuesta tu jardín?": "¿Qué necesitas?",
+        "Todo lo que tu jardín necesita, en un solo lugar": "¿Qué necesitas?",
         "Pasto en Rollo San Agustín": "Pasto natural",
-        "Diseño de Jardines": "Diseño, mantenimiento y riego",
-        "Sistema de riego automatizado": "Diseño, mantenimiento y riego",
-        "Mantenimiento Profesional": "Diseño, mantenimiento y riego",
+        "Diseño de Jardines": "Mantenimiento y jardín",
+        "Sistema de riego automatizado": "Mantenimiento y jardín",
+        "Mantenimiento Profesional": "Mantenimiento y jardín",
         "Plantas, palmas y árboles": "Plantas y palmas",
-        "Empresa / Comercial": "Empresas y constructoras",
-        "Proyecto B2B": "Empresas y constructoras",
-        "¿Proyecto grande o mayoreo?": "Empresas y constructoras",
-        "Jardines que hemos hecho en Tampico": "Jardines que hemos hecho en Tampico.",
-        "Así de fácil es trabajar con nosotros": "Cuatro pasos. Cada quien sabe qué le toca.",
+        "Empresa / Comercial": "Empresas",
+        "Proyecto B2B": "Empresas",
+        "¿Proyecto grande o mayoreo?": "Empresas",
+        "Jardines que hemos hecho en Tampico": "Trabajos nuestros",
+        "Así de fácil es trabajar con nosotros": "Cómo se instala tu pasto",
         "Nos escribes": "Nos mandas medidas y foto",
-        "Preguntas frecuentes sobre pasto y jardinería en Tampico": "Lo que nos preguntan antes de empezar.",
-        "Tu jardín ideal está a un mensaje de distancia": "Mándanos medidas y foto. Respondemos en menos de 1 hora en horario.",
-        "Cotización por WhatsApp": "Mándanos medidas y foto. Respondemos en menos de 1 hora en horario.",  # sin formulario por correo (dueño)
-        "Cobertura de Servicio en Tamaulipas y Veracruz": "Jardinería en Tampico, Madero, Altamira y la Huasteca.",
+        "Preguntas frecuentes sobre pasto y jardinería en Tampico": "Preguntas",
+        "Tu jardín ideal está a un mensaje de distancia": "Mándanos una foto de tu espacio",
+        "Cotización por WhatsApp": "Mándanos una foto de tu espacio",  # sin formulario por correo (dueño)
+        "Cobertura de Servicio en Tamaulipas y Veracruz": "Jardinería en Tampico, Madero, Altamira y la Huasteca",
     },
     "retirados": {
         "Viveros Terra: vivero y empresa de jardinería en Tampico y Madero desde 2007": (
-            "El párrafo de entidad pasa al lede de la portada y al cuadro de datos; la página de entidad es /nosotros "
+            "El párrafo de entidad pasa a la entrada de la portada y a «En corto»; la página de entidad es /nosotros "
             "(Etapa 3)."),
         "Residencial": "La bifurcación por cliente es ahora el índice de cinco rutas con precio (spec §3.3).",
         "Antes y después de instalar pasto en Tampico": (
-            "El deslizador y su contador “Respondemos en 2:00 hrs” (promesa vieja) se retiran; el después queda como "
-            "Fig. 03."),
+            "El deslizador y su contador “Respondemos en 2:00 hrs” (promesa vieja) se retiran; los trabajos van con su "
+            "colonia en «Trabajos nuestros»."),
         "Cotización rápida": PASOS_VIEJOS,
         "Agendamos": PASOS_VIEJOS,
         "Instalación": PASOS_VIEJOS,
         "Jardín listo": PASOS_VIEJOS,
-        "¿Por qué elegir Viveros Terra?": "Sus cifras quedan en el cuadro de datos y en la línea de prueba (desde 2007, "
-                                          "+1,500 instalaciones, 4.6 en Google).",
+        "¿Por qué elegir Viveros Terra?": "Sus cifras quedan en la portada (desde 2007 y 4.6 en Google) y en las "
+                                          "preguntas (+1,500 instalaciones).",
         "Conocimiento del clima local": "Queda en la respuesta “¿Qué pasto es mejor para el clima de Tampico?”.",
         "Servicio integral, una sola empresa": "Lo dice el índice de cinco rutas.",
         "Respuesta en menos de 1 hora en horario": "Es la promesa única debajo de cada CTA.",
@@ -356,8 +319,11 @@ PARIDAD = {
         "$1,500": PRECIOS_EN_LISTA, "$200": PRECIOS_EN_LISTA, "$90": PRECIOS_EN_LISTA,
     },
 }
-# Lo que cambia en el hero frente a la captura (encabezados, precios y enlaces siguen en tests/test_paridad.py).
-PARIDAD["hero"] = ('Entrega A de experiencia (2026-11-10), hero de marca: la portada usa el componente común (mismas piezas, mismos textos y mismo aspecto; clases vt-portada__*).')
+PARIDAD["rediseno"] = ("Rediseño completo elegido por el dueño el 2026-12-24: portada con foto real y el precio del instalado, cinco servicios que "
+                       "se cotizan en su renglón (sustituyen al índice, al Medidor y a la tabla del pasto), trabajos con su colonia, las "
+                       "mismas opiniones y reseñas, y preguntas con zonas y guías plegadas. El lema de la portada se retira con él.")
 
 # Lo que cambia por la decisión del dueño del 2026-11-10 (terreno listo y garantía de arraigo).
-PARIDAD["terreno"] = 'decisión del dueño 2026-11-10: el instalado considera terreno listo; trabajos previos se cotizan aparte: etiqueta y fila «Pasto natural» con datos.TERRENO_LISTO_CORTO; «En corto», FAQ de precio y leyenda de la tabla con datos.TERRENO_LISTO; fila del instalado con datos.INSTALADO_INCLUYE. decisión del dueño 2026-11-10: la garantía de arraigo aplica con terreno listo: el paso «El primer riego» suma datos.GARANTIA_TERRENO.'
+PARIDAD["terreno"] = ("Decisión del dueño 2026-11-10: el instalado considera terreno listo; los trabajos previos se cotizan aparte. En la "
+                      "portada, datos.TERRENO_LISTO_CORTO; en «En corto» y la pregunta de precio, datos.TERRENO_LISTO; en el "
+                      "cotizador, datos.INSTALADO_INCLUYE; en el paso del riego, la garantía completa con su condición.")

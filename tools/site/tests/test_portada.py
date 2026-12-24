@@ -23,7 +23,8 @@ P = {"kicker": "Kicker", "h1": "Titular corto", "lema": "Un lema.", "lede": "Ent
      "enlaces": (("Calcula tu patio", "#precio"), ("Arma tu lista", "/catalogo", "plantas:catalogo")),
      "dato": "<b>+900</b> clientes"}
 # Plantillas sin hero de venta (utilitarias, legales, protocolo y 404): solo comparten la escala del titular.
-SIN_HERO = {"legal", "formulario", "protocolo", "no_encontrada"}
+SIN_HERO = {"legal", "formulario", "protocolo", "no_encontrada",
+            "inicio"}  # la home tiene portada propia desde el rediseño del 2026-12-24 (tests/test_inicio.py)
 LECTURA = {"articulo", "blog_indice"}
 KICKER_MAXIMO = 46   # caracteres que caben en un renglón a 360 px (12 px, mayúsculas)
 ES_PORTADA = re.compile(r'<section class="vt-portada[ "]')
@@ -198,6 +199,8 @@ class HeroCssTest(unittest.TestCase):
         de sección lo vuelve a fijar ni fuerza mayúsculas en el titular."""
         for hoja in sorted(CSS.glob("terra-*.css")):
             if re.fullmatch(r"terra-[a-z]+\.[0-9a-f]{10}\.css", hoja.name):
+                continue
+            if hoja.name == "terra-inicio.css":  # su portada es propia (rediseño, 2026-12-24)
                 continue
             css = re.sub(r"/\*.*?\*/", "", hoja.read_text(encoding="utf-8"), flags=re.S)
             for selector, cuerpo in re.findall(r"([^{}]+)\{([^{}]*)\}", css):

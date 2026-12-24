@@ -86,10 +86,9 @@ class MovimientoCssTest(unittest.TestCase):
 
     def test_balanceo_de_la_etiqueta_y_foto_solo_desde_1024(self):
         """Entrega C: el balanceo es de toda portada con etiqueta colgada (no la de sin foto, que no lleva el
-        translateY); la foto que se descubre, solo en la home."""
+        translateY). La foto que se descubría en la home salió con su rediseño (2026-12-24)."""
         for hoja, nombre, selector in (
-                ("terra.css", "vt-balanceo", ".vt-pagina .vt-portada:not(.vt-portada--sinfoto) .vt-etiqueta-x"),
-                ("terra-inicio.css", "vt-inicio-foto", ".vt-inicio .vt-portada__foto .vt-fig__marco")):
+                ("terra.css", "vt-balanceo", ".vt-pagina .vt-portada:not(.vt-portada--sinfoto) .vt-etiqueta-x"),):
             usos = [(ctx, sel, cuerpo) for n, ctx, sel, cuerpo in self.todas if f"animation:{nombre} " in cuerpo]
             with self.subTest(animacion=nombre):
                 self.assertEqual([sel for _c, sel, _b in usos], [selector])
@@ -100,9 +99,9 @@ class MovimientoCssTest(unittest.TestCase):
         self.assertTrue(all("opacity" not in c for c in balanceo), "el precio se lee desde el primer cuadro")
         origen = next(cuerpo for _n, _c, sel, cuerpo in self.todas if "animation:vt-balanceo " in cuerpo)
         self.assertIn("transform-origin:50% -40px", origen)  # donde nace el cordel
-        foto = "".join(cuerpo for _n, ctx, _sel, cuerpo in self.todas if ctx == ("@keyframes vt-inicio-foto",))
-        self.assertIn("clip-path", foto)
-        self.assertNotIn("opacity", foto)
+        # Lo único que se mueve en la home: el pasto que se tiende cuando la persona pone sus medidas.
+        inicio = [(ctx, sel) for n, ctx, sel, cuerpo in self.todas if n == "terra-inicio.css" and "animation:" in cuerpo]
+        self.assertEqual(inicio, [(("@media (prefers-reduced-motion:no-preference)",), ".vt-inicio .is-tendiendo .vt-ini-tapa")])
 
     def test_revelado_por_scroll_solo_en_encabezados_y_figuras(self):
         revelados = [(sel, cuerpo) for _n, ctx, sel, cuerpo in self.todas if "animation-timeline" in cuerpo]

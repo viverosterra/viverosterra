@@ -191,7 +191,7 @@ class EnlacesAlViveroTest(unittest.TestCase):
         self.assertGreaterEqual(len(con_main), 30)
 
     def test_inicio_madero_y_nochebuenas_la_enlazan_con_ancla_descriptiva(self):
-        for ruta, ancla in (("/", "vivero en Ciudad Madero"), ("/jardineria-ciudad-madero", "visita el vivero en Madero"),
+        for ruta, ancla in (("/", "Vivero en Ciudad Madero"), ("/jardineria-ciudad-madero", "visita el vivero en Madero"),
                             (datos.NOCHEBUENAS["ruta"], "vivero en Cd. Madero")):
             with self.subTest(ruta=ruta):
                 self.assertIn(f'<a href="/vivero-tampico">{ancla}</a>', main_de(ruta))

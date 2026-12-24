@@ -1,6 +1,6 @@
-"""terra-inicio.css: hoja propia de la home (Medidor en celular, WhatsApp por servicio, CTA de sección y movimiento).
-Todo bajo .vt-inicio, solo con tokens de terra.css (sin colores literales ni !important) y presupuesto propio. El hero
-salió de esta hoja el 2026-11-10 (Entrega A de experiencia): es el componente común y vive en terra.css."""
+"""terra-inicio.css: hoja propia de la home. Desde el rediseño completo (elegido por el dueño, 2026-12-24) lleva toda la
+página: portada, cotizadores, trabajos, opiniones, pasos, preguntas y cierre. Todo bajo .vt-inicio, con sus colores en un
+solo bloque de tokens (repinta con ellos el menú y la barra del sitio), sin !important y con presupuesto propio."""
 import gzip
 import re
 import sys
@@ -33,67 +33,69 @@ class TerraInicioCssTest(unittest.TestCase):
         self.assertEqual([n for n in nombres if not n.startswith("vt-inicio-")], [], "keyframes con prefijo propio")
         self.assertEqual(ajenos, [])
 
-    def test_sin_colores_literales_ni_important(self):
+    def test_colores_solo_en_el_bloque_de_tokens_y_sin_important(self):
+        """Rediseño (2026-12-24): los colores de la home viven solo en el bloque .vt-inicio{…} del principio."""
         css = sin_comentarios(self.css)
-        self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\(", css), [])
+        tokens = re.search(r"\.vt-inicio\{([^}]*)\}", css)
+        resto = css[:tokens.start()] + css[tokens.end():]
+        self.assertEqual(re.findall(r"#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\(|oklch\(", resto), [])
         self.assertNotIn("!important", css)
+        self.assertEqual(set(re.findall(r"[{;]\s*(--[\w-]+)\s*:", resto)), {"--vt-ini-m"}, "solo el margen cambia por ancho")
 
-    def test_solo_tokens_que_define_terra_css(self):
-        definidos = set(re.findall(r"(--vt-[\w-]+)\s*:", (CSS / "terra.css").read_text(encoding="utf-8")))
+    def test_solo_tokens_definidos(self):
+        """Los --vt-* que repinta ya existen en terra.css; los propios llevan --vt-ini- y todos se usan."""
+        terra = set(re.findall(r"(--vt-[\w-]+)\s*:", (CSS / "terra.css").read_text(encoding="utf-8")))
+        propios = set(re.findall(r"[{;]\s*(--[\w-]+)\s*:", sin_comentarios(self.css)))
         usados = set(re.findall(r"var\((--[\w-]+)", self.css))
-        self.assertEqual(sorted(usados - definidos), [])
-        self.assertEqual(re.findall(r"[{;]\s*(--[\w-]+)\s*:", sin_comentarios(self.css)), [], "la hoja no define tokens propios")
+        self.assertEqual(sorted(usados - terra - propios), [])
+        self.assertEqual(sorted(t for t in propios - terra if not t.startswith("--vt-ini-")), [])
+        self.assertEqual(sorted(t for t in propios - terra if t not in usados), [])
 
-    # Entrega A de experiencia (2026-11-10): el hero es el componente común y su CSS vive en terra.css; sus reglas (botón
-    # alto con sombra amarilla y estados, enlaces de 44 px, etiqueta colgada, cortes de la revisión de diseño) se prueban
-    # en tests/test_portada.py. Aquí queda lo propio de la home.
-    def test_el_hero_ya_no_esta_en_esta_hoja(self):
-        css = sin_comentarios(self.css)
-        for clase in ("vt-inicio__cta", "vt-inicio__lema", "vt-inicio__trato", "vt-portada__cta", "vt-portada__grid"):
-            with self.subTest(clase=clase):
-                self.assertNotIn(clase, css)
+    def test_contraste_de_los_colores_propios(self):
+        """WCAG AA: 4.5:1 en texto y 3:1 en el borde de los controles."""
+        def luz(h):
+            canales = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+            r, g, b = (x / 12.92 if x <= .03928 else ((x + .055) / 1.055) ** 2.4 for x in canales)
+            return .2126 * r + .7152 * g + .0722 * b
 
-    def test_objetivos_tactiles_y_solo_transform_en_transiciones(self):
+        def contraste(a, b):
+            alto, bajo = sorted((luz(a), luz(b)), reverse=True)
+            return (alto + .05) / (bajo + .05)
+        t = dict(re.findall(r"(--[\w-]+)\s*:\s*(#[0-9A-Fa-f]{6})", self.css))
+        pares = [(t[f"--vt-{x}"], fondo, 4.5) for x in ("ink", "ink-2", "muted", "field")
+                 for fondo in (t["--vt-bone"], t["--vt-bone-2"], t["--vt-field-100"])]
+        pares += [("#161A14", "#F2D24B", 4.5), ("#FFFFFF", t["--vt-field"], 4.5), ("#FFFFFF", t["--vt-ini-tierra"], 4.5),
+                  (t["--vt-ini-error"], "#FFFFFF", 4.5), (t["--vt-ini-guia"], "#FFFFFF", 4.5),
+                  (t["--vt-line-ui"], "#FFFFFF", 3), (t["--vt-ini-estrella"], "#FFFFFF", 3)]
+        for a, b, minimo in pares:
+            with self.subTest(par=(a, b)):
+                self.assertGreaterEqual(contraste(a, b), minimo)
+
+    def test_objetivos_tactiles_y_transiciones_sin_layout(self):
         css = sin_comentarios(self.css)
-        self.assertGreaterEqual(css.count("min-height:44px"), 2)  # WhatsApp por servicio y enlace a las reseñas
-        # Solo se animan propiedades de composición; nunca layout.
+        self.assertGreaterEqual(css.count("min-height:44px"), 5)
+        self.assertGreaterEqual(css.count("min-height:56px"), 3)
         for transicion in re.findall(r"transition:([^;}]+)", css):
             for propiedad in re.findall(r"(?:^|,)\s*([a-z-]+)", transicion):
-                self.assertIn(propiedad, ("transform", "box-shadow", "none"), transicion)
-
-    def test_medidor_reordenado_solo_en_celular_y_etiqueta_siempre_derecha(self):
-        css = sin_comentarios(self.css)
-        self.assertRegex(css, r"@media \(max-width:639px\)\{[^@]*\.vt-inicio \.vt-medidor__plano\{order:1\}")
-        # La etiqueta va siempre derecha: solo gira en el balanceo de entrada (Entrega 2), que termina sin rotación.
-        for contextos, selector, cuerpo in reglas(self.css):
-            if contextos != ("@keyframes vt-inicio-balanceo",) or selector == "100%":
-                self.assertNotIn("rotate(", cuerpo, selector)
+                self.assertIn(propiedad, ("transform", "background-color", "none"), transicion)
 
     def test_abierto_ahora_con_punto_y_texto(self):
         """El punto verde es decoración de la clase is-abierto, que terra.js solo pone junto con el texto. Desde la
-        Entrega A de experiencia la regla es de todo el sitio (terra.css): la línea de confianza va en todos los héroes."""
+        Entrega A de experiencia la regla es de todo el sitio (terra.css)."""
         terra = (CSS / "terra.css").read_text(encoding="utf-8")
         self.assertIn(".vt-pagina .is-abierto::before{", terra)
         self.assertIn("background:var(--vt-wa)", terra[terra.index(".vt-pagina .is-abierto::before{"):][:200])
 
+    def test_los_avisos_no_tapan_el_boton_principal_ni_lo_que_se_escribe(self):
+        css = sin_comentarios(self.css)
+        self.assertIn(".vt-inicio:has(.vt-bar.is-oculta) .vt-trabajo{visibility:hidden}", css)
+        self.assertIn(".vt-inicio.vt-ini-escribe .vt-trabajo{visibility:hidden}", css)
+
     def test_presupuesto(self):
         datos = activos.minificar_css(self.css).encode("utf-8")
-        # Con el hero en terra.css (Entrega A de experiencia, 2026-11-10) la hoja baja de 8 KB a menos de 3 KB (antes:
-        # tope de 8 KB y 2.5 KB con gzip).
-        self.assertLess(len(datos), 3 * 1024)
-        self.assertLess(len(gzip.compress(datos, mtime=0)), 1024)
-
-    def test_cortes_de_la_revision_de_diseno_en_terra_css(self):
-        """Los cortes de la revisión de diseño del hero (2026-11-09) siguen, ahora en terra.css y para todo el sitio."""
-        css = sin_comentarios((CSS / "terra.css").read_text(encoding="utf-8"))
-        for corte in ("@media (min-width:1024px) and (max-height:820px){",
-                      "@media (min-width:1024px) and (max-width:1279px),(min-width:1024px) and (max-height:820px){",
-                      "@media (min-width:768px) and (max-width:1023px){",
-                      "@media (max-width:359px),(max-width:559px) and (max-height:660px){",
-                      "@media (min-width:560px) and (max-width:1023px){.vt-portada__cta .vt-btn{max-width:420px}}"):
-            with self.subTest(corte=corte):
-                self.assertIn(corte, css)
-        self.assertNotIn(".vt-bar", sin_comentarios(self.css), "la transición de la barra ya se apaga en terra.css para todo el sitio")
+        # Rediseño (2026-12-24): la home ya no usa los componentes de terra.css; su hoja lleva toda la página.
+        self.assertLess(len(datos), 20 * 1024)
+        self.assertLess(len(gzip.compress(datos, mtime=0)), 5 * 1024)
 
 
 if __name__ == "__main__":

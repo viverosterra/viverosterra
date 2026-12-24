@@ -10,8 +10,8 @@ from pathlib import Path
 PUBLIC = Path(__file__).resolve().parents[3] / "public"
 LEMA_MAX = 48
 PROHIBIDAS = ("gratis", "más vendido", "oasis", "paraíso", "mágico", "increíble", "espectacular", "sueño", "visión")
+# El de la home («Todo para tu jardín, en un solo lugar.») salió con su rediseño, elegido por el dueño el 2026-12-24.
 ELEGIDOS = {
-    "index.html": "Todo para tu jardín, en un solo lugar.",
     "plantas-palmas-arboles-tampico/index.html": "Más de 200 plantas que sí se dan en Tampico.",
     "palmas-tropicales-tampico/index.html": "Para darle a tu casa un aire de playa.",
     "plantas-para-jardin-tampico/index.html": "Las que se dan bien cerca del mar.",

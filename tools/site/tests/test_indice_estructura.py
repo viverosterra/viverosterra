@@ -59,12 +59,7 @@ class IndiceEstructuraTest(unittest.TestCase):
                 with self.subTest(ruta=ruta, fila=n):
                     self.assertEqual(hijos, ESPERADO)
                 revisadas += 1
-        self.assertGreater(revisadas, 5, "debe haber filas de índice en la home y en los hubs")
-
-    def test_la_condicion_del_precio_va_dentro_del_bloque_de_precio(self):
-        html = (paginas.PUBLIC / "index.html").read_text(encoding="utf-8")
-        self.assertRegex(html, r'<div class="vt-indice__precio"><p class="vt-indice__desde">.*?</p>'
-                               r'<p class="vt-indice__cond">Precio con terreno listo')
+        self.assertGreaterEqual(revisadas, 5, "debe haber filas de índice en los hubs")
 
 
 if __name__ == "__main__":

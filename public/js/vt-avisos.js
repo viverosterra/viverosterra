@@ -86,6 +86,7 @@
     '.vt-trabajo.is-visible{opacity:1;transform:none}' +
     '.vt-trabajo img{flex:none;width:64px;height:64px;border-radius:8px;object-fit:cover;background:#e7efe9}' +
     '.vt-trabajo p{margin:0 0 6px}' +
+    '.vt-trabajo .vt-corto-aviso{display:none}' +
     '.vt-trabajo .vt-ini{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#1f5a32;color:#fff;font-weight:700;font-size:22px}' +
     '.vt-trabajo .vt-est{display:block;margin:0 0 2px;color:#b7791f;font-size:13px;letter-spacing:1px}' +
     '.vt-trabajo .vt-est span{color:#5a6b5f;letter-spacing:0;font-size:12px}' +
@@ -145,6 +146,9 @@
         img.alt = aviso[3]; img.width = 64; img.height = 64; img.decoding = 'async';
         const p = doc.createElement('p'); p.textContent = aviso[2]; cuerpo.appendChild(p);
       }
+      // Versión de una línea para la tira de la home en celular (terra-inicio.css); en lo demás no se ve.
+      const corto = doc.createElement('span'); corto.className = 'vt-corto-aviso';
+      corto.textContent = esResena ? aviso[1] : aviso[3]; cuerpo.appendChild(corto);
       const a = doc.createElement('a');
       a.href = enlace(aviso); a.target = '_blank'; a.rel = 'noopener';
       a.setAttribute('data-cta', (esResena ? 'resena:' : 'aviso:') + aviso[0]);
@@ -171,7 +175,18 @@
       win.requestAnimationFrame(() => win.requestAnimationFrame(() => caja.classList.add('is-visible')));
       programar();
     }
-    win.setTimeout(mostrar, PRIMERO_MS);
+    // En la home en celular el aviso espera a que la persona pase la portada: no compite con el precio ni con el botón.
+    const portada = doc.querySelector('.vt-inicio .vt-ini-port');
+    function primero() {
+      if (!portada || !win.matchMedia('(max-width: 1023px)').matches || portada.getBoundingClientRect().bottom < 0) { mostrar(); return; }
+      const alBajar = () => {
+        if (portada.getBoundingClientRect().bottom >= 0) return;
+        win.removeEventListener('scroll', alBajar);
+        mostrar();
+      };
+      win.addEventListener('scroll', alBajar, { passive: true });
+    }
+    win.setTimeout(primero, PRIMERO_MS);
   }
 
   const api = { AVISOS, RESENAS, MAX_VISITA, tipo, permitido, siguiente, enlace };

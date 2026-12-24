@@ -1,0 +1,64 @@
+{
+ "precios": {
+  "natural": {
+   "instalado": 120,
+   "solo": 85,
+   "mayoreo": 60,
+   "minimo": 500,
+   "incluye": "Incluye la colocación del pasto y la garantía de arraigo, con el terreno listo."
+  },
+  "sintetico": {
+   "modelo": "Aruba 10",
+   "t1": 189,
+   "t2": 159,
+   "rollo": 139,
+   "desdeT2": 10,
+   "rolloM2": 50,
+   "minimoPedido": 2,
+   "minimoEnvio": 25,
+   "instalado": 446.6
+  },
+  "jardin": {
+   "mantenimiento": 750,
+   "diseno": 3000,
+   "riego": [
+    180,
+    320
+   ],
+   "garantiaRiego": "3 meses"
+  }
+ },
+ "iniciales": {
+  "natural": {
+   "antes": "Ejemplo de 8 × 6 m instalado, desde",
+   "monto": "$5,760",
+   "detalle": "con IVA, con terreno listo",
+   "medida": "Escribe largo y ancho y tendemos tu patio.",
+   "nota": "Incluye la colocación del pasto y la garantía de arraigo, con el terreno listo. Si falta limpieza, herbicida, tierra negra o nivelar, se cotiza aparte: mándanos una foto y te decimos antes qué necesita.",
+   "boton": "Cotizar pasto por WhatsApp"
+  },
+  "sintetico": {
+   "antes": "Ejemplo de 8 × 6 m: 53 m² del modelo más económico",
+   "monto": "$7,367",
+   "detalle": "con IVA, sin envío ($139 por m², modelo Aruba 10)",
+   "nota": "Los rollos son de 2 m de ancho y los 53 m² ya incluyen el margen para cortes. El envío se cobra aparte, según tu estado.",
+   "boton": "Cotizar sintético por WhatsApp"
+  },
+  "jardin": {
+   "antes": "Hasta 200 m², desde",
+   "monto": "$750",
+   "detalle": "al mes, con IVA",
+   "nota": "Incluye poda, fertilización y control de plagas. El precio depende del tamaño y la frecuencia.",
+   "boton": "Cotizar mi mantenimiento"
+  },
+  "plantas": {
+   "boton": "Mandar foto de la que busco"
+  },
+  "empresas": {
+   "antes": "Pasto de mayoreo, desde",
+   "monto": "$60",
+   "detalle": "por m², desde 500 m². No lleva IVA",
+   "boton": "Pedir cotización de obra"
+  }
+ }
+}

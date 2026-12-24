@@ -20,7 +20,7 @@ CSS = Path(__file__).resolve().parents[3] / "public" / "css"
 FUENTES = sorted(p for p in CSS.glob("terra*.css") if not re.search(r"\.[0-9a-f]{10}\.css$", p.name))
 # Dónde puede ir el amarillo: precios (etiqueta, marca, renglón recomendado, totales de la tienda y Nochebuenas, el
 # dibujo de etiqueta de las plantas sin foto) y la sombra del botón principal o el CTA de temporada.
-PRECIO = re.compile(r"precio|etiqueta|tabla__rec|cotizador__desde|cuenta__total|nb-tabla td:last-child|sinfoto-tag")
+PRECIO = re.compile(r"precio|etiqueta|tabla__rec|cotizador__desde|cuenta__total|vt-ini-total|nb-tabla td:last-child|sinfoto-tag")
 CTA = re.compile(r"vt-portada__cta \.vt-btn|vt-navidad__cta")
 # Excepciones que la Entrega C no toca (fuera de su alcance; se reportan): avisos y fechas de entrega de Nochebuenas y
 # el filete y la flor del banner de Navidad.
