@@ -169,7 +169,7 @@ class DisenoTest(unittest.TestCase):
         _h, main, _t, _g = pagina("diseno")
         pies = re.findall(r"<figcaption><span><b>Fig\. (\d+)</b> · ([^<]+)</span><span>([^<]+)</span></figcaption>", main)
         self.assertEqual([n for n, _l, _e in pies], [f"{i:02d}" for i in range(1, 14)])
-        for _n, _lugar, etapa in pies[:4]:  # las siguientes 8 son del mosaico, cada una con la etapa que capturó el dueño
+        for _n, _lugar, etapa in pies[:4]:  # las siguientes son del mosaico, cada una con la etapa que capturó el dueño
             self.assertEqual(etapa, "Terminado")
         self.assertNotIn("Proyecto · referencia", main)
 

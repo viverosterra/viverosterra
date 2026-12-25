@@ -61,6 +61,20 @@ PREGUNTAS = (
      "compras; también puedes mandarnos el detalle por WhatsApp."),
 )
 
+# Fotos del dueño (2026-12-25): entrega de ixoras al Municipio de Tampico y el riego de una institución educativa.
+SIZES_OBRAS = "(min-width: 560px) 50vw, calc(100vw - 32px)"
+FIGURAS = (
+    {"src": "/img/obra/ixoras-municipio-de-tampico.webp", "ancho": 1125, "alto": 845, "numero": 2,
+     "srcset": "/img/obra/ixoras-municipio-de-tampico-640.webp 640w, /img/obra/ixoras-municipio-de-tampico.webp 1125w",
+     "sizes": SIZES_OBRAS, "alt": "Personal de Servicios Públicos de Tampico recibe ixoras rojas en bolsa en el vivero.",
+     "lugar": "Ixoras para el Municipio de Tampico", "etapa": "Entrega"},
+    {"src": "/img/inicio/riego-institucion-educativa-altamira.webp", "ancho": 1200, "alto": 580, "numero": 3,
+     "srcset": ("/img/inicio/riego-institucion-educativa-altamira-480.webp 480w, "
+                "/img/inicio/riego-institucion-educativa-altamira.webp 1200w"),
+     "sizes": SIZES_OBRAS, "alt": "Tres aspersores cruzan sus chorros sobre un campo de pasto.",
+     "lugar": "Riego en institución educativa, Altamira", "etapa": "Terminado"},
+)
+
 CONTENIDO = {
     "respuesta": respuestas.de(RUTA),
     "tipo": "b2b",
@@ -84,7 +98,7 @@ CONTENIDO = {
         {"clase": "clientes", "rotulo": "Clientes", "id": "vt-h-clientes", "ancla": "clientes",
          "titulo": f"Empresas que nos han contratado · {datos.PROYECTOS_B2B} proyectos B2B",
          "lede": f"Clientes que nos dieron permiso de mostrar su nombre. Trabajamos con empresas desde {datos.DESDE}.",
-         "titulo_opinion": "Lo que dicen las empresas", "opiniones": OPINIONES,
+         "figuras": FIGURAS, "titulo_opinion": "Lo que dicen las empresas", "opiniones": OPINIONES,
          "cta": (mensajes_paginas.UTILITARIAS["empresas_repse"], "Cotizar con REPSE y factura")},
         {"clase": "tarjetas", "rotulo": "Servicios", "id": "vt-h-servicios", "ancla": "servicios",
          "titulo": "Lo que hacemos para empresas",

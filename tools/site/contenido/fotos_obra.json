@@ -334,6 +334,15 @@
     "srcset": "/img/obra/terra/pasto-sintetico-06-patio-con-palmas-400.webp 400w, /img/obra/terra/pasto-sintetico-06-patio-con-palmas-640.webp 640w, /img/obra/terra/pasto-sintetico-06-patio-con-palmas-800.webp 800w, /img/obra/terra/pasto-sintetico-06-patio-con-palmas.webp 1200w"
    },
    {
+    "src": "/img/obra/terra/pasto-sintetico-07-desenrollando-el-pasto.webp",
+    "ancho": 1200,
+    "alto": 800,
+    "alt": "Instalador con chaleco verde desenrolla el pasto sintético sobre la base preparada de un patio.",
+    "lugar": "Desenrollando el pasto",
+    "etapa": "En instalación",
+    "srcset": "/img/obra/terra/pasto-sintetico-07-desenrollando-el-pasto-400.webp 400w, /img/obra/terra/pasto-sintetico-07-desenrollando-el-pasto-640.webp 640w, /img/obra/terra/pasto-sintetico-07-desenrollando-el-pasto-800.webp 800w, /img/obra/terra/pasto-sintetico-07-desenrollando-el-pasto.webp 1200w"
+   },
+   {
     "src": "/img/obra/terra/pasto-sintetico-02-union-de-rollos.webp",
     "ancho": 1200,
     "alto": 1056,
@@ -343,6 +352,15 @@
     "srcset": "/img/obra/terra/pasto-sintetico-02-union-de-rollos-400.webp 400w, /img/obra/terra/pasto-sintetico-02-union-de-rollos-640.webp 640w, /img/obra/terra/pasto-sintetico-02-union-de-rollos-800.webp 800w, /img/obra/terra/pasto-sintetico-02-union-de-rollos.webp 1200w"
    },
    {
+    "src": "/img/obra/terra/pasto-sintetico-08-recorte-de-la-orilla.webp",
+    "ancho": 1200,
+    "alto": 800,
+    "alt": "Instalador de rodillas retira la tira de orilla recortada del pasto sintético.",
+    "lugar": "Recorte de la orilla",
+    "etapa": "En instalación",
+    "srcset": "/img/obra/terra/pasto-sintetico-08-recorte-de-la-orilla-400.webp 400w, /img/obra/terra/pasto-sintetico-08-recorte-de-la-orilla-640.webp 640w, /img/obra/terra/pasto-sintetico-08-recorte-de-la-orilla-800.webp 800w, /img/obra/terra/pasto-sintetico-08-recorte-de-la-orilla.webp 1200w"
+   },
+   {
     "src": "/img/obra/terra/pasto-sintetico-03-patio-con-pasto-sintetico.webp",
     "ancho": 1038,
     "alto": 1176,
@@ -350,6 +368,15 @@
     "lugar": "Patio con pasto sintético",
     "etapa": "Terminado",
     "srcset": "/img/obra/terra/pasto-sintetico-03-patio-con-pasto-sintetico-400.webp 400w, /img/obra/terra/pasto-sintetico-03-patio-con-pasto-sintetico-640.webp 640w, /img/obra/terra/pasto-sintetico-03-patio-con-pasto-sintetico-800.webp 800w, /img/obra/terra/pasto-sintetico-03-patio-con-pasto-sintetico.webp 1038w"
+   },
+   {
+    "src": "/img/obra/terra/pasto-sintetico-09-cuadrilla-en-patio.webp",
+    "ancho": 1200,
+    "alto": 800,
+    "alt": "Dos instaladores trabajan sobre el pasto sintético ya extendido en un patio con helechos.",
+    "lugar": "Cuadrilla en el patio",
+    "etapa": "En instalación",
+    "srcset": "/img/obra/terra/pasto-sintetico-09-cuadrilla-en-patio-400.webp 400w, /img/obra/terra/pasto-sintetico-09-cuadrilla-en-patio-640.webp 640w, /img/obra/terra/pasto-sintetico-09-cuadrilla-en-patio-800.webp 800w, /img/obra/terra/pasto-sintetico-09-cuadrilla-en-patio.webp 1200w"
    },
    {
     "src": "/img/obra/terra/pasto-sintetico-04-terraza-con-vista-al-mar.webp",
@@ -526,6 +553,15 @@
     "srcset": "/img/obra/terra/plantas-palmas-arboles-04-arbustos-con-flor-fucsia-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-04-arbustos-con-flor-fucsia-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-04-arbustos-con-flor-fucsia.webp 999w"
    },
    {
+    "src": "/img/obra/terra/plantas-palmas-arboles-13-flamboyanes-con-tutor.webp",
+    "ancho": 721,
+    "alto": 950,
+    "alt": "Lote de flamboyanes jóvenes de hoja fina, cada uno con su tutor de carrizo.",
+    "lugar": "Flamboyanes con tutor",
+    "etapa": "En vivero",
+    "srcset": "/img/obra/terra/plantas-palmas-arboles-13-flamboyanes-con-tutor-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-13-flamboyanes-con-tutor-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-13-flamboyanes-con-tutor.webp 721w"
+   },
+   {
     "src": "/img/obra/terra/plantas-palmas-arboles-05-gramineas-en-bolsa.webp",
     "ancho": 1200,
     "alto": 1200,
@@ -542,6 +578,15 @@
     "lugar": "Coníferas en hilera",
     "etapa": "En vivero",
     "srcset": "/img/obra/terra/plantas-palmas-arboles-06-coniferas-en-hilera-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-06-coniferas-en-hilera-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-06-coniferas-en-hilera.webp 1118w"
+   },
+   {
+    "src": "/img/obra/terra/plantas-palmas-arboles-14-crotos-en-bolsa.webp",
+    "ancho": 1200,
+    "alto": 1200,
+    "alt": "Crotos de hojas amarillas, rojas y verdes en bolsa negra bajo malla sombra.",
+    "lugar": "Crotos en bolsa",
+    "etapa": "En vivero",
+    "srcset": "/img/obra/terra/plantas-palmas-arboles-14-crotos-en-bolsa-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-14-crotos-en-bolsa-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-14-crotos-en-bolsa-800.webp 800w, /img/obra/terra/plantas-palmas-arboles-14-crotos-en-bolsa.webp 1200w"
    },
    {
     "src": "/img/obra/terra/plantas-palmas-arboles-07-plantas-de-tronco-engrosado.webp",
@@ -574,7 +619,7 @@
  },
  "/palmas-tropicales-tampico": {
   "titulo": "Palmas en obra y antes de plantar",
-  "lede": "Fotos propias de jardineras terminadas y plantas en sitio.",
+  "lede": "Jardineras terminadas, plantas en sitio y palmas listas para plantar.",
   "figuras": [
    {
     "src": "/img/obra/terra/palmas-tropicales-01-grupo-de-palmas.webp",
@@ -595,6 +640,15 @@
     "srcset": "/img/obra/terra/palmas-tropicales-06-palmas-frente-al-mar-400.webp 400w, /img/obra/terra/palmas-tropicales-06-palmas-frente-al-mar-640.webp 640w, /img/obra/terra/palmas-tropicales-06-palmas-frente-al-mar.webp 720w"
    },
    {
+    "src": "/img/obra/terra/palmas-tropicales-07-cola-de-zorra-con-cepellon.webp",
+    "ancho": 923,
+    "alto": 688,
+    "alt": "Hilera de palmas cola de zorra con la raíz envuelta en cepellón, recargadas en un muro.",
+    "lugar": "Cola de zorra en cepellón",
+    "etapa": "Antes de plantar",
+    "srcset": "/img/obra/terra/palmas-tropicales-07-cola-de-zorra-con-cepellon-400.webp 400w, /img/obra/terra/palmas-tropicales-07-cola-de-zorra-con-cepellon-640.webp 640w, /img/obra/terra/palmas-tropicales-07-cola-de-zorra-con-cepellon-800.webp 800w, /img/obra/terra/palmas-tropicales-07-cola-de-zorra-con-cepellon.webp 923w"
+   },
+   {
     "src": "/img/obra/terra/palmas-tropicales-02-palma-sobre-grava-y-roca.webp",
     "ancho": 643,
     "alto": 1200,
@@ -611,6 +665,15 @@
     "lugar": "Jardinera con palmeras",
     "etapa": "Terminado",
     "srcset": "/img/obra/terra/palmas-tropicales-03-jardinera-con-palmeras-400.webp 400w, /img/obra/terra/palmas-tropicales-03-jardinera-con-palmeras-640.webp 640w, /img/obra/terra/palmas-tropicales-03-jardinera-con-palmeras.webp 1200w"
+   },
+   {
+    "src": "/img/obra/terra/palmas-tropicales-08-ravenalas-en-bolsa.webp",
+    "ancho": 923,
+    "alto": 1132,
+    "alt": "Palmas viajeras (ravenala) de hojas grandes en bolsa negra, al aire libre.",
+    "lugar": "Ravenalas en bolsa",
+    "etapa": "En vivero",
+    "srcset": "/img/obra/terra/palmas-tropicales-08-ravenalas-en-bolsa-400.webp 400w, /img/obra/terra/palmas-tropicales-08-ravenalas-en-bolsa-640.webp 640w, /img/obra/terra/palmas-tropicales-08-ravenalas-en-bolsa-800.webp 800w, /img/obra/terra/palmas-tropicales-08-ravenalas-en-bolsa.webp 923w"
    },
    {
     "src": "/img/obra/terra/palmas-tropicales-04-palma-de-abanico-en-jardinera.webp",
