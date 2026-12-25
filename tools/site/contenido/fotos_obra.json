@@ -40,6 +40,15 @@
     "srcset": "/img/obra/terra/diseno-jardines-04-hojas-grandes-y-piedra-blanca-400.webp 400w, /img/obra/terra/diseno-jardines-04-hojas-grandes-y-piedra-blanca-640.webp 640w, /img/obra/terra/diseno-jardines-04-hojas-grandes-y-piedra-blanca-800.webp 800w, /img/obra/terra/diseno-jardines-04-hojas-grandes-y-piedra-blanca.webp 900w"
    },
    {
+    "src": "/img/obra/terra/diseno-jardines-09-helechos-junto-a-pasto-sintetico.webp",
+    "ancho": 1200,
+    "alto": 1160,
+    "alt": "Franja de helechos de fronda larga plantada junto a pasto sintético.",
+    "lugar": "Helechos junto a sintético",
+    "etapa": "En instalación",
+    "srcset": "/img/obra/terra/diseno-jardines-09-helechos-junto-a-pasto-sintetico-400.webp 400w, /img/obra/terra/diseno-jardines-09-helechos-junto-a-pasto-sintetico-640.webp 640w, /img/obra/terra/diseno-jardines-09-helechos-junto-a-pasto-sintetico-800.webp 800w, /img/obra/terra/diseno-jardines-09-helechos-junto-a-pasto-sintetico.webp 1200w"
+   },
+   {
     "src": "/img/obra/terra/diseno-jardines-05-jardin-con-piedra-bola.webp",
     "ancho": 812,
     "alto": 1200,
@@ -316,6 +325,15 @@
     "srcset": "/img/obra/terra/pasto-sintetico-01-terraza-con-alberca-400.webp 400w, /img/obra/terra/pasto-sintetico-01-terraza-con-alberca-640.webp 640w, /img/obra/terra/pasto-sintetico-01-terraza-con-alberca-800.webp 800w, /img/obra/terra/pasto-sintetico-01-terraza-con-alberca.webp 1200w"
    },
    {
+    "src": "/img/obra/terra/pasto-sintetico-06-patio-con-palmas.webp",
+    "ancho": 1200,
+    "alto": 920,
+    "alt": "Patio con pasto sintético recién colocado, palmas y una franja de helechos junto a la casa.",
+    "lugar": "Patio con palmas",
+    "etapa": "En instalación",
+    "srcset": "/img/obra/terra/pasto-sintetico-06-patio-con-palmas-400.webp 400w, /img/obra/terra/pasto-sintetico-06-patio-con-palmas-640.webp 640w, /img/obra/terra/pasto-sintetico-06-patio-con-palmas-800.webp 800w, /img/obra/terra/pasto-sintetico-06-patio-con-palmas.webp 1200w"
+   },
+   {
     "src": "/img/obra/terra/pasto-sintetico-02-union-de-rollos.webp",
     "ancho": 1200,
     "alto": 1056,
@@ -479,6 +497,15 @@
     "lugar": "Arbustos de follaje claro",
     "etapa": "En instalación",
     "srcset": "/img/obra/terra/plantas-palmas-arboles-02-arbustos-de-follaje-claro-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-02-arbustos-de-follaje-claro-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-02-arbustos-de-follaje-claro.webp 1200w"
+   },
+   {
+    "src": "/img/obra/terra/plantas-palmas-arboles-12-olivos-negros-en-bolsa.webp",
+    "ancho": 660,
+    "alto": 630,
+    "alt": "Olivos negros en bolsas grandes, al aire libre.",
+    "lugar": "Olivos negros en bolsa",
+    "etapa": "En vivero",
+    "srcset": "/img/obra/terra/plantas-palmas-arboles-12-olivos-negros-en-bolsa-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-12-olivos-negros-en-bolsa-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-12-olivos-negros-en-bolsa.webp 660w"
    },
    {
     "src": "/img/obra/terra/plantas-palmas-arboles-03-arbustos-en-flor.webp",

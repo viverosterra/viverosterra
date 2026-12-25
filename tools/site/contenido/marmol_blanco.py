@@ -82,8 +82,13 @@ FIGURAS = (
      "sizes": "(min-width: 900px) 50vw, 100vw",
      "alt": "Decenas de costales de malla con piedra de mármol blanco apilados sobre una lona en el vivero",
      "lugar": "Costales en el vivero", "etapa": "Listos para entrega"},
+    # Foto del dueño (2026-12-25).
+    {"src": "/img/marmol-blanco-costales-malla-tampico.webp", "ancho": 720, "alto": 960, "numero": 6,
+     "srcset": "/img/marmol-blanco-costales-malla-tampico-480.webp 480w, /img/marmol-blanco-costales-malla-tampico.webp 720w",
+     "sizes": "(min-width: 900px) 50vw, 100vw", "alt": "Costales de malla rosa llenos de piedra de mármol blanco, apilados",
+     "lugar": "La piedra de cerca", "etapa": "En costal"},
 )
-FIGURA_SACO = {"src": "/img/marmol-blanco-saco-costal-tampico.webp", "ancho": 1024, "alto": 1536, "numero": 6,
+FIGURA_SACO = {"src": "/img/marmol-blanco-saco-costal-tampico.webp", "ancho": 1024, "alto": 1536, "numero": 7,
                "srcset": ("/img/marmol-blanco-saco-costal-tampico-720.webp 720w, "
                           "/img/marmol-blanco-saco-costal-tampico.webp 1024w"),
                "sizes": "(min-width: 1024px) 40vw, calc(100vw - 32px)",
