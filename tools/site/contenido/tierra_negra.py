@@ -91,6 +91,10 @@ FIGURAS_GALERIA = (
             "Costales de tierra apilados y carretilla con sustrato", "Costales", "Por costal"),
     _figura("/img/tierra-negra-sacos-viveros-terra.webp", 1400, 933, 7, "Tierra negra vegetal en sacos para jardín",
             "Sacos de tierra negra", "Por costal"),
+    # Foto del dueño (2026-12-24): patio en Tampico, marzo de 2020.
+    _figura("/img/tierra-negra-patio-listo-tampico.webp", 877, 658, 8,
+            "Patio de una casa con tierra negra extendida y pareja, listo para recibir el pasto", "Patio en Tampico, 2020",
+            "Listo para el pasto"),
 )
 
 USOS = (

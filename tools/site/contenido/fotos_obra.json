@@ -169,6 +169,15 @@
     "srcset": "/img/obra/terra/pasto-en-rollo-01-explanada-de-pasto-400.webp 400w, /img/obra/terra/pasto-en-rollo-01-explanada-de-pasto-640.webp 640w, /img/obra/terra/pasto-en-rollo-01-explanada-de-pasto-800.webp 800w, /img/obra/terra/pasto-en-rollo-01-explanada-de-pasto.webp 1200w"
    },
    {
+    "src": "/img/obra/terra/pasto-en-rollo-09-pasto-a-medio-tender.webp",
+    "ancho": 923,
+    "alto": 910,
+    "alt": "Franja de pasto recién tendida junto a la tierra preparada donde sigue la instalación.",
+    "lugar": "Pasto a medio tender",
+    "etapa": "En instalación",
+    "srcset": "/img/obra/terra/pasto-en-rollo-09-pasto-a-medio-tender-400.webp 400w, /img/obra/terra/pasto-en-rollo-09-pasto-a-medio-tender-640.webp 640w, /img/obra/terra/pasto-en-rollo-09-pasto-a-medio-tender-800.webp 800w, /img/obra/terra/pasto-en-rollo-09-pasto-a-medio-tender.webp 923w"
+   },
+   {
     "src": "/img/obra/terra/pasto-en-rollo-02-parterre-circular-sobre-pasto.webp",
     "ancho": 1200,
     "alto": 1024,
@@ -376,6 +385,15 @@
     "srcset": "/img/obra/terra/plantas-para-jardin-03-flores-tropicales-400.webp 400w, /img/obra/terra/plantas-para-jardin-03-flores-tropicales-640.webp 640w, /img/obra/terra/plantas-para-jardin-03-flores-tropicales.webp 900w"
    },
    {
+    "src": "/img/obra/terra/plantas-para-jardin-09-hoja-elegante.webp",
+    "ancho": 1080,
+    "alto": 1100,
+    "alt": "Hojas grandes de alocasia con nervaduras claras, en bolsa de vivero.",
+    "lugar": "Hoja elegante en bolsa",
+    "etapa": "En vivero",
+    "srcset": "/img/obra/terra/plantas-para-jardin-09-hoja-elegante-400.webp 400w, /img/obra/terra/plantas-para-jardin-09-hoja-elegante-640.webp 640w, /img/obra/terra/plantas-para-jardin-09-hoja-elegante-800.webp 800w, /img/obra/terra/plantas-para-jardin-09-hoja-elegante.webp 1080w"
+   },
+   {
     "src": "/img/obra/terra/plantas-para-jardin-04-espigas-amarillas.webp",
     "ancho": 1125,
     "alto": 1200,
@@ -434,6 +452,24 @@
     "lugar": "Lote de hoja variegada",
     "etapa": "En vivero",
     "srcset": "/img/obra/terra/plantas-palmas-arboles-01-lote-de-hoja-variegada-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-01-lote-de-hoja-variegada-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-01-lote-de-hoja-variegada.webp 1200w"
+   },
+   {
+    "src": "/img/obra/terra/plantas-palmas-arboles-10-plumbago-en-flor.webp",
+    "ancho": 802,
+    "alto": 1200,
+    "alt": "Plumbago con flor azul en primer plano y, atrás, plantas en bolsa y palmas del vivero.",
+    "lugar": "Plumbago en flor",
+    "etapa": "En vivero",
+    "srcset": "/img/obra/terra/plantas-palmas-arboles-10-plumbago-en-flor-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-10-plumbago-en-flor-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-10-plumbago-en-flor-800.webp 800w, /img/obra/terra/plantas-palmas-arboles-10-plumbago-en-flor.webp 802w"
+   },
+   {
+    "src": "/img/obra/terra/plantas-palmas-arboles-11-palma-estrella-en-bolsa.webp",
+    "ancho": 980,
+    "alto": 1200,
+    "alt": "Hileras de palma estrella (rapis) en bolsa negra bajo malla sombra.",
+    "lugar": "Palma estrella en bolsa",
+    "etapa": "En vivero",
+    "srcset": "/img/obra/terra/plantas-palmas-arboles-11-palma-estrella-en-bolsa-400.webp 400w, /img/obra/terra/plantas-palmas-arboles-11-palma-estrella-en-bolsa-640.webp 640w, /img/obra/terra/plantas-palmas-arboles-11-palma-estrella-en-bolsa-800.webp 800w, /img/obra/terra/plantas-palmas-arboles-11-palma-estrella-en-bolsa.webp 980w"
    },
    {
     "src": "/img/obra/terra/plantas-palmas-arboles-02-arbustos-de-follaje-claro.webp",
@@ -521,6 +557,15 @@
     "lugar": "Grupo de palmas",
     "etapa": "En instalación",
     "srcset": "/img/obra/terra/palmas-tropicales-01-grupo-de-palmas-400.webp 400w, /img/obra/terra/palmas-tropicales-01-grupo-de-palmas-640.webp 640w, /img/obra/terra/palmas-tropicales-01-grupo-de-palmas.webp 1050w"
+   },
+   {
+    "src": "/img/obra/terra/palmas-tropicales-06-palmas-frente-al-mar.webp",
+    "ancho": 720,
+    "alto": 938,
+    "alt": "Palmas recién plantadas en el jardín de una casa, con el mar al fondo.",
+    "lugar": "Palmas frente al mar",
+    "etapa": "En instalación",
+    "srcset": "/img/obra/terra/palmas-tropicales-06-palmas-frente-al-mar-400.webp 400w, /img/obra/terra/palmas-tropicales-06-palmas-frente-al-mar-640.webp 640w, /img/obra/terra/palmas-tropicales-06-palmas-frente-al-mar.webp 720w"
    },
    {
     "src": "/img/obra/terra/palmas-tropicales-02-palma-sobre-grava-y-roca.webp",
