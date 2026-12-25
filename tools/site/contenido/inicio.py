@@ -190,6 +190,13 @@ CONTENIDO = {
         "fotos": (
             {"img": "pasto-sintetico-alberca-altamira", "lugar": "Quinta en Altamira", "que": "Pasto sintético de 28 mm",
              "alt": "Alberca de forma ovalada rodeada de pasto sintético, con palapa al fondo."},
+            # Lugares dados por el dueño el 2026-12-25.
+            {"img": "pasto-natural-jardin-aguila-tampico", "lugar": "Col. Águila, Tampico", "que": "Pasto natural en instalación",
+             "alt": "Franja de pasto natural recién tendida junto a la tierra preparada de un jardín."},
+            {"img": "palma-real-velamar", "lugar": "Fracc. Velamar", "que": "Palma real recién plantada",
+             "alt": "Palmas reales recién plantadas en el jardín de una casa, con el mar al fondo."},
+            {"img": "riego-institucion-educativa-altamira", "lugar": "Institución educativa, Altamira", "que": "Sistema de riego",
+             "alt": "Tres aspersores cruzan sus chorros sobre un campo de pasto.", "ancho": 1200, "alto": 580},
             {"img": "patio-olivo-negro-el-ojital-tampico", "lugar": "El Ojital, Tampico", "que": "Olivo negro y plantas",
              "alt": "Patio con un olivo negro y plantas bajas junto a un muro blanco."},
             {"img": "jardinera-alberca-haciendas-del-rul", "lugar": "Haciendas del Rul", "que": "Jardinera junto a la alberca",

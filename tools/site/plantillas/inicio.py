@@ -253,9 +253,13 @@ def _logo(nombre, archivo, ancho, alto, _escala):
 
 
 def _obras(o):
+    """Cuadradas, salvo la que trae ancho y alto propios: esa ocupa dos columnas para que la cuadrícula cierre completa."""
+    ancha = ' class="vt-ini-obras__ancha"'
     fotos = "".join(
-        f'<li><img src="/img/inicio/{f["img"]}.webp" srcset="/img/inicio/{f["img"]}-480.webp 480w, /img/inicio/{f["img"]}.webp 800w" '
-        f'sizes="{"(min-width:900px) 48vw, 100vw" if i == 0 else "(min-width:900px) 24vw, 50vw"}" width="800" height="800" '
+        f'<li{ancha if "ancho" in f else ""}><img src="/img/inicio/{f["img"]}.webp" '
+        f'srcset="/img/inicio/{f["img"]}-480.webp 480w, /img/inicio/{f["img"]}.webp {f.get("ancho", 800)}w" '
+        f'sizes="{"(min-width:900px) 48vw, 100vw" if i == 0 or "ancho" in f else "(min-width:900px) 24vw, 50vw"}" '
+        f'width="{f.get("ancho", 800)}" height="{f.get("alto", 800)}" '
         f'loading="lazy" decoding="async" alt="{esc(f["alt"])}"><b>{esc(f["lugar"])}</b><small>{esc(f["que"])}</small></li>'
         for i, f in enumerate(o["fotos"]))
     return (f'<section class="vt-ini-sec vt-ini-w" aria-labelledby="vt-h-obras"><h2 id="vt-h-obras">{o["titulo"]}</h2>'
