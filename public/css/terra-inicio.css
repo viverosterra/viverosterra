@@ -125,6 +125,8 @@
 .vt-inicio main .vt-ini-obras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;margin-top:24px}
 .vt-inicio .vt-ini-obras img{width:100%;aspect-ratio:1;object-fit:cover}
 .vt-inicio .vt-ini-obras li:first-child{grid-column:1/span 2}
+.vt-inicio .vt-ini-obras .vt-ini-obras__ancha{grid-column:span 2}
+.vt-inicio .vt-ini-obras .vt-ini-obras__ancha img{aspect-ratio:2/1}
 .vt-inicio .vt-ini-obras li:first-child img{aspect-ratio:4/3;object-position:50% 40%}
 .vt-inicio .vt-ini-obras :is(b,small){display:block}
 .vt-inicio .vt-ini-obras b{margin-top:8px;line-height:22px}
@@ -252,6 +254,7 @@
   .vt-inicio main .vt-ini-obras{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin-top:40px}
   .vt-inicio .vt-ini-obras li:first-child{grid-row:1/span 2}
   .vt-inicio .vt-ini-obras li:first-child img{aspect-ratio:1/1.117}
+  .vt-inicio .vt-ini-obras .vt-ini-obras__ancha img{aspect-ratio:2.08}
   .vt-inicio main .vt-ini-logos ul{grid-template-columns:repeat(7,minmax(0,1fr));gap:40px}
   .vt-inicio .vt-ini-logos img{height:44px}
   .vt-inicio .vt-ini-citas{grid-template-columns:1fr 1fr;gap:48px 64px;margin-top:40px}

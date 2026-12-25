@@ -89,7 +89,7 @@ FIGURAS_GALERIA = (
             "Camión volteo"),
     _figura("/img/tierra-negra-vegetal-costales-tampico.webp", 1400, 933, 6,
             "Costales de tierra apilados y carretilla con sustrato", "Costales", "Por costal"),
-    _figura("/img/tierra-negra-sacos-viveros-terra.webp", 1400, 933, 7, "Tierra negra vegetal en sacos para jardín",
+    _figura("/img/tierra-negra-costales-viveros-terra.webp", 1400, 933, 7, "Tierra negra vegetal en sacos para jardín",
             "Sacos de tierra negra", "Por costal"),
     # Foto del dueño (2026-12-24): patio en Tampico, marzo de 2020.
     _figura("/img/tierra-negra-patio-listo-tampico.webp", 877, 658, 8,
