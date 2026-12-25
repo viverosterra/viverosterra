@@ -217,9 +217,9 @@ CONTENIDO = {
             ("Instalamos en un día", "Nosotros", f"El pasto llega del campo {datos.LLEGADA_PASTO}, cortado para tu pedido."),
             ("Riegas 20 días", "Tú", f"{datos.PRIMER_RIEGO} {garantia_pasto()}"),
         ),
-        "foto": {"src": f"{INICIO}/cuadrilla-pasto-plaza-fuente.webp", "ancho": 1000, "alto": 705,
-                 "srcset": (f"{INICIO}/cuadrilla-pasto-plaza-fuente-640.webp 640w, "
-                            f"{INICIO}/cuadrilla-pasto-plaza-fuente.webp 1000w"),
+        "foto": {"src": f"{INICIO}/cuadrilla-pasto-plaza-con-fuente.webp", "ancho": 1000, "alto": 705,
+                 "srcset": (f"{INICIO}/cuadrilla-pasto-plaza-con-fuente-640.webp 640w, "
+                            f"{INICIO}/cuadrilla-pasto-plaza-con-fuente.webp 1000w"),
                  "sizes": "(min-width:900px) 46vw, 100vw",
                  "alt": "Cuadrilla con chaleco junto a pasto recién tendido en una plaza con fuente.",
                  "pie": "Pasto recién tendido en una plaza"},

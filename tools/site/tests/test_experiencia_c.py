@@ -126,7 +126,8 @@ class RitmoTest(unittest.TestCase):
 
     def test_ctas_nuevos_con_texto_propio_por_seccion(self):
         for ruta in ("/mayoreo-pasto-tampico", "/palmas-mayoreo-proyectos", "/tierra-negra-vegetal-tampico",
-                     datos.NOCHEBUENAS["ruta"], "/sistema-riego-tampico", "/pasto-sintetico-tampico"):
+                     *((datos.NOCHEBUENAS["ruta"],) if datos.NOCHEBUENAS["modo"] == "temporada" else ()), "/sistema-riego-tampico",
+                     "/pasto-sintetico-tampico"):
             textos = re.findall(r'<div class="vt-cta vt-mt" data-hero-cta>.*?</svg></span>([^<]+)<', html(ruta), re.S)
             with self.subTest(ruta=ruta):
                 self.assertTrue(textos)

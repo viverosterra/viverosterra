@@ -63,7 +63,7 @@ META = {
            ("og:image", datos.SITIO + HERO["src"].replace("-800.webp", "-1600.webp")), ("og:image:width", "1600"),
            ("og:image:height", "1200"), ("og:locale", "es_MX")),
 }
-_TITULO_POST = "Nochebuenas en Tampico: cuidados y próxima temporada | Viveros Terra"
+_TITULO_POST = "Nochebuenas en Tampico: próxima temporada | Viveros Terra"
 _DESCRIPCION_POST = (f"Temporada {ANIO} cerrada. Cuidados de la nochebuena en el clima de Tampico, fotos y aviso para la próxima "
                      "temporada.")
 META_POSTEMPORADA = dict(META, title=_TITULO_POST, description=_DESCRIPCION_POST, og=(
@@ -83,11 +83,10 @@ PORTADAS = {
     "temporada": {"kicker": f"Temporada {ANIO} · Pedidos abiertos", "h1": f"Nochebuenas {ANIO} en Tampico: menudeo y mayoreo",
                   "lema": LEMA, "lede": SUBTITULO, "cta": "Cotizar mi pedido", "wa": "Pedir por WhatsApp"},
     "postemporada": {"kicker": f"Temporada {ANIO} cerrada · Gracias", "h1": "Nochebuenas en Tampico: cuidados y próxima temporada",
-                     "lede": ("Gracias por esta temporada. Aquí siguen los cuidados, las fotos y las preguntas de siempre. "
-                              "Te avisamos cuando abra la próxima temporada."),
+                     "lede": "Aquí siguen los cuidados, las fotos y las preguntas. Te avisamos cuando abra la próxima temporada.",
                      "lema": "Gracias por esta temporada.", "cta": ""},
 }
-AVISO = "Avísame en la próxima temporada"
+AVISO = "Avísame la próxima temporada"
 
 # Dueño (2026-12-02): el total del cotizador es un estimado y el precio final se confirma por WhatsApp. Se dice como un
 # servicio («te confirmamos antes de que pagues»), no como advertencia, y nunca en la portada. Al dar el anticipo el precio
@@ -218,7 +217,9 @@ DATOS_PLANTA = {
 }
 CIERRE = {
     "titulo": "¿Ya tienes tu lista?", "lede": "Mándanos tamaños, colores y fecha. Te confirmamos disponibilidad y entrega.",
-    "titulo_postemporada": "Nos vemos la próxima temporada", "lede_postemporada": "Escríbenos y te avisamos cuando abramos pedidos.",
+    "titulo_postemporada": "Nos vemos la próxima temporada", "lede_postemporada": (
+        "Escríbenos y te avisamos cuando abramos pedidos. Mientras, visita el "
+        '<a href="/vivero-tampico">vivero en Cd. Madero</a>: hay plantas, palmas y árboles todo el año.'),
     "actualizacion": f"Última actualización: {fecha_larga(NB['ultima_actualizacion'], con_anio=True)}",
 }
 

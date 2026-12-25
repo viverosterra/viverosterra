@@ -315,6 +315,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
             with self.subTest(ancho=ancho):
                 self.assertEqual(page.evaluate(self.OPACOS), [])
 
+    @unittest.skipUnless(datos.NOCHEBUENAS["modo"] == "temporada", "la franja y la venta solo existen en temporada")
     def test_home_banner_de_nochebuenas_sin_dias_de_preventa(self):
         """Dueño (2026-12-01): terminó la preventa; el banner dice el precio de mayoreo y ya no cuenta días."""
         for ancho in (320, 375, 768, 1024, 1440):

@@ -50,6 +50,7 @@ def ld(tipo):
 
 
 class InicioTest(unittest.TestCase):
+    @unittest.skipUnless(datos.NOCHEBUENAS["modo"] == "temporada", "la franja y la venta solo existen en temporada")
     def test_banner_de_nochebuenas_es_lo_primero_y_todo_enlaza(self):
         """Pedido del dueño (2026-11-09): algo llamativo por la temporada, arriba de la portada, que lleve a Nochebuenas."""
         ruta = datos.NOCHEBUENAS["ruta"]
@@ -62,6 +63,12 @@ class InicioTest(unittest.TestCase):
         self.assertIn('<body class="vt-pagina vt-inicio vt-temporada">', HTML)
         self.assertIn("/css/terra-temporada.", HTML[:HTML.index("</head>")])
         self.assertIn("/css/terra-inicio.", HTML[:HTML.index("</head>")])
+
+    @unittest.skipIf(datos.NOCHEBUENAS["modo"] == "temporada", "temporada abierta")
+    def test_fuera_de_temporada_no_hay_franja(self):
+        self.assertNotIn("vt-navidad", HTML)
+        self.assertNotIn("terra-temporada", HTML)
+        self.assertNotIn("Pedidos abiertos", TEXTO)
 
     def test_metas_y_toda_la_home_sin_gratis(self):
         """Spec del hero §2: ni la descripción, ni Open Graph, ni Twitter, ni el resto de la home dicen "gratis"; "sin
@@ -92,6 +99,7 @@ class InicioTest(unittest.TestCase):
         self.assertNotIn("Abierto ahora", HTML)
         self.assertNotIn("aria-live", MAIN)
 
+    @unittest.skipUnless(datos.NOCHEBUENAS["modo"] == "temporada", "la franja y la venta solo existen en temporada")
     def test_banner_sin_dias_de_preventa(self):
         """Dueño (2026-12-01): terminó la preventa; el banner ya no cuenta días."""
         banner = re.search(r'<a class="vt-navidad".*?</a>', MAIN, re.S).group(0)
@@ -187,7 +195,7 @@ class InicioTest(unittest.TestCase):
 
     # ---------- rediseño (2026-12-24) ----------
     def test_secuencia_de_la_plantilla(self):
-        marcas = ('class="vt-navidad"', 'class="vt-ini-port"', 'id="vt-h-que"', 'id="vt-h-obras"', 'id="vt-h-opiniones"',
+        marcas = (*(('class="vt-navidad"',) if datos.NOCHEBUENAS["modo"] == "temporada" else ()), 'class="vt-ini-port"', 'id="vt-h-que"', 'id="vt-h-obras"', 'id="vt-h-opiniones"',
                   'id="vt-h-como"', 'id="vt-h-faq"', "data-vt-respuesta", 'id="vt-h-cobertura"', 'id="vt-cierre-titulo"')
         posiciones = [MAIN.index(m) for m in marcas]
         self.assertEqual(posiciones, sorted(posiciones))

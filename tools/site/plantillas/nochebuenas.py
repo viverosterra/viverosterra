@@ -197,8 +197,10 @@ def _galeria(k, modo, n):
                       for i, f in enumerate(fotos, 2))
     x = k["galeria"]
     # Auditoría por página (2026-11-20): fila de WhatsApp al terminar las fotos (antes, 5.5 pantallas del celular sin
-    # botón entre «¿Para quién?» y «Cómo funciona»). Sin ella fuera de temporada: ahí el cierre ya invita a escribir.
-    fila = "" if modo == SIN_MODO_COTIZADOR else c.fila_seccion(x["mensajes"][modo], TIPO, "galeria", x["cta"][modo])
+    # botón entre «¿Para quién?» y «Cómo funciona»). Cerrada, la misma fila invita al aviso de la próxima temporada.
+    aviso = (f'<div class="vt-cta vt-mt" data-hero-cta>{_boton_wa(k["mensajes"][modo], f"{TIPO}:galeria", k["aviso"], "vt-btn vt-btn--linea")}</div>'
+             if modo == SIN_MODO_COTIZADOR else "")
+    fila = aviso or c.fila_seccion(x["mensajes"][modo], TIPO, "galeria", x["cta"][modo])
     return c.bloque(next(n), "Fotos", "vt-h-galeria", x["titulo"], f'<div class="vt-nb-galeria">{figuras}</div>{fila}',
                     lede=None if modo == SIN_MODO_COTIZADOR else x["lede"], tinte=True)
 
@@ -249,7 +251,7 @@ def _cierre(k, modo):
     return (f'<section class="vt-cierre" aria-labelledby="vt-cierre-titulo"><div class="vt-wrap vt-cierre__grid"><div>'
             f'<h2 id="vt-cierre-titulo">{titulo}</h2><p class="vt-lede">{lede}</p>{acciones}</div>'
             f'<div class="vt-nb-visita"><p><b>Dirección</b>{esc(datos.DOMICILIO_COMPLETO)}</p>'
-            f'<p><a href="{esc(datos.MAPS_URL)}" target="_blank" rel="noopener">Ver en el mapa</a></p>'
+            f'<p><a href="{esc(datos.MAPS_URL)}" target="_blank" rel="noopener">{"Ver las reseñas en Google" if cerrada else "Ver en el mapa"}</a></p>'
             f'<p><b>Horario</b>{esc(datos.HORARIO)}</p><p class="vt-nb-visita__fecha">{x["actualizacion"]}</p></div></div></section>')
 
 

@@ -219,12 +219,14 @@ class InicioNavegadorTest(unittest.TestCase):
     def test_medicion_del_cotizador_y_del_banner(self):
         page = self.abrir()
         page.evaluate("() => { window.open = () => null; document.addEventListener('click', (e) => { if (e.target.closest('a')) e.preventDefault(); }); }")
-        page.click(".vt-navidad")
+        abierta = datos.NOCHEBUENAS["modo"] == "temporada"
+        if abierta:
+            page.click(".vt-navidad")
         page.locator("[data-servicio] > summary").first.click()
         page.locator('[data-cotiza="natural"] [data-ir]').click()
         eventos = page.evaluate("() => Array.from(window.dataLayer).map((a) => Array.from(a)).filter((a) => a[0] === 'event')")
         self.assertEqual([(e[1], e[2]["cta_id"]) for e in eventos],
-                         [("select_content", "home:banner-nochebuenas"), ("generate_lead", "home:pasto-natural")])
+                         [("select_content", "home:banner-nochebuenas")] * abierta + [("generate_lead", "home:pasto-natural")])
 
 
 if __name__ == "__main__":

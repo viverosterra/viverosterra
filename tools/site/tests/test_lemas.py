@@ -3,9 +3,14 @@ repite el título y no usa palabras que el dueño prohibió. Los lemas vigentes 
 docs/ux/2026-11/lemas-opciones.md (versión 2): 1A, 2A, 3C, 4C, 5B, 6C, 7C, 8A, 9A, 10B (2026-11-10) y
 11B, 12B, 13C, 14B, 15B, 16A, 17A, 18A, 19A, 20A, 21A, 22A (2026-11-11)."""
 import re
+import sys
 import unicodedata
 import unittest
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import datos  # noqa: E402
 
 PUBLIC = Path(__file__).resolve().parents[3] / "public"
 LEMA_MAX = 48
@@ -19,7 +24,8 @@ ELEGIDOS = {
     "arboles-ornamentales-tampico/index.html": "Árboles de sombra y de flor para tu casa.",
     "arboles-para-banqueta-tampico/index.html": "Te decimos cuál plantar frente a tu casa.",
     "catalogo.html": "Escoge, agrega y cotiza por WhatsApp.",
-    "post/nochebuenas-tampico-madero-mayoreo/index.html": "Para tu casa, tu negocio o tu posada.",
+    "post/nochebuenas-tampico-madero-mayoreo/index.html": (
+        "Para tu casa, tu negocio o tu posada." if datos.NOCHEBUENAS["modo"] == "temporada" else "Gracias por esta temporada."),
     "pasto-sintetico/toscana-18/index.html": "Buen pasto sin gastar de más.",
     "pasto-sintetico/aruba-10/index.html": "Para adornar terrazas y balcones.",
     "pasto-sintetico/capri-20/index.html": "Alta densidad, se ve tupido.",

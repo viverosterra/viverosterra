@@ -4,6 +4,7 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -11,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import activos  # noqa: E402
 import datos  # noqa: E402
+import generar  # noqa: E402
 import servidor  # noqa: E402
 import shell  # noqa: E402
 from contenido import nochebuenas as contenido  # noqa: E402
@@ -37,6 +39,8 @@ CTA = 'a[data-cta="nochebuenas:cotizador"]'
 class NochebuenasNavegadorTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        with patch.dict(datos.NOCHEBUENAS, modo="temporada"):
+            cls.documento = generar.renderizar(datos.NOCHEBUENAS["ruta"], "nochebuenas", "nochebuenas", activos.urls())
         cls.base, cls.servidor = servidor.iniciar()
         cls.pw = sync_playwright().start()
         cls.navegador = cls.pw.chromium.launch()
@@ -53,6 +57,7 @@ class NochebuenasNavegadorTest(unittest.TestCase):
         self.addCleanup(ctx.close)
         ctx.route("**/*", lambda r: r.continue_() if r.request.url.startswith(self.base) else r.abort())
         ctx.add_init_script(RELOJ % hoy)
+        self.servir(ctx, self.documento)  # la venta abierta, diga lo que diga hoy datos.py
         return ctx
 
     def abrir(self, ctx):
@@ -64,9 +69,8 @@ class NochebuenasNavegadorTest(unittest.TestCase):
     def con_html(self, ctx, viejo, nuevo):
         """La página tal cual, con un reemplazo en el HTML (endpoint de prueba o modo), sin tocar datos.py."""
         def cambiar(ruta):
-            r = ruta.fetch()
-            self.assertIn(viejo, r.text())
-            ruta.fulfill(response=r, body=r.text().replace(viejo, nuevo))
+            self.assertIn(viejo, self.documento)
+            ruta.fulfill(body=self.documento.replace(viejo, nuevo), content_type="text/html; charset=utf-8")
         ctx.route(self.base + RUTA, cambiar)
 
     def servir(self, ctx, documento):
@@ -342,7 +346,7 @@ class NochebuenasNavegadorTest(unittest.TestCase):
         script = AXE.read_text(encoding="utf-8")
         for modo in ("postemporada",):
             documento = shell.aplicar(plantilla.render(contenido.CONTENIDO, modo=modo), datos.NOCHEBUENAS["ruta"], activos.urls())
-            for ancho in (360, 1440):
+            for ancho in (320, 360, 1440):
                 ctx = self.contexto(ancho, 900)
                 self.servir(ctx, documento)
                 page = ctx.new_page()
