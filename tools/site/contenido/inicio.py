@@ -83,12 +83,13 @@ PREGUNTAS = (
      f'<a href="/mayoreo-pasto-tampico">Mayoreo de pasto</a> desde {MINIMO} m².'),
     # Rediseño (2026-12-24): era la nota junto a la tabla de precios.
     ("¿Sirve el pasto si mi patio tiene sombra?",
-     "En sombra profunda el San Agustín no prende. Si es tu caso, te lo decimos al medir, antes de que compres el pasto."),
+     "En sombra profunda el San Agustín no prende. Mándanos una foto y, si es tu caso, te lo decimos antes de que compres el pasto."),
 )
 
 # Rediseño de la home (aprobado por el dueño, 2026-12-24): portada, cotizadores y cierre. Los cotizadores arman su propio
 # mensaje (public/js/vt-inicio.js); sin JavaScript, cada botón abre el mensaje de datos.MENSAJES de su servicio.
 MENSAJES = {
+    "portada": "Hola, quiero cotizar. Les mando qué necesito, las medidas y mi colonia.",
     "cierre": "Hola, quiero cotizar. Les mando medidas y foto del espacio.\nColonia: ___\nMetros aprox.: ___",
 }
 
@@ -128,13 +129,15 @@ CONTENIDO = {
         "h1": "Pasto, jardines y plantas en Tampico",
         "lede": (f"Vivero en Ciudad Madero con cuadrilla propia desde {datos.DESDE}. Vendemos el pasto, lo instalamos y "
                  "cuidamos tu jardín."),
-        "precio": ("Pasto instalado, desde", dinero(P["pasto_instalado_m2"]), "por m², con IVA"),
-        # Decisión del dueño (2026-11-10): el instalado considera el terreno listo; la condición va en la portada.
+        "precio": ("Pasto instalado, desde", dinero(P["pasto_instalado_m2"]), ("por m², con IVA,", "con terreno listo")),
+        # Decisión del dueño (2026-11-10): el instalado considera el terreno listo; la condición va junto al precio y
+        # se explica bajo el botón, con el precio del pasto solo.
         "cond": datos.TERRENO_LISTO_CORTO,
-        "mensaje": datos.MENSAJES["general"],
+        "solo": f"Solo el pasto: {dinero(P['pasto_solo_m2'])} por m², no lleva IVA.",
+        "mensaje": MENSAJES["portada"],
         "foto": {"src": f"{INICIO}/jardin-pasto-alberca.webp", "ancho": 1200, "alto": 918,
                  "movil": {"srcset": (f"{INICIO}/jardin-pasto-alberca-movil-600.webp 600w, "
-                                      f"{INICIO}/jardin-pasto-alberca-movil-900.webp 900w"),
+                                      f"{INICIO}/jardin-pasto-alberca-movil-750.webp 750w"),
                            "sizes": "100vw", "hasta": 899},
                  "alt": ("Jardín residencial con pasto parejo alrededor de una alberca, con palmas y muro de piedra.")},
     },
@@ -170,7 +173,7 @@ CONTENIDO = {
                          ("Árboles ornamentales", "/arboles-ornamentales-tampico"),
                          ("Árboles para banqueta", "/arboles-para-banqueta-tampico"),
                          ("Vivero en Ciudad Madero", "/vivero-tampico"))},
-            {"clave": "empresas", "servicio": "empresas", "nombre": "Empresas", "sub": f"Solo el pasto, {MINIMO} m² o más",
+            {"clave": "empresas", "servicio": "empresas", "nombre": "Empresas", "sub": f"Pasto desde {MINIMO} m², palmas y riego",
              "desde": dinero(P["pasto_mayoreo_m2"]), "unidad": "por m²", "img": f"{INICIO}/servicio-empresas.webp",
              "enlaces": (("Mayoreo de pasto", "/mayoreo-pasto-tampico"), ("Palmas para proyectos", "/palmas-mayoreo-proyectos"),
                          ("Áreas verdes para empresas", "/empresas"))},
@@ -183,7 +186,7 @@ CONTENIDO = {
     },
     # Fotos del dueño (avisos con trabajos reales, 2026-12-23), con la colonia o ciudad que él dio.
     "obras": {
-        "titulo": "Trabajos nuestros",
+        "titulo": "Trabajos nuestros en la zona de Tampico",
         "fotos": (
             {"img": "pasto-sintetico-alberca-altamira", "lugar": "Quinta en Altamira", "que": "Pasto sintético de 28 mm",
              "alt": "Alberca de forma ovalada rodeada de pasto sintético, con palapa al fondo."},
@@ -220,9 +223,10 @@ CONTENIDO = {
                  "sizes": "(min-width:900px) 46vw, 100vw",
                  "alt": "Cuadrilla con chaleco junto a pasto recién tendido en una plaza con fuente.",
                  "pie": "Pasto recién tendido en una plaza"},
+        "boton": "Mandar medidas y foto",
     },
     "faq": {
-        "titulo": "Preguntas",
+        "titulo": "Preguntas sobre pasto y jardinería en Tampico",
         "preguntas": PREGUNTAS,
         "titulo_guias": "Guías para el clima de Tampico",
         "guias": (
@@ -273,10 +277,10 @@ PARIDAD = {
         "Empresa / Comercial": "Empresas",
         "Proyecto B2B": "Empresas",
         "¿Proyecto grande o mayoreo?": "Empresas",
-        "Jardines que hemos hecho en Tampico": "Trabajos nuestros",
+        "Jardines que hemos hecho en Tampico": "Trabajos nuestros en la zona de Tampico",
         "Así de fácil es trabajar con nosotros": "Cómo se instala tu pasto",
         "Nos escribes": "Nos mandas medidas y foto",
-        "Preguntas frecuentes sobre pasto y jardinería en Tampico": "Preguntas",
+        "Preguntas frecuentes sobre pasto y jardinería en Tampico": "Preguntas sobre pasto y jardinería en Tampico",
         "Tu jardín ideal está a un mensaje de distancia": "Mándanos una foto de tu espacio",
         "Cotización por WhatsApp": "Mándanos una foto de tu espacio",  # sin formulario por correo (dueño)
         "Cobertura de Servicio en Tamaulipas y Veracruz": "Jardinería en Tampico, Madero, Altamira y la Huasteca",

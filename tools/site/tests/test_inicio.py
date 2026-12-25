@@ -84,10 +84,11 @@ class InicioTest(unittest.TestCase):
         """Spec del hero §3: el horario y los festivos viajan en data-*; la promesa queda contigua y el HTML no dice
         "Abierto ahora" (lo antepone terra.js en horario). Sin aria-live."""
         marca = f'<span data-vt-horario="{datos.horario_marca()}" data-vt-festivos="{datos.festivos_marca()}" data-vt-build="{datos.ACTUALIZADO}">{datos.PROMESA_COMPLETA}</span>'
-        self.assertEqual(MAIN.count(marca), 2)
-        self.assertEqual(MAIN.count("data-vt-horario"), 2)
+        self.assertEqual(MAIN.count(marca), 1)
+        self.assertEqual(MAIN.count("data-vt-horario"), 1)
         self.assertIn(marca, PORTADA)
-        self.assertIn(marca, seccion("vt-cierre-titulo"))
+        # En el cierre el horario ya va junto al domicilio: ahí la promesa no lo repite (2026-12-24).
+        self.assertIn(f"<p>{datos.PROMESA}.</p>", seccion("vt-cierre-titulo"))
         self.assertNotIn("Abierto ahora", HTML)
         self.assertNotIn("aria-live", MAIN)
 
@@ -103,7 +104,7 @@ class InicioTest(unittest.TestCase):
         self.assertEqual(len(re.findall(r"<style\b", HTML)), 0)
 
     def test_mensajes_de_whatsapp_con_contexto_y_firma(self):
-        for cta in ("home:hero", "home:cierre"):
+        for cta in ("home:hero", "home:proceso", "home:cierre"):
             href = re.search(rf'data-cta="{cta}" data-hero-cta href="https://wa\.me/528333268008\?text=([^"]+)"', HTML).group(1)
             texto = unquote(href)
             with self.subTest(cta=cta):
@@ -150,7 +151,7 @@ class InicioTest(unittest.TestCase):
                 self.assertEqual(detalle, "5 estrellas · Reseña en Google")
         self.assertEqual(google.count("<blockquote>"), 6)
         self.assertIn("En Google: 4.6 con 24 reseñas", google)
-        self.assertIn("<summary>Ver las otras 3</summary>", google)
+        self.assertIn("<summary>Ver 3 reseñas más</summary>", google)
         self.assertIn(f'<a class="vt-ini-enl" href="{datos.MAPS_URL}" target="_blank" rel="noopener">Leer las 24 reseñas en Google</a>',
                       google)
         for nombre in ("Carlos Herrera", "María Fernanda Ruiz", "Raúl Sánchez", "Adriana Morales"):
@@ -196,13 +197,15 @@ class InicioTest(unittest.TestCase):
 
     def test_portada_con_precio_condicion_un_boton_y_foto_real(self):
         plano = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", PORTADA))
-        self.assertIn(f"Pasto instalado, desde {c.dinero(datos.PRECIOS['pasto_instalado_m2'])} por m², con IVA", plano)
-        self.assertIn(datos.TERRENO_LISTO_CORTO, plano)
+        self.assertIn(f"Pasto instalado, desde {c.dinero(datos.PRECIOS['pasto_instalado_m2'])} por m², con IVA, con terreno listo", plano)
+        self.assertIn(f"{datos.TERRENO_LISTO_CORTO} Solo el pasto: {c.dinero(datos.PRECIOS['pasto_solo_m2'])} por m², no lleva IVA.", plano)
+        self.assertIn("Garantía de arraigo de", plano)
         self.assertEqual(PORTADA.count("vt-btn--wa"), 1)
         self.assertRegex(PORTADA, r'<a class="vt-btn vt-btn--wa vt-ini-btn" data-cta="home:hero" data-hero-cta ')
         self.assertLess(PORTADA.index("vt-ini-precio"), PORTADA.index("<h1"))
-        self.assertLess(PORTADA.index(datos.TERRENO_LISTO_CORTO), PORTADA.index("data-hero-cta"))
-        self.assertIn(f'<a class="vt-ini-enl" href="#vt-h-opiniones">{datos.GOOGLE}</a>', PORTADA)
+        self.assertLess(PORTADA.index("con terreno listo"), PORTADA.index("data-hero-cta"), "la condición va junto al precio")
+        self.assertIn(f'<a class="vt-ini-enl" href="#vt-h-google">{datos.GOOGLE}</a>', PORTADA)
+        self.assertIn('<h3 id="vt-h-google">', MAIN)
         # La foto de la cuadrilla tendiendo pasto parecía hecha con IA: la portada muestra un jardín real terminado.
         self.assertIn('src="/img/inicio/jardin-pasto-alberca.webp"', PORTADA)
         self.assertIn('loading="eager" fetchpriority="high"', PORTADA)
@@ -213,7 +216,7 @@ class InicioTest(unittest.TestCase):
     def test_cinco_servicios_que_se_cotizan_en_su_renglon(self):
         que = seccion("vt-h-que")
         self.assertEqual(re.findall(r'data-cotiza="([a-z]+)"', que), list(SERVICIOS))
-        self.assertEqual(re.findall(r"<summary>.*?<h3>([^<]+)<", que, re.S),
+        self.assertEqual(re.findall(r"<summary>.*?<h3>([^<]+) <small>", que, re.S),
                          ["Pasto natural", "Pasto sintético", "Mantenimiento y jardín", "Plantas y palmas", "Empresas"])
         self.assertEqual(que.count('<details name="vt-servicio" data-servicio>'), 5, "todos cerrados en el HTML")
         self.assertIn('<a class="vt-ini-enl" href="/precios">', que)
@@ -235,8 +238,8 @@ class InicioTest(unittest.TestCase):
         for campo in campos:
             with self.subTest(campo=campo):
                 self.assertIn(f'<label for="{campo}">', MAIN)
-        for clave in ("natural", "sintetico"):
-            self.assertEqual(panel(clave).count(f'aria-describedby="vt-{clave}-error"'), 2)
+        for clave, campos in (("natural", 2), ("sintetico", 2), ("empresas", 1)):
+            self.assertEqual(panel(clave).count(f'aria-describedby="vt-{clave}-error"'), campos)
             self.assertIn(f'id="vt-{clave}-error" role="alert" data-error hidden', panel(clave))
 
     def test_precios_del_cotizador_salen_de_datos(self):
@@ -282,10 +285,10 @@ class InicioTest(unittest.TestCase):
 
     def test_cierre_promesa_antes_del_boton_y_domicilio(self):
         cierre = seccion("vt-cierre-titulo")
-        orden = [cierre.index(m) for m in ("data-vt-horario", 'data-cta="home:cierre"', datos.CALLE, datos.REFERENCIA,
+        orden = [cierre.index(m) for m in (datos.PROMESA, 'data-cta="home:cierre"', datos.CALLE, datos.REFERENCIA,
                                            datos.HORARIO + "</dd>", datos.MAPS_URL, f"tel:{datos.TELEFONO_TEL}")]
         self.assertEqual(orden, sorted(orden))
-        entre = cierre[cierre.index("</span>", cierre.index("data-vt-horario")):cierre.index('<a class="vt-btn vt-btn--wa')]
+        entre = cierre[cierre.index("</p>", cierre.index(datos.PROMESA)):cierre.index('<a class="vt-btn vt-btn--wa')]
         self.assertEqual(re.sub(r"<[^>]+>", "", entre).strip(), "", "nada de texto entre la promesa y el botón")
 
     def test_datos_y_copy_del_dueno(self):
@@ -294,8 +297,8 @@ class InicioTest(unittest.TestCase):
                       datos.VISITA_COSTO_CORTO, datos.INSTALADO_INCLUYE):
             with self.subTest(frase=frase):
                 self.assertIn(frase, TEXTO)
-        # Las menciones de la garantía de arraigo del pasto (paso 4 y pregunta) enlazan a sus condiciones.
-        self.assertEqual(MAIN.count('href="/protocolo-cuidados-pasto-san-agustin#garantia"'), 2)
+        # Las menciones de la garantía de arraigo del pasto (portada, paso 4 y pregunta) enlazan a sus condiciones.
+        self.assertEqual(MAIN.count('href="/protocolo-cuidados-pasto-san-agustin#garantia"'), 3)
         self.assertTrue((paginas.PUBLIC / "protocolo-cuidados-pasto-san-agustin.html").is_file())
 
     def test_sin_adornos_que_parecian_plantilla(self):

@@ -28,6 +28,15 @@ FUERA = """() => Array.from(document.querySelectorAll('main *')).filter((e) => {
   return c.width && c.height && !e.closest('svg') && (c.right > document.documentElement.clientWidth + 0.5 || c.left < -0.5);
 }).map((e) => e.tagName + '.' + e.className)"""
 OCULTA = "document.querySelector('[data-vt-bar]').classList.contains('is-oculta')"
+FOCO_TAPADO = """() => {
+  const e = document.activeElement;
+  if (!e || !e.closest('main')) return '';
+  const c = e.getBoundingClientRect();
+  const arriba = document.querySelector('header').getBoundingClientRect().bottom;
+  const barra = document.querySelector('[data-vt-bar]');
+  const abajo = getComputedStyle(barra).visibility === 'hidden' || barra.classList.contains('is-oculta') ? innerHeight : barra.getBoundingClientRect().top;
+  return c.bottom <= arriba + 1 || c.top >= abajo - 1 ? e.textContent.trim().slice(0, 40) || e.id : '';
+}"""
 SERVICIOS = ("natural", "sintetico", "jardin", "plantas", "empresas")
 
 
@@ -116,6 +125,68 @@ class InicioNavegadorTest(unittest.TestCase):
         self.assertAlmostEqual(renglones.nth(3).bounding_box()["y"], antes, delta=2)
         self.assertEqual(page.locator("[data-servicio][open]").count(), 1)
 
+    def test_la_barra_no_manda_la_cotizacion_de_otro_servicio(self):
+        page = self.abrir()
+        renglones, barra = page.locator("[data-servicio] > summary"), page.locator("[data-vt-bar] .vt-bar__go")
+        de_siempre = barra.get_attribute("href")
+        renglones.nth(0).click()
+        page.locator("#vt-natural-largo").fill("8")
+        page.locator("#vt-natural-ancho").fill("6")
+        self.assertIn("48 m²", self.mensaje(barra))
+        renglones.nth(3).click()
+        page.wait_for_function("(h) => document.querySelector('[data-vt-bar] .vt-bar__go').href === h", arg=de_siempre)
+        renglones.nth(0).click()
+        page.wait_for_function("() => decodeURIComponent(document.querySelector('[data-vt-bar] .vt-bar__go').href).includes('48 m²')")
+
+    def test_el_aviso_no_tapa_los_cotizadores(self):
+        for ancho, alto in ((375, 812), (1024, 768)):
+            with self.subTest(ancho=ancho):
+                page = self.abrir(ancho, alto, reloj=True)
+                page.locator(".vt-ini-serv").scroll_into_view_if_needed()
+                page.clock.run_for(11000)
+                self.assertEqual(page.locator(".vt-trabajo").count(), 0)
+                page.evaluate("() => document.querySelector('.vt-ini-fin').scrollIntoView({ behavior: 'instant' })")
+                page.locator(".vt-trabajo").wait_for(state="attached")
+
+    def test_el_aviso_se_esconde_al_volver_a_los_cotizadores(self):
+        page = self.abrir(1366, 768, reloj=True)
+        page.evaluate("() => document.querySelector('.vt-ini-fin').scrollIntoView({ behavior: 'instant' })")
+        page.clock.run_for(11000)
+        page.locator(".vt-trabajo").wait_for(state="attached")
+        page.evaluate("() => document.querySelector('.vt-ini-serv').scrollIntoView({ behavior: 'instant' })")
+        page.wait_for_function("() => getComputedStyle(document.querySelector('.vt-trabajo')).visibility === 'hidden'")
+
+    def test_al_volver_con_atras_el_total_es_el_de_lo_elegido(self):
+        page = self.abrir()
+        page.locator("[data-servicio] > summary").first.click()
+        page.locator('[data-cotiza="natural"] input[value="solo"]').check(force=True)
+        page.goto(self.base + "/precios/", wait_until="load")
+        page.go_back(wait_until="load")
+        page.wait_for_function("""() => {
+          const p = document.querySelector('[data-cotiza="natural"]');
+          const solo = p.querySelector('input[value="solo"]').checked;
+          return p.querySelector('[data-o="detalle"]').textContent === (solo ? 'no lleva IVA' : 'con IVA, con terreno listo');
+        }""")
+
+    def test_al_borrar_todo_la_barra_vuelve_a_su_mensaje(self):
+        page = self.abrir()
+        barra = page.locator("[data-vt-bar] .vt-bar__go")
+        de_siempre = barra.get_attribute("href")
+        page.locator("[data-servicio] > summary").first.click()
+        page.locator("#vt-natural-largo").fill("8")
+        self.assertNotEqual(barra.get_attribute("href"), de_siempre)
+        page.locator("#vt-natural-largo").fill("")
+        self.assertEqual(barra.get_attribute("href"), de_siempre)
+
+    def test_el_foco_no_queda_tapado(self):
+        page = self.abrir()
+        page.locator("[data-servicio] > summary").nth(3).click()
+        tapados = []
+        for _ in range(60):
+            page.keyboard.press("Tab")
+            tapados.append(page.evaluate(FOCO_TAPADO))
+        self.assertEqual([t for t in tapados if t], [])
+
     def test_barra_fija_se_quita_al_escribir_y_con_un_boton_a_la_vista(self):
         page = self.abrir()
         page.locator("[data-servicio] > summary").first.click()
@@ -139,7 +210,7 @@ class InicioNavegadorTest(unittest.TestCase):
 
     def test_sin_javascript_se_lee_completa_y_se_puede_escribir(self):
         page = self.abrir(js=False)
-        self.assertEqual(page.locator("[data-vt-horario]").all_inner_texts(), [datos.PROMESA_COMPLETA] * 2)
+        self.assertEqual(page.locator("[data-vt-horario]").all_inner_texts(), [datos.PROMESA_COMPLETA])
         self.assertTrue(page.locator(".vt-ini-port .vt-ini-btn").is_visible())
         page.locator("[data-servicio] > summary").first.click()
         self.assertEqual(page.locator('[data-cotiza="natural"] [data-o="monto"]').inner_text(), "$5,760")

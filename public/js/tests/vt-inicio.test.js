@@ -14,7 +14,7 @@ const natural = (e) => I.natural({ modo: 'instalado', medidas: vacias, terreno: 
 const sintetico = (e) => I.sintetico({ modo: 'material', medidas: vacias, ciudad: '', ...e }, P.sintetico, M, R);
 
 test('lee medidas como las escribe la gente y nunca adivina', () => {
-  for (const [texto, valor] of [['8', 8], ['6.5', 6.5], ['6,5', 6.5], [' 8 m ', 8], ['6 metros', 6], ['1,000', 1000], ['1,250.5', 1250.5], ['.5', 0.5]]) {
+  for (const [texto, valor] of [['8', 8], ['6.5', 6.5], ['6,5', 6.5], [' 8 m ', 8], ['6 metros', 6], ['1,000', 1000], ['1,250.5', 1250.5], ['.5', 0.5], ['0,500', 0.5]]) {
     assert.equal(I.leer(texto), valor, texto);
   }
   for (const texto of ['', 'ocho', '-5', '8x6', '1.2.3', '8 pies']) assert.ok(Number.isNaN(I.leer(texto)), texto);
@@ -29,7 +29,8 @@ test('medida inválida: marca solo el campo malo y dice cómo corregirlo', () =>
   assert.equal(I.medidas(['1000', '5'], -1).grande, true);
   assert.equal(I.medidas(['0', '6'], -1).malos[0], true);
   assert.equal(I.medidas(['0.', '6'], 0).aviso, '', 'mientras se escribe 0.8 no regaña por el 0');
-  assert.deepEqual(I.medidas(['8', ''], -1), { medidas: null, malos: [false, false], aviso: '', grande: false, empezo: true });
+  assert.deepEqual(I.medidas(['8', ''], -1), { medidas: null, malos: [false, false], aviso: '', grande: false, empezo: true, escrito: 'Largo: 8 m' });
+  for (const t of ['0', '-5', '0.2']) assert.match(I.medidas([t, '6'], -1).aviso, /al menos 0\.3 m/, t);
 });
 
 test('estado inicial: el mismo que escribe la plantilla', () => {
@@ -65,14 +66,38 @@ test('pasto natural: el mismo total que vt-medidor.js, y mayoreo solo desde el m
 test('pasto natural: IVA solo en el instalado y mensaje completo', () => {
   const r = natural({ medidas: con(8, 6), terreno: 'falta', colonia: ' Petrolera ' });
   assert.equal(r.mensaje, ['Hola, quiero cotizar pasto San Agustín instalado.', 'Medidas: 8 × 6 m = 48 m²',
-    'Estimado de la web: desde $5,760 con IVA', 'Terreno: tierra o hierba', 'Colonia: Petrolera', 'Te mando foto del área.'].join('\n'));
-  assert.equal(r.medida, '8 × 6 m = 48 m². Son unos 200 rollos de 40 por 60 cm.');
+    'Estimado de la web: desde $5,760 con IVA', 'Terreno: le falta preparación', 'Colonia: Petrolera', 'Te mando foto del área.'].join('\n'));
+  assert.deepEqual([r.rollos, r.medida], ['200 rollos', 'de 40 por 60 cm para cubrir 8 × 6 m = 48 m².']);
   assert.equal(r.boton, 'Mandar mi cotización');
   const solo = natural({ modo: 'solo', medidas: con(8, 6), terreno: 'falta' });
   assert.match(solo.mensaje, /\(no lleva IVA\)/);
   assert.doesNotMatch(solo.mensaje + solo.detalle, /con IVA|Terreno/);
   assert.equal(solo.pideTerreno, false);
-  assert.equal(natural({ medidas: con(1200, 5) }).mensaje, 'Hola, tengo un proyecto grande de pasto San Agustín y quiero cotizarlo.');
+  assert.equal(natural({ medidas: con(1200, 5) }).mensaje,
+    'Hola, tengo un proyecto grande de pasto San Agustín y quiero cotizarlo.\nModalidad: instalado\nLargo: 1,200 m, Ancho: 5 m');
+});
+
+test('los rollos salen del área exacta, sin redondear antes', () => {
+  assert.equal(natural({ medidas: con(3.1, 3.1) }).rollos, '41 rollos');
+  assert.equal(natural({ medidas: con(2.4, 2.4) }).rollos, '24 rollos');
+  assert.doesNotMatch(sintetico({ medidas: I.medidas(['8', ''], -1) }).nota, /53 m²/);
+});
+
+test('sin medidas, el mensaje no pierde lo que la persona ya eligió', () => {
+  assert.equal(natural({}).mensaje, 'Hola, quiero cotizar pasto San Agustín.');
+  assert.equal(natural({ modo: 'solo', colonia: 'Petrolera', terreno: 'falta' }).mensaje,
+    'Hola, quiero cotizar pasto San Agustín sin instalar.\nColonia: Petrolera');
+  assert.equal(natural({ terreno: 'falta', medidas: I.medidas(['8', ''], -1) }).mensaje,
+    'Hola, quiero cotizar pasto San Agustín instalado.\nLargo: 8 m\nTerreno: le falta preparación');
+  assert.equal(sintetico({ modo: 'instalado', ciudad: 'Tampico' }).mensaje, 'Hola, quiero cotizar pasto sintético instalado.\nCiudad: Tampico');
+});
+
+test('pasto solo: avisa cuando 500 m² de mayoreo cuestan menos que lo que pidió', () => {
+  const p = P.natural;
+  assert.match(natural({ modo: 'solo', medidas: con(49, 10) }).nota, /Te conviene pedir 500 m²: con precio de mayoreo cuestan \$30,000/);
+  assert.ok(490 * p.solo > p.minimo * p.mayoreo);
+  assert.doesNotMatch(natural({ modo: 'solo', medidas: con(10, 10) }).nota, /Te conviene/);
+  assert.doesNotMatch(natural({ medidas: con(49, 10) }).nota, /Te conviene/);
 });
 
 test('medida a medias: no enseña el ejemplo como si fuera su total ni lo manda', () => {
@@ -116,6 +141,14 @@ test('plantas y empresas: el mensaje lleva lo elegido; el estimado, solo desde e
   const e = (x) => I.empresas({ que: ['pasto de mayoreo'], metros: '', lugar: '', ...x }, P.natural);
   assert.equal(e({ metros: '1,200' }).monto, '$72,000');
   assert.match(e({ metros: '1,200' }).mensaje, /desde \$72,000, solo el pasto \(no lleva IVA\)/);
+  for (const t of ['600 m²', '600 m2']) assert.equal(e({ metros: t }).monto, '$36,000');
+  assert.equal(e({ metros: '1.500' }).monto, '$90,000');
+  assert.equal(e({ metros: '499.99' }).monto, '$30,000');
+  assert.match(e({ metros: '1000000' }).aviso, /menos de 1,000,000/);
+  for (const t of ['-5', 'abc', '0', '99999999']) {
+    assert.ok(e({ metros: t }).aviso, t);
+    assert.doesNotMatch(e({ metros: t }).mensaje, /Metros/);
+  }
   assert.match(e({ metros: '300' }).detalle, /Te faltan 200 m²/);
   assert.doesNotMatch(e({ metros: '300' }).mensaje, /Estimado/);
   assert.doesNotMatch(e({ que: ['riego'], metros: '1200' }).mensaje, /Estimado/);

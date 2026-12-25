@@ -194,10 +194,12 @@ class LugaresTest(unittest.TestCase):
             portada = html[html.index('class="vt-portada'):html.index("</section>", html.index('class="vt-portada'))]
             with self.subTest(ruta=ruta):
                 self.assertIn(f'<p class="vt-etiqueta__cond">{datos.TERRENO_LISTO_CORTO}</p>', portada)
-        # Rediseño de la home (2026-12-24): su portada no usa la etiqueta; la condición va antes del botón.
+        # Rediseño de la home (2026-12-24): su portada no usa la etiqueta; la condición va en el bloque del
+        # precio, antes del botón, y se explica completa debajo.
         html = html_de("/")
         portada = html[html.index('class="vt-ini-port"'):html.index("</section>", html.index('class="vt-ini-port"'))]
-        self.assertLess(portada.index(datos.TERRENO_LISTO_CORTO), portada.index("data-hero-cta"))
+        self.assertIn("con terreno listo", portada[portada.index("vt-ini-precio"):portada.index("</p>", portada.index("vt-ini-precio"))])
+        self.assertIn(datos.TERRENO_LISTO_CORTO, portada)
 
     def test_faq_de_precio_en_corto_tablas_y_llms_con_la_condicion_larga(self):
         self.assertIn(datos.TERRENO_LISTO, datos.RESPUESTA_PRECIO_PASTO)

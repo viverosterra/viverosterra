@@ -24,7 +24,9 @@
 .vt-inicio main h3{font-size:20px;line-height:26px;font-weight:700;letter-spacing:0;font-variation-settings:normal}
 .vt-inicio main small{font-size:15px;line-height:20px;font-weight:400;color:var(--vt-muted)}
 .vt-inicio main :focus-visible{outline:3px solid var(--vt-ink)}
-.vt-inicio main :is(#vt-h-opiniones,#precios){scroll-margin-top:var(--vt-head-h)}
+/* El foco de teclado nunca queda debajo del encabezado ni de la barra fija. */
+.vt-inicio main :is(a,input,summary){scroll-margin-block:80px}
+.vt-inicio main :is(#vt-h-opiniones,#vt-h-google,#precios){scroll-margin-top:var(--vt-head-h)}
 .vt-inicio .vt-ini-w{max-width:1280px;margin-inline:auto;padding-inline:var(--vt-ini-m)}
 .vt-inicio .vt-ini-sec{padding-block:48px}
 .vt-inicio .vt-ini-tinte{background:var(--vt-bone-2)}
@@ -45,14 +47,15 @@
 /* ---------- portada: el precio va en un bloque amarillo con la proporción de un rollo de pasto (3:2) ---------- */
 .vt-inicio .vt-ini-foto{position:relative}
 .vt-inicio .vt-ini-foto img{width:100%;height:264px;object-fit:cover;object-position:62% 45%}
-.vt-inicio main .vt-ini-precio{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;width:186px;height:124px;padding:12px 16px;background:var(--vt-tag);color:var(--vt-tag-ink);font-weight:600;font-size:15px;line-height:20px;white-space:nowrap}
-.vt-inicio .vt-ini-precio b{font-size:56px;line-height:52px;font-weight:800;font-stretch:75%}
+.vt-inicio main .vt-ini-precio{position:absolute;right:0;bottom:0;display:flex;flex-direction:column;width:186px;min-height:124px;padding:12px 16px;background:var(--vt-tag);color:var(--vt-tag-ink);font-weight:600;font-size:15px;line-height:20px;white-space:nowrap}
+.vt-inicio .vt-ini-precio b{margin-block:2px 4px;font-size:56px;line-height:50px;font-weight:800;font-stretch:75%}
 .vt-inicio .vt-ini-port__t{padding-block:24px 32px}
 .vt-inicio .vt-ini-port__t h1+p{margin-top:12px}
 .vt-inicio .vt-ini-port .vt-ini-btn{margin-top:16px}
-.vt-inicio .vt-ini-port .vt-ini-enl{margin-top:4px}
 .vt-inicio main .vt-ini-apoyo{font-size:15px;line-height:22px;color:var(--vt-muted)}
-.vt-inicio .vt-ini-port__t p+.vt-ini-apoyo{margin-top:8px}
+.vt-inicio .vt-ini-port .vt-ini-btn+.vt-ini-apoyo{margin-top:12px}
+.vt-inicio main .vt-ini-datos{margin-top:12px;border-top:1px solid var(--vt-line);font-size:15px;line-height:22px;color:var(--vt-ink-2)}
+.vt-inicio .vt-ini-datos li+li{padding-top:4px}
 
 /* ---------- cotizadores ---------- */
 .vt-inicio .vt-ini-tinte h2+p{margin-top:8px}
@@ -66,6 +69,8 @@
 .vt-inicio main .vt-ini-serv h3{font-size:18px;line-height:22px}
 .vt-inicio .vt-ini-serv summary small{display:block}
 .vt-inicio .vt-ini-serv h3 small{margin-top:2px}
+/* El chaleco de la cuadrilla se lee completo en la miniatura. */
+.vt-inicio .vt-ini-serv>details:nth-child(3) .vt-ini-mini img{object-position:100% 50%}
 .vt-inicio .vt-ini-pr{text-align:right;white-space:nowrap}
 .vt-inicio .vt-ini-pr b{display:block;font-size:28px;line-height:28px;font-weight:800;font-stretch:75%;font-variant-numeric:tabular-nums}
 .vt-inicio .vt-ini-panel{padding:16px 12px 24px}
@@ -94,7 +99,7 @@
 .vt-inicio .vt-ini-total{margin-top:16px;padding:12px 16px 16px;background:var(--vt-tag);color:var(--vt-tag-ink);font-weight:600;font-size:16px;line-height:22px}
 .vt-inicio .vt-ini-total>*{display:block}
 .vt-inicio .vt-ini-total b{font-size:48px;line-height:1;font-weight:800;font-stretch:75%;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.vt-inicio .vt-ini-patio{height:168px;margin-top:12px;background:var(--vt-ini-tierra)}
+.vt-inicio .vt-ini-patio{height:240px;background:var(--vt-ini-tierra)}
 .vt-inicio .vt-ini-patio svg{display:block;width:100%;height:100%}
 .vt-inicio .vt-ini-orilla{fill:none;stroke:var(--vt-ini-orilla);stroke-width:2;stroke-dasharray:10 8;vector-effect:non-scaling-stroke}
 .vt-inicio .vt-ini-r1{fill:var(--vt-ini-r1)}
@@ -105,7 +110,9 @@
 .vt-inicio .vt-ini-junta{stroke:var(--vt-ini-junta)}
 /* La tierra que tapa los rollos se recoge por hileras: el pasto se tiende. */
 .vt-inicio .vt-ini-tapa{fill:var(--vt-ini-tierra);transform:scaleY(0);transform-origin:50% 100%;transform-box:fill-box}
-.vt-inicio main .vt-ini-medida{margin-top:8px;font-size:16px;line-height:24px}
+.vt-inicio main .vt-ini-medida{margin-top:12px;font-size:16px;line-height:24px}
+.vt-inicio .vt-ini-medida b{display:block;font-size:32px;line-height:36px;font-weight:800;font-stretch:75%}
+.vt-inicio .vt-ini-medida b:empty{display:none}
 .vt-inicio main .vt-ini-nota{margin-top:12px;font-size:15px;line-height:22px;color:var(--vt-muted)}
 .vt-inicio .vt-ini-panel .vt-ini-btn{margin-top:16px}
 .vt-inicio .vt-ini-panel figure{margin:16px 0 0}
@@ -126,9 +133,11 @@
 .vt-inicio .vt-ini-logos img{width:100%;height:36px;object-fit:contain;mix-blend-mode:multiply}
 
 /* ---------- opiniones ---------- */
-.vt-inicio .vt-ini-citas{display:grid;gap:32px;margin-top:24px}
+.vt-inicio .vt-ini-citas{display:grid;gap:28px;margin-top:24px}
 .vt-inicio :is(.vt-ini-citas,.vt-ini-google) :is(figure,blockquote){margin:0}
-.vt-inicio .vt-ini-citas blockquote{font-size:19px;line-height:29px}
+.vt-inicio .vt-ini-citas blockquote{font-size:17px;line-height:26px}
+.vt-inicio .vt-ini-citas blockquote::before{content:"«"}
+.vt-inicio .vt-ini-citas blockquote::after{content:"»"}
 .vt-inicio .vt-ini-citas figcaption{margin-top:8px;font-size:16px;line-height:22px;color:var(--vt-muted)}
 .vt-inicio .vt-ini-citas b{display:block;color:var(--vt-ink)}
 .vt-inicio .vt-ini-google{margin-top:48px}
@@ -143,6 +152,7 @@
 .vt-inicio main .vt-ini-pasos ol{margin-top:24px;counter-reset:paso}
 .vt-inicio .vt-ini-pasos li{position:relative;padding:0 0 24px 48px;counter-increment:paso}
 .vt-inicio .vt-ini-pasos li::before{content:counter(paso);position:absolute;left:0;top:-2px;font-size:40px;line-height:32px;font-weight:800;font-stretch:75%;color:var(--vt-field)}
+.vt-inicio .vt-ini-pasos .vt-ini-btn{margin-bottom:32px}
 .vt-inicio .vt-ini-pasos small{margin-left:4px;font-weight:600;color:var(--vt-field);white-space:nowrap}
 .vt-inicio .vt-ini-pasos li p{margin-top:4px}
 .vt-inicio .vt-ini-pasos figure{margin:0}
@@ -194,6 +204,7 @@
 @media (max-width:374px){
   .vt-inicio .vt-ini-serv>details>summary{grid-template-columns:64px minmax(0,1fr) auto 20px;gap:0 8px}
   .vt-inicio .vt-ini-pr b{font-size:24px}
+  .vt-inicio main .vt-ini-serv h3{font-size:16px}
   .vt-inicio [data-cotiza=empresas] .vt-ini-op{grid-template-columns:minmax(0,1fr)}
 }
 @media (orientation:landscape) and (max-height:480px) and (max-width:899px){
@@ -201,6 +212,11 @@
   .vt-inicio .vt-ini-foto,.vt-inicio .vt-ini-foto img{height:100%;min-height:264px}
   .vt-inicio main h1{font-size:28px;line-height:32px}
   .vt-inicio .vt-ini-port__t{padding-top:16px}
+}
+
+@media (min-width:600px) and (max-width:899px){
+  .vt-inicio .vt-ini-foto img{height:380px}
+  .vt-inicio main .vt-ini-btn{max-width:360px}
 }
 
 /* ---------- computadora ---------- */
@@ -215,8 +231,8 @@
   .vt-inicio .vt-ini-port{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:center}
   .vt-inicio .vt-ini-foto{order:2;align-self:stretch;min-height:600px}
   .vt-inicio .vt-ini-foto img{position:absolute;inset:0;height:100%;object-position:50% 60%}
-  .vt-inicio main .vt-ini-precio{right:auto;left:0;width:312px;height:208px;padding:24px;font-size:20px;line-height:28px}
-  .vt-inicio .vt-ini-precio b{font-size:104px;line-height:96px}
+  .vt-inicio main .vt-ini-precio{right:auto;left:0;width:312px;min-height:208px;padding:20px 24px;font-size:20px;line-height:26px}
+  .vt-inicio .vt-ini-precio b{font-size:96px;line-height:86px}
   .vt-inicio .vt-ini-port__t{max-width:none;margin:0;padding:24px 48px 24px max(40px,calc(50vw - 600px))}
   .vt-inicio .vt-ini-port__t h1+p{max-width:460px;margin-top:24px}
   .vt-inicio .vt-ini-port .vt-ini-btn{display:flex;width:fit-content;min-width:320px;min-height:60px;margin-top:32px}
@@ -226,21 +242,23 @@
   .vt-inicio main .vt-ini-serv h3{font-size:26px;line-height:32px}
   .vt-inicio .vt-ini-serv summary small{font-size:16px;line-height:24px}
   .vt-inicio .vt-ini-pr b{font-size:44px;line-height:44px}
-  .vt-inicio .vt-ini-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 64px;align-items:start;padding:32px 24px 40px}
+  .vt-inicio .vt-ini-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr;gap:0 64px;align-items:start;padding:32px 24px 40px}
   .vt-inicio .vt-ini-pb{grid-column:2;grid-row:1/span 3}
   .vt-inicio :is(.vt-ini-pc,.vt-ini-pd){grid-column:1}
   .vt-inicio .vt-ini-total{margin-top:0}
   .vt-inicio .vt-ini-total b{font-size:64px}
-  .vt-inicio .vt-ini-patio{height:280px}
+  .vt-inicio .vt-ini-patio{height:400px}
+  .vt-inicio .vt-ini-medida b{font-size:44px;line-height:48px}
   .vt-inicio main .vt-ini-obras{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px;margin-top:40px}
   .vt-inicio .vt-ini-obras li:first-child{grid-row:1/span 2}
-  .vt-inicio .vt-ini-obras li:first-child img{aspect-ratio:1/1.137}
+  .vt-inicio .vt-ini-obras li:first-child img{aspect-ratio:1/1.117}
   .vt-inicio main .vt-ini-logos ul{grid-template-columns:repeat(7,minmax(0,1fr));gap:40px}
   .vt-inicio .vt-ini-logos img{height:44px}
   .vt-inicio .vt-ini-citas{grid-template-columns:1fr 1fr;gap:48px 64px;margin-top:40px}
-  .vt-inicio .vt-ini-citas blockquote{font-size:20px;line-height:30px}
   .vt-inicio main .vt-ini-google ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 40px;margin-top:24px}
   .vt-inicio .vt-ini-pasos{display:grid;grid-template-columns:1fr 1.1fr;gap:64px;align-items:start}
+  .vt-inicio .vt-ini-pasos figure{position:sticky;top:100px}
+  .vt-inicio .vt-ini-pasos .vt-ini-btn{width:auto;min-width:320px;margin-block:8px 0}
   .vt-inicio main .vt-ini-pasos ol{margin-top:40px}
   .vt-inicio .vt-ini-pasos li{padding:0 0 32px 64px}
   .vt-inicio .vt-ini-pasos li::before{font-size:56px;line-height:40px}
@@ -250,7 +268,13 @@
   .vt-inicio .vt-ini-fin .vt-ini-btn{width:auto;min-width:320px}
   .vt-inicio .vt-ini-vivero{margin-top:0}
 }
+@media (min-width:1360px) and (min-height:820px){.vt-inicio main h1{font-size:76px;line-height:.96}}
 @media (min-width:900px) and (max-width:1179px){.vt-inicio main h1{font-size:60px}}
+@media (min-width:900px) and (max-height:800px){
+  .vt-inicio main h1{font-size:60px}
+  .vt-inicio .vt-ini-port__t h1+p{margin-top:16px}
+  .vt-inicio .vt-ini-port .vt-ini-btn{margin-top:20px}
+}
 @media (min-width:900px) and (max-height:600px){
   .vt-inicio .vt-ini-foto{min-height:max(320px,calc(100svh - 80px))}
   .vt-inicio main h1{font-size:44px}

@@ -9,7 +9,7 @@ import json
 
 import componentes as c
 import datos
-from contenido.inicio import PRECIOS_JS
+from contenido.inicio import MENSAJES, PRECIOS_JS
 from partials import WA_GLIFO, esc
 from plantillas import base
 
@@ -17,6 +17,7 @@ TIPO = "home"
 SCRIPTS = ("/js/vt-mensualidades.js", "/js/vt-rollos.js", "/js/vt-inicio.js")
 CONTEXTO = "https://schema.org"
 P = datos.PRECIOS
+CIERRE_MENSAJE = MENSAJES["cierre"]
 MAS = ('<svg class="vt-ini-mas" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14"/><path class="vt-ini-mas__v" '
        'd="M12 5v14"/></svg>')
 ALERTA = ('<svg class="vt-ini-alerta" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/>'
@@ -66,11 +67,16 @@ def _grupo(leyenda, contenido, atributos=""):
     return f'<fieldset{atributos}><legend>{esc(leyenda)}</legend>{contenido}</fieldset>'
 
 
-def _texto(prefijo, nombre, etiqueta, ejemplo="", completar="off"):
+def _texto(prefijo, nombre, etiqueta, ejemplo="", completar="off", error=False):
     ident = f"vt-{prefijo}-{nombre}"
     guia = f' placeholder="{esc(ejemplo)}"' if ejemplo else ""
-    return (f'<div class="vt-ini-campo"><label for="{ident}">{esc(etiqueta)}</label><input type="text" id="{ident}" '
+    numero = f' inputmode="decimal" aria-describedby="vt-{prefijo}-error"' if error else ""
+    return (f'<div class="vt-ini-campo"><label for="{ident}">{esc(etiqueta)}</label><input type="text"{numero} id="{ident}" '
             f'data-n="{nombre}"{guia} autocomplete="{completar}"></div>')
+
+
+def _error(prefijo):
+    return f'<p class="vt-ini-error" id="vt-{prefijo}-error" role="alert" data-error hidden>{ALERTA}<span></span></p>'
 
 
 def _medidas(prefijo):
@@ -79,8 +85,7 @@ def _medidas(prefijo):
         f'<div><label for="vt-{prefijo}-{n}">{t}, en metros</label><input type="text" inputmode="decimal" '
         f'id="vt-{prefijo}-{n}" data-m placeholder="Ej. {ej}" autocomplete="off" aria-describedby="{error}"></div>'
         for n, t, ej in (("largo", "Largo", 8), ("ancho", "Ancho", 6)))
-    return (f'<div class="vt-ini-campo vt-ini-dos">{campos}</div><p class="vt-ini-error" id="{error}" role="alert" data-error '
-            f'hidden>{ALERTA}<span></span></p>')
+    return (f'<div class="vt-ini-campo vt-ini-dos">{campos}</div>{_error(prefijo)}')
 
 
 def _resultado(antes, monto, detalle):
@@ -125,8 +130,8 @@ def _patio():
     return ('<div class="vt-ini-patio" data-patio><svg viewBox="-40 -40 880 680" role="img" aria-label="Dibujo de tu patio con '
             'rollos de pasto de 40 por 60 centímetros"><defs><pattern id="vt-ini-rollos" width="240" height="160" '
             f'patternUnits="userSpaceOnUse">{_rollos()}</pattern></defs>'
-            '<rect class="vt-ini-orilla" data-orilla width="800" height="600"/><rect data-r width="800" height="160" '
-            'fill="url(#vt-ini-rollos)"/><rect class="vt-ini-tapa" data-r width="800" height="160"/></svg></div>')
+            '<rect class="vt-ini-orilla" data-orilla width="800" height="600"/><rect data-r width="800" height="600" '
+            'fill="url(#vt-ini-rollos)"/><rect class="vt-ini-tapa" data-r width="800" height="600"/></svg></div>')
 
 
 # ---------- paneles: su estado inicial es el mismo que calcula vt-inicio.js (tests/casos-inicio.json) ----------
@@ -136,11 +141,12 @@ def _panel_natural(s, _k):
         ("instalado", "Instalado", f'{c.dinero(P["pasto_instalado_m2"])} por m²', True),
         ("solo", "Solo el pasto", f"{solo} por m²", False)))) + _medidas("natural")
     terreno = _grupo("¿Cómo está tu terreno?", _opciones("natural", "terreno", (
-        ("listo", "Listo", "", False), ("falta", "Tierra o hierba", "", False), ("nose", "No sé", "", False)), tres=True),
+        ("listo", "Listo", "", False), ("falta", "Le falta preparación", "", False), ("nose", "No sé", "", False)), tres=True),
         ' class="vt-ini-campo" data-terreno')
     resultado = (_resultado("Ejemplo de 8 × 6 m instalado, desde", c.dinero(48 * P["pasto_instalado_m2"]),
                             "con IVA, con terreno listo")
-                 + _patio() + '<p class="vt-ini-medida" data-o="medida">Escribe largo y ancho y tendemos tu patio.</p>'
+                 + _patio() + '<p class="vt-ini-medida"><b data-o="rollos">200 rollos</b><span data-o="medida">de 40 por 60 cm en un patio '
+                 'de 8 × 6 m. Escribe tus medidas y ve el tuyo.</span></p>'
                  + _nota(datos.INSTALADO_INCLUYE + " Si falta limpieza, herbicida, tierra negra o nivelar, se cotiza aparte: mándanos una foto y te "
                          "decimos antes qué necesita."))
     assert minimo == PRECIOS_JS["natural"]["minimo"]
@@ -197,7 +203,8 @@ def _panel_empresas(s, _k):
     nota = (f'<p class="vt-ini-nota">El mayoreo es solo el pasto, desde {minimo} m², y no lleva IVA. Entregamos por etapas según '
             f'el avance de obra. Registro REPSE {datos.REPSE} y factura {datos.FACTURA}.</p>')
     return (f'<div>{_grupo("¿Qué necesita tu obra?", lista)}<div class="vt-ini-dos">'
-            f'{_texto("empresas", "metros", "Metros cuadrados")}{_texto("empresas", "lugar", "Ubicación")}</div></div><div>'
+            f'{_texto("empresas", "metros", "Metros cuadrados", error=True)}{_texto("empresas", "lugar", "Ubicación")}</div>'
+            f'{_error("empresas")}</div><div>'
             + _resultado("Pasto de mayoreo, desde", precio, f"por m², desde {minimo} m². No lleva IVA") + nota
             + _mandar("Pedir cotización de obra", s["servicio"]) + _enlaces(s["enlaces"]) + "</div>")
 
@@ -213,16 +220,18 @@ def _portada(p):
     foto = (f'<picture><source media="(max-width:{m["hasta"]}px)" srcset="{m["srcset"]}" sizes="{m["sizes"]}">'
             f'<img src="{f["src"]}" width="{f["ancho"]}" height="{f["alto"]}" loading="eager" fetchpriority="high" '
             f'alt="{esc(f["alt"])}"></picture>')
+    unidad = "".join(f"<span>{x}</span>" for x in unidad)
     return (f'<section class="vt-ini-port"><div class="vt-ini-foto">{foto}<p class="vt-ini-precio"><span>{antes}</span>'
-            f'<b>{monto}</b><span>{unidad}</span></p></div><div class="vt-ini-w vt-ini-port__t"><h1>{p["h1"]}</h1><p>{p["lede"]}</p><p class="vt-ini-apoyo">{p["cond"]}</p>'
+            f'<b>{monto}</b>{unidad}</p></div><div class="vt-ini-w vt-ini-port__t"><h1>{p["h1"]}</h1><p>{p["lede"]}</p>'
             f'{_boton(c.CTA_WA, p["mensaje"], "hero")}'
-            f'<a class="vt-ini-enl" href="#vt-h-opiniones">{esc(datos.GOOGLE)}</a>'
-            f'<p class="vt-ini-apoyo">{c.promesa_horario()}</p></div></section>')
+            f'<p class="vt-ini-apoyo">{c.promesa_horario()}</p><ul class="vt-ini-datos">'
+            f'<li><a class="vt-ini-enl" href="#vt-h-google">{esc(datos.GOOGLE)}</a></li>'
+            f'<li>{c.garantia_pasto_corta()}</li><li>{p["cond"]}</li><li>{p["solo"]}</li></ul></div></section>')
 
 
 def _servicio(s, k):
     return (f'<details name="vt-servicio" data-servicio><summary><span class="vt-ini-mini"><img src="{s["img"]}" width="432" '
-            f'height="320" alt="" decoding="async"></span><h3>{s["nombre"]}<small>{s["sub"]}</small></h3>'
+            f'height="320" alt="" loading="lazy" decoding="async"></span><h3>{s["nombre"]} <small>{s["sub"]}</small></h3>'
             f'<span class="vt-ini-pr"><small>desde</small><b>{s["desde"]}</b><small>{s["unidad"]}</small></span>{MAS}</summary>'
             f'<div class="vt-ini-panel" data-cotiza="{s["clave"]}">{PANELES[s["clave"]](s, k)}</div></details>')
 
@@ -268,8 +277,8 @@ def _opiniones(o):
     total = total.rstrip(")")
     return (f'<section class="vt-ini-sec" aria-labelledby="vt-h-opiniones"><div class="vt-ini-w vt-ini-raya">'
             f'<h2 id="vt-h-opiniones">{o["titulo"]}</h2><div class="vt-ini-citas">{citas}</div>'
-            f'<div class="vt-ini-google"><h3>En Google: {nota} con {total}</h3><ul>{"".join(google[:3])}</ul>'
-            f'<details data-abre-ancho><summary>Ver las otras {len(google) - 3}</summary><ul>{"".join(google[3:])}</ul></details>'
+            f'<div class="vt-ini-google"><h3 id="vt-h-google">En Google: {nota} con {total}</h3><ul>{"".join(google[:3])}</ul>'
+            f'<details data-abre-ancho><summary>Ver {len(google) - 3} reseñas más</summary><ul>{"".join(google[3:])}</ul></details>'
             f'<a class="vt-ini-enl" href="{esc(datos.MAPS_URL)}" target="_blank" rel="noopener">Leer las {total} en Google</a>'
             "</div></div></section>")
 
@@ -277,8 +286,8 @@ def _opiniones(o):
 def _proceso(p):
     f = p["foto"]
     pasos = "".join(f"<li><h3>{t} <small>{quien}</small></h3><p>{texto}</p></li>" for t, quien, texto in p["pasos"])
-    return (f'<section class="vt-ini-sec vt-ini-tinte" aria-labelledby="vt-h-como"><div class="vt-ini-w vt-ini-pasos"><div>'
-            f'<h2 id="vt-h-como">{p["titulo"]}</h2><ol>{pasos}</ol></div><figure><img src="{f["src"]}" srcset="{f["srcset"]}" '
+    return (f'<section class="vt-ini-sec" aria-labelledby="vt-h-como"><div class="vt-ini-w vt-ini-raya vt-ini-pasos"><div>'
+            f'<h2 id="vt-h-como">{p["titulo"]}</h2><ol>{pasos}</ol>{_boton(p["boton"], CIERRE_MENSAJE, "proceso")}</div><figure><img src="{f["src"]}" srcset="{f["srcset"]}" '
             f'sizes="{f["sizes"]}" width="{f["ancho"]}" height="{f["alto"]}" loading="lazy" decoding="async" alt="{esc(f["alt"])}">'
             f'<figcaption>{f["pie"]}</figcaption></figure></div></section>')
 
@@ -297,7 +306,7 @@ def _preguntas(f, co, respuesta):
 
 def _cierre(ci):
     return (f'<section class="vt-ini-sec vt-ini-fin" aria-labelledby="vt-cierre-titulo"><div class="vt-ini-w vt-ini-fin__c"><div>'
-            f'<h2 id="vt-cierre-titulo">{ci["titulo"]}</h2><p>{ci["lede"]}</p><p>{c.promesa_horario()}</p>'
+            f'<h2 id="vt-cierre-titulo">{ci["titulo"]}</h2><p>{ci["lede"]}</p><p>{esc(datos.PROMESA)}.</p>'
             f'{_boton(ci["boton"], ci["mensaje"], "cierre", clase=" vt-ini-btn--claro")}</div>'
             f'<div class="vt-ini-vivero"><h3>{ci["vivero"]}</h3><dl><div><dt>{datos.CALLE}, {datos.CIUDAD}</dt>'
             f'<dd>{datos.REFERENCIA}</dd></div><div><dt>Horario</dt><dd>{datos.HORARIO}</dd></div></dl>'

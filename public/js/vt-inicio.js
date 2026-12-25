@@ -11,6 +11,7 @@
   'use strict';
   const EJEMPLO = [8, 6];
   const TOPE_SINTETICO = 5000; // m²: el mismo tope que vt-rollos.js
+  const TOPE_OBRA = 1e6; // m²
   const ROLLO_NATURAL_M2 = 0.24; // rollo de 40 × 60 cm
 
   const dinero = (n) => '$' + Math.round(n).toLocaleString('es-MX');
@@ -23,34 +24,39 @@
   // "8", "6.5", "6,5", "1,000", "8 m", "6 metros". Cualquier otra cosa es NaN: nunca se adivina una medida.
   function leer(texto) {
     let v = limpio(texto);
-    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g, '');
+    if (/^[1-9]\d{0,2}(,\d{3})+(\.\d+)?$/.test(v)) v = v.replace(/,/g, '');
     v = v.replace(',', '.').replace(/\s*(m|mts?|metros?)\.?$/i, '');
     return /^\d*\.?\d+$|^\d+\.$/.test(v) ? parseFloat(v) : NaN;
   }
 
   const AVISO_GRANDE = 'Cada lado debe medir menos de 1,000 m. Escríbenos y lo cotizamos como proyecto.';
+  const LADO_MINIMO = 0.3; // m
+  const AVISO_CHICO = `Cada lado debe medir al menos ${LADO_MINIMO} m, por ejemplo 8 o 6.5.`;
   const AVISO_NUMERO = 'Escribe los metros solo con números, por ejemplo 8 o 6.5.';
 
   /* textos: [largo, ancho]; escribiendo: índice del campo con el foco, para no regañar por el "0" de "0.8".
      Devuelve {medidas: [l, a] | null, malos: [bool, bool], aviso, grande, empezo}. */
   function medidas(textos, escribiendo) {
     const v = textos.map((t) => (limpio(t) === '' ? null : leer(t)));
-    const malos = v.map((x, i) => x !== null && !(x > 0 && x < 1000)
+    const malos = v.map((x, i) => x !== null && !(x >= LADO_MINIMO && x < 1000)
       && !(i === escribiendo && /^0?[.,]?0*$/.test(limpio(textos[i]))));
     const grande = v.some((x) => x >= 1000);
-    const aviso = grande ? AVISO_GRANDE : malos.some(Boolean) ? AVISO_NUMERO : '';
-    const completas = !aviso && v.every((x) => x > 0);
-    return { medidas: completas ? v : null, malos, aviso, grande, empezo: v.some((x) => x !== null) };
+    const chico = malos.some((malo, i) => malo && (v[i] < LADO_MINIMO || /^-\s*[\d.,]+/.test(limpio(textos[i]))));
+    const aviso = grande ? AVISO_GRANDE : chico ? AVISO_CHICO : malos.some(Boolean) ? AVISO_NUMERO : '';
+    const completas = !aviso && v.every((x) => x >= LADO_MINIMO);
+    // Lo que ya escribió, aunque falte un lado: va en el mensaje sin total (un dato malo no se manda).
+    const escrito = ['Largo', 'Ancho'].map((n, i) => v[i] >= LADO_MINIMO && `${n}: ${lado(v[i])} m`).filter(Boolean).join(', ');
+    return { medidas: completas ? v : null, malos, aviso, grande, empezo: v.some((x) => x !== null), escrito };
   }
 
   function planes(total, M) {
     const plazo = M.plazosDisponibles(total).slice(-1)[0];
     if (!plazo) return '';
     const t = M.totalAPlazos(total, plazo);
-    return `O ${plazo} mensualidades de ${dinero(t / plazo)} con tarjeta de crédito (total ${dinero(t)}).`;
+    return `O ${plazo} mensualidades de ${dinero(t / plazo)} con tarjeta de crédito (total ${dinero(t)}). El contado es el precio más bajo.`;
   }
 
-  const TERRENOS = { listo: 'limpio, nivelado y con tierra negra', falta: 'tierra o hierba', nose: 'no sé qué le falta' };
+  const TERRENOS = { listo: 'limpio, nivelado y con tierra negra', falta: 'le falta preparación', nose: 'no sé qué le falta' };
   const ESPERA = { antes: 'Tu total', monto: '—', detalle: 'Escribe largo y ancho para verlo.' };
 
   // e: {modo, medidas: resultado de medidas(), terreno, colonia}. P: precios. M: VTMensualidades.
@@ -63,14 +69,16 @@
     const precio = instalado ? P.instalado : mayoreo ? P.mayoreo : P.solo;
     const desde = instalado || mayoreo;
     const total = Math.round(m2 * precio);
-    const rollos = Math.ceil(m2 / ROLLO_NATURAL_M2 - 1e-6);
+    const rollos = Math.ceil((l * a) / ROLLO_NATURAL_M2 - 1e-6);
     const que = instalado ? (m ? 'instalados' : 'instalado') : mayoreo ? 'de mayoreo' : 'solo el pasto';
-    const etiqueta = !m && e.medidas.empezo ? ESPERA : {
+    const ejemplo = !m && !e.medidas.empezo;
+    const etiqueta = !m && !ejemplo ? ESPERA : {
       antes: (m ? num(m2) + ' m² ' : `Ejemplo de ${EJEMPLO[0]} × ${EJEMPLO[1]} m `) + que + (desde ? ', desde' : ''),
       monto: dinero(total), detalle: instalado ? 'con IVA, con terreno listo' : 'no lleva IVA' };
     const terreno = e.terreno === 'listo' ? 'Terreno listo quiere decir limpio, nivelado y con tierra negra. '
       : 'Si falta limpieza, herbicida, tierra negra o nivelar, se cotiza aparte: mándanos una foto y te decimos antes qué necesita. ';
-    const suelto = (mayoreo ? '' : `Desde ${num(P.minimo)} m² baja a ${dinero(P.mayoreo)} por m². `)
+    const sube = !instalado && m && !mayoreo && total > P.minimo * P.mayoreo;
+    const suelto = (mayoreo ? '' : sube ? `Te conviene pedir ${num(P.minimo)} m²: con precio de mayoreo cuestan ${dinero(P.minimo * P.mayoreo)}, sin contar la entrega. ` : `Desde ${num(P.minimo)} m² baja a ${dinero(P.mayoreo)} por m². `)
       + 'Lo recoges en el vivero o te lo llevamos; la entrega se cotiza según tu colonia. ';
     const colonia = limpio(e.colonia);
     const mensaje = m ? lineas([
@@ -80,11 +88,20 @@
       instalado && TERRENOS[e.terreno] && 'Terreno: ' + TERRENOS[e.terreno],
       colonia && 'Colonia: ' + colonia,
       instalado && 'Te mando foto del área.',
-    ]) : e.medidas.grande ? 'Hola, tengo un proyecto grande de pasto San Agustín y quiero cotizarlo.'
-      : 'Hola, quiero cotizar pasto San Agustín.';
+    ]) : lineas([ // sin las dos medidas también va todo lo que ya eligió o escribió
+      e.medidas.grande ? 'Hola, tengo un proyecto grande de pasto San Agustín y quiero cotizarlo.'
+        : `Hola, quiero cotizar pasto San Agustín${!instalado ? ' sin instalar' : e.medidas.escrito || e.terreno || colonia ? ' instalado' : ''}.`,
+      e.medidas.grande && 'Modalidad: ' + (instalado ? 'instalado' : 'solo el pasto'),
+      e.medidas.escrito,
+      instalado && TERRENOS[e.terreno] && 'Terreno: ' + TERRENOS[e.terreno],
+      colonia && 'Colonia: ' + colonia,
+    ]);
     return { ...etiqueta, total: m ? total : null, m2: m ? m2 : null, largo: l, ancho: a,
-      medida: m ? `${lado(l)} × ${lado(a)} m = ${num(m2)} m². ${rollos === 1 ? 'Es 1 rollo' : `Son unos ${num(rollos)} rollos`} de 40 por 60 cm.`
-        : 'Escribe largo y ancho y tendemos tu patio.',
+      tendido: Boolean(m) || ejemplo,
+      rollos: m || ejemplo ? (rollos === 1 ? '1 rollo' : `${num(rollos)} rollos`) : '',
+      medida: m ? `de 40 por 60 cm para cubrir ${lado(l)} × ${lado(a)} m = ${num(m2)} m².`
+        : ejemplo ? `de 40 por 60 cm en un patio de ${l} × ${a} m. Escribe tus medidas y ve el tuyo.`
+          : 'Escribe largo y ancho para ver cuántos rollos lleva tu patio.',
       nota: ((instalado ? P.incluye + ' ' + terreno : suelto) + (m ? planes(total, M) : '')).trim(),
       boton: m ? 'Mandar mi cotización' : 'Cotizar pasto por WhatsApp', mensaje, pideTerreno: instalado };
   }
@@ -112,7 +129,8 @@
     const envio = pide < P.minimoEnvio
       ? `Menos de ${P.minimoEnvio} m² se recoge en el vivero de Ciudad Madero; para envío el mínimo es ${P.minimoEnvio} m². `
       : 'El envío se cobra aparte, según tu estado. ';
-    const nota = tope ? '' : (instalado
+    const nota = tope ? '' : etiqueta === ESPERA && !instalado
+      ? 'Los rollos son de 2 m de ancho; al total le sumamos el margen para cortes. El envío se cobra aparte, según tu estado.' : (instalado
       ? 'Depende del modelo. Retirar lo que haya, nivelar y la base que drena se cotizan aparte, igual que el sobrante para cortes. '
       : `${m0 ? `Tu área es de ${num(m2)} m². ` : ''}Los rollos son de 2 m de ancho y los ${num(pide)} m² ya incluyen el margen para cortes. ${conviene}${envio}`)
       + (m ? planes(total, M) : '');
@@ -121,7 +139,7 @@
       `Medidas: ${lado(l)} × ${lado(a)} m = ${num(m2)} m²`,
       m && `Estimado de la web: desde ${dinero(total)} con IVA${instalado ? '' : ` por ${num(pide)} m² del ${P.modelo}, sin envío`}`,
       ciudad && 'Ciudad: ' + ciudad, '¿Qué modelo me recomiendan?'])
-      : lineas(['Hola, quiero cotizar pasto sintético.', ciudad && 'Ciudad: ' + ciudad]);
+      : lineas([`Hola, quiero cotizar pasto sintético${instalado ? ' instalado' : ''}.`, e.medidas.escrito, ciudad && 'Ciudad: ' + ciudad]);
     return { ...etiqueta, total: m ? total : null, pide, nota: nota.trim(),
       boton: m0 ? 'Mandar mi cotización' : 'Cotizar sintético por WhatsApp', mensaje };
   }
@@ -164,17 +182,20 @@
     const que = e.que || [];
     const metros = limpio(e.metros);
     const lugar = limpio(e.lugar);
-    const m2 = leer(metros);
+    let cifra = metros.replace(/\s*(m2|m²|metros cuadrados)$/i, '');
+    if (/^[1-9]\d{0,2}(\.\d{3})+$/.test(cifra)) cifra = cifra.replace(/\./g, ''); // "1.500" en una obra son mil quinientos
+    const m2 = Math.round(leer(cifra));
+    const mal = metros !== '' && !(m2 > 0 && m2 < TOPE_OBRA);
     const pasto = que.includes('pasto de mayoreo');
-    const ok = pasto && m2 >= P.minimo && m2 < 1e6;
+    const ok = pasto && m2 >= P.minimo && m2 < TOPE_OBRA;
     const faltan = pasto && m2 > 0 && m2 < P.minimo;
     const etiqueta = ok ? { antes: `${num(m2)} m² de pasto, desde`, monto: dinero(m2 * P.mayoreo), detalle: 'solo el pasto, no lleva IVA' }
       : { antes: 'Pasto de mayoreo, desde', monto: dinero(P.mayoreo),
         detalle: faltan ? `por m² desde ${num(P.minimo)} m². Te faltan ${num(P.minimo - m2)} m²` : `por m², desde ${num(P.minimo)} m². No lleva IVA` };
     const mensaje = lineas(['Hola, cotizo para una empresa.', que.length && 'Necesito: ' + que.join(', ') + '.',
-      metros && 'Metros cuadrados: ' + metros,
+      metros && !mal && 'Metros cuadrados: ' + num(m2),
       ok && `Estimado de la web: desde ${dinero(m2 * P.mayoreo)}, solo el pasto (no lleva IVA)`, lugar && 'Ubicación: ' + lugar]);
-    return { ...etiqueta, mensaje, boton: 'Pedir cotización de obra' };
+    return { ...etiqueta, mensaje, aviso: !mal ? '' : m2 >= TOPE_OBRA ? `Revisa los metros: escribe menos de ${num(TOPE_OBRA)}.` : 'Escribe los metros cuadrados solo con números, por ejemplo 600.', boton: 'Pedir cotización de obra' };
   }
 
   const api = { leer, medidas, natural, sintetico, jardin, plantas, empresas, dinero };
@@ -198,18 +219,23 @@
     const texto = (p, n) => $(`[data-n="${n}"]`, p).value;
     const pon = (el, t) => { if (el && el.textContent !== t) el.textContent = t; };
 
+    function marcar(e, malo) { if (malo) e.setAttribute('aria-invalid', 'true'); else e.removeAttribute('aria-invalid'); }
+    function avisar(p, aviso) {
+      const error = $('[data-error]', p);
+      pon($('span', error), aviso);
+      error.hidden = !aviso;
+    }
+
     // Marca el campo que esté mal y dice cómo corregirlo, sin borrar lo escrito.
     function leerMedidas(p) {
       const campos = $$('[data-m]', p);
       const r = medidas(campos.map((e) => e.value), campos.indexOf(doc.activeElement));
-      campos.forEach((e, i) => { if (r.malos[i]) e.setAttribute('aria-invalid', 'true'); else e.removeAttribute('aria-invalid'); });
-      const error = $('[data-error]', p);
-      pon($('span', error), r.aviso);
-      error.hidden = !r.aviso;
+      campos.forEach((e, i) => marcar(e, r.malos[i]));
+      avisar(p, r.aviso);
       return r;
     }
 
-    // Sin medidas, el patio es de tierra con la primera hilera puesta; con medidas se tiende completo.
+    // Al llegar se ve tendido el ejemplo; a medio escribir, tierra con la primera hilera; con las dos medidas se tiende el suyo.
     let tendido = '';
     function dibujar(p, r) {
       const caja2 = $('[data-patio]', p);
@@ -221,7 +247,7 @@
       const orilla = $('[data-orilla]', svg);
       orilla.setAttribute('width', w);
       orilla.setAttribute('height', h);
-      $$('[data-r]', svg).forEach((x) => { x.setAttribute('width', w); x.setAttribute('height', r.m2 ? h : 160); });
+      $$('[data-r]', svg).forEach((x) => { x.setAttribute('width', w); x.setAttribute('height', r.tendido ? h : 160); });
       const clave = r.m2 ? r.largo + 'x' + r.ancho : '';
       if (clave === tendido) return;
       tendido = clave;
@@ -230,7 +256,7 @@
     }
 
     function pintar(p, r) {
-      ['antes', 'monto', 'detalle', 'nota', 'medida'].forEach((k) => { if (r[k] !== undefined) pon($(`[data-o="${k}"]`, p), r[k]); });
+      ['antes', 'monto', 'detalle', 'nota', 'rollos', 'medida'].forEach((k) => { if (r[k] !== undefined) pon($(`[data-o="${k}"]`, p), r[k]); });
       const boton = $('[data-ir]', p);
       boton.href = enlace(r.mensaje);
       pon($('span[data-o="boton"]', boton), r.boton);
@@ -252,7 +278,12 @@
         return r;
       },
       plantas: (p) => plantas({ elegidas: varios(p, 'planta'), otra: texto(p, 'otra'), entrega: uno(p, 'entrega') }),
-      empresas: (p) => empresas({ que: varios(p, 'que'), metros: texto(p, 'metros'), lugar: texto(p, 'lugar') }, P.natural),
+      empresas(p) {
+        const r = empresas({ que: varios(p, 'que'), metros: texto(p, 'metros'), lugar: texto(p, 'lugar') }, P.natural);
+        marcar($('[data-n="metros"]', p), Boolean(r.aviso));
+        avisar(p, r.aviso);
+        return r;
+      },
     };
 
     // El lector de pantalla oye el total una sola vez, cuando la persona deja de escribir.
@@ -268,13 +299,29 @@
       const p = $(`[data-cotiza="${k}"]`, caja);
       if (!p) return;
       const actualizar = () => { const r = COTIZADORES[k](p); pintar(p, r); return r; };
+      // La barra fija y el encabezado mandan la misma cotización que el renglón abierto; si en ese no se ha escrito nada,
+      // vuelven a su mensaje de siempre.
+      let suya = null;
+      const llena = () => $$('input', p).some((e) => (e.type === 'text' ? e.value !== '' : e.checked !== e.defaultChecked));
+      const barra = () => {
+        if (!win.VTBarra) return;
+        if (suya) win.VTBarra.prestar('inicio', $('[data-ir]', p).href, suya.boton === 'Mandar mi cotización' ? suya.boton : '');
+        else win.VTBarra.soltar('inicio');
+      };
+      p.closest('details').addEventListener('toggle', (e) => { if (e.currentTarget.open) barra(); });
       p.addEventListener('input', () => {
         const r = actualizar();
-        // La barra fija y el encabezado mandan la misma cotización que el renglón donde la persona escribió.
-        if (win.VTBarra) win.VTBarra.prestar('inicio', $('[data-ir]', p).href, r.boton === 'Mandar mi cotización' ? r.boton : '');
+        suya = llena() ? r : null;
+        barra();
         anunciar(p);
       });
       p.addEventListener('focusout', () => win.setTimeout(actualizar));
+      // Al volver con «atrás» el navegador repone lo escrito sin avisar: se recalcula con eso.
+      win.addEventListener('pageshow', () => win.setTimeout(() => {
+        const r = actualizar();
+        suya = llena() ? r : null;
+        if (suya && p.closest('details').open) barra();
+      }));
       actualizar();
     });
 

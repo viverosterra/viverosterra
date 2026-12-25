@@ -92,7 +92,7 @@
     '.vt-trabajo .vt-est span{color:#5a6b5f;letter-spacing:0;font-size:12px}' +
     '.vt-trabajo blockquote{margin:0 0 2px;font-style:italic}' +
     '.vt-trabajo cite{display:block;margin:0 0 6px;font-style:normal;font-size:12px;color:#5a6b5f}' +
-    '.vt-trabajo a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:999px;background:#1f8a4c;color:#fff;font-weight:600;font-size:13px;text-decoration:none}' +
+    '.vt-trabajo a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:999px;background:#1f5a32;color:#fff;font-weight:600;font-size:13px;text-decoration:none}' +
     '.vt-trabajo a:focus-visible,.vt-trabajo button:focus-visible{outline:2px solid #1f5a32;outline-offset:2px}' +
     '.vt-trabajo button{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;color:#5a6b5f;font-size:20px;line-height:1;cursor:pointer}' +
     '@media (min-width:1024px){.vt-trabajo{left:auto;right:24px;bottom:24px;width:360px}}' +
@@ -111,6 +111,7 @@
     if (leer(ses, 'vtAvisoCerrado', false)) return;
 
     function mostrar() {
+      if (estorba()) { alPasar(mostrar); return; }
       const mostrados = leer(ses, 'vtAvisos', 0);
       if (mostrados >= MAX_VISITA || leer(ses, 'vtAvisoCerrado', false) || doc.hidden) return;
       const esResena = tipo(mostrados) === 'resena';
@@ -160,7 +161,11 @@
       doc.body.appendChild(caja);
 
       let encima = false; let temporizador = null;
+      // Si con el aviso puesto la persona vuelve a los cotizadores, se esconde mientras estén a la vista.
+      const apartar = () => { caja.style.visibility = estorba() ? 'hidden' : ''; };
+      win.addEventListener('scroll', apartar, { passive: true });
       const quitar = (otro) => {
+        win.removeEventListener('scroll', apartar);
         caja.classList.remove('is-visible');
         win.setTimeout(() => { if (caja.parentNode) caja.parentNode.removeChild(caja); }, 350);
         if (otro) win.setTimeout(mostrar, SIGUIENTE_MS);
@@ -175,18 +180,25 @@
       win.requestAnimationFrame(() => win.requestAnimationFrame(() => caja.classList.add('is-visible')));
       programar();
     }
-    // En la home en celular el aviso espera a que la persona pase la portada: no compite con el precio ni con el botón.
+    // En la home el aviso espera a que la persona pase los cotizadores (y, en celular, también la portada): no tapa el
+    // total que está calculando ni compite con el botón.
     const portada = doc.querySelector('.vt-inicio .vt-ini-port');
-    function primero() {
-      if (!portada || !win.matchMedia('(max-width: 1023px)').matches || portada.getBoundingClientRect().bottom < 0) { mostrar(); return; }
+    const cotizadores = doc.querySelector('.vt-inicio .vt-ini-serv');
+    function estorba() {
+      if (portada && win.matchMedia('(max-width: 1023px)').matches && portada.getBoundingClientRect().bottom >= 0) return true;
+      if (!cotizadores) return false;
+      const c = cotizadores.getBoundingClientRect();
+      return c.bottom > 0 && c.top < win.innerHeight;
+    }
+    function alPasar(seguir) {
       const alBajar = () => {
-        if (portada.getBoundingClientRect().bottom >= 0) return;
+        if (estorba()) return;
         win.removeEventListener('scroll', alBajar);
-        mostrar();
+        seguir();
       };
       win.addEventListener('scroll', alBajar, { passive: true });
     }
-    win.setTimeout(primero, PRIMERO_MS);
+    win.setTimeout(mostrar, PRIMERO_MS);
   }
 
   const api = { AVISOS, RESENAS, MAX_VISITA, tipo, permitido, siguiente, enlace };

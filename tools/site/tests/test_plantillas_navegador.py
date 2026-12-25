@@ -262,7 +262,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
         return page
 
     def test_home_abierto_ahora_solo_en_horario(self):
-        """En horario, "Abierto ahora · " va antes de la promesa de la portada y del cierre; fuera de horario (y en
+        """En horario, "Abierto ahora · " va antes de la promesa de la portada (el cierre ya no repite el horario, 2026-12-24); fuera de horario (y en
         festivo) el texto queda exactamente como en el HTML."""
         promesa = datos.PROMESA_COMPLETA
         casos = (("2026-11-16T16:00:00Z", True), ("2026-11-14T19:59:00Z", True), ("2026-11-14T20:00:00Z", False),
@@ -271,8 +271,8 @@ class PlantillasNavegadorTest(unittest.TestCase):
             page = self.pagina_a_la_hora(375, 812, instante)
             textos = page.locator("[data-vt-horario]").all_inner_texts()
             with self.subTest(instante=instante):
-                self.assertEqual(textos, [f"Abierto ahora · {promesa}" if abierto else promesa] * 2)
-                self.assertEqual(page.locator(".is-abierto").count(), 2 if abierto else 0)
+                self.assertEqual(textos, [f"Abierto ahora · {promesa}" if abierto else promesa])
+                self.assertEqual(page.locator(".is-abierto").count(), 1 if abierto else 0)
                 self.assertEqual(page.locator("main [aria-live]").count(), 0)
 
     # ---------- Entrega 2 del hero: movimiento, días de preventa, reseñas, menú y medición ----------
