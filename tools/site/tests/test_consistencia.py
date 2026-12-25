@@ -178,8 +178,8 @@ class ConsistenciaTest(unittest.TestCase):
 
     def test_home_con_cifras_oficiales(self):
         home = TEXTOS[PUBLIC / "index.html"]
-        # Auditoría de la home (2026-11-19): las cifras pasan a la franja de confianza bajo la portada.
-        for cifra in (datos.INSTALACIONES, datos.M2_INSTALADOS, datos.GOOGLE.split()[0], f"{datos.CLIENTES} familias y empresas"):
+        # Rediseño (2026-12-24): sin franja de cifras; quedan en la portada, las preguntas y el pie.
+        for cifra in (datos.INSTALACIONES, datos.M2_INSTALADOS, datos.GOOGLE.split()[0]):
             self.assertIn(cifra, home)
         faq = re.search(r'"name":"¿Cuánto cuesta el pasto en rollo en Tampico\?","acceptedAnswer":\{"@type":"Answer",'
                         r'"text":"([^"]+)"', PAGINAS[PUBLIC / "index.html"]).group(1)

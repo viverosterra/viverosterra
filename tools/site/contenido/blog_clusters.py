@@ -29,7 +29,9 @@ NOMBRES_CIUDAD = {"cdmx": "CDMX", "guadalajara": "Guadalajara", "monterrey": "Mo
 _PLANTAS_IVA = "Plantas, palmas y árboles no llevan IVA."
 _GARANTIA_PLANTAS = f"Garantía de {datos.GARANTIA_PLANTAS[0].lower()}{datos.GARANTIA_PLANTAS[1:]}".replace(
     "(ver condiciones)", '(<a href="/politicas#garantia-plantas">ver condiciones</a>)')
-_NB5 = datos.NOCHEBUENAS["productos"][0]["precios"]  # maceta de 5": menudeo, mayoreo, …
+# Fuera de temporada (datos.NOCHEBUENAS["modo"]) los artículos no ofrecen precios ni existencia de nochebuenas.
+_NB_ABIERTA = datos.NOCHEBUENAS["modo"] == "temporada"
+_NB5 = next(p["precios"] for p in datos.NOCHEBUENAS["productos"] if p["nombre"] == 'Maceta 5"')  # menudeo, mayoreo, …
 _COTIZA = "El precio depende de la especie y el tamaño: te lo damos por WhatsApp."
 LEDE = {
     "pasto-natural": (f"Pasto San Agustín a {dinero(P['pasto_solo_m2'])}/m² solo el pasto (no lleva IVA) y desde "
@@ -48,7 +50,8 @@ LEDE = {
     "plantas": f"{_COTIZA} {_PLANTAS_IVA} {_GARANTIA_PLANTAS}",
     "interior": f"{_COTIZA} {_PLANTAS_IVA} {_GARANTIA_PLANTAS}",
     "nochebuenas": (f'Nochebuena en maceta de 5" a {dinero(_NB5[0])} en menudeo y a {dinero(_NB5[1])} desde '
-                    f"{datos.NOCHEBUENAS['cortes'][1]} piezas, sumando tamaños y colores. {_PLANTAS_IVA}"),
+                    f"{datos.NOCHEBUENAS['cortes'][1]} piezas, sumando tamaños y colores. {_PLANTAS_IVA}") if _NB_ABIERTA else
+                   f"La temporada {datos.NOCHEBUENAS['temporada']} ya cerró. Escríbenos y te avisamos cuando abramos pedidos.",
     "tierra": (f"Costal de tierra negra a {dinero(P['tierra_negra_costal'])} y metro cúbico a {dinero(P['tierra_negra_m3'])}. "
                f"{datos.SIN_MINIMO}"),
     "tezontle": f"Costal de tezontle rojo desde {dinero(P['tezontle_costal'])}. {datos.SIN_MINIMO}",
@@ -63,12 +66,13 @@ _EXISTENCIA = ("Preguntar existencia y precio",
 _FOTOS = ("Mandar fotos por WhatsApp", "¿Tu jardín ya tiene el problema? Mándanos fotos y te decimos qué hacer:")
 _MEDIDAS = ("Mandar medidas y fotos", "¿Ya tienes los metros? Mándanos medidas y fotos y te damos un precio:")
 _PEDIDO = ("Calcular mi pedido por WhatsApp", "¿No sabes cuánto pedir? Dinos los metros y te calculamos costales o camión:")
+_FUERA_DE_TEMPORADA = ("Avísame la próxima temporada", "¿Tu nochebuena ya tiene el problema? Mándanos fotos y te decimos qué hacer:")
 WA = {
     "pasto-natural": ("Pedir mi precio por WhatsApp", "¿Ya tienes los metros? Te damos el precio de tu pasto, solo o instalado:"),
     "pasto-sintetico": ("Pedir precio con envío", "¿Ya tienes los metros? Te damos el precio con envío a tu ciudad:"),
     "riego": _MEDIDAS, "diseno": _MEDIDAS, "mantenimiento": _FOTOS,
     "palmas": _EXISTENCIA, "palmas-cotizacion": _EXISTENCIA, "arboles": _EXISTENCIA, "banqueta": _EXISTENCIA,
-    "plantas": _EXISTENCIA, "interior": _EXISTENCIA, "nochebuenas": _EXISTENCIA, "tierra": _PEDIDO, "tezontle": _PEDIDO,
+    "plantas": _EXISTENCIA, "interior": _EXISTENCIA, "nochebuenas": _EXISTENCIA if _NB_ABIERTA else _FUERA_DE_TEMPORADA, "tierra": _PEDIDO, "tezontle": _PEDIDO,
 }
 
 
@@ -169,10 +173,12 @@ CLUSTERS = {
     # sin garantía (decisión del dueño del 2026-11-09 para las nochebuenas).
     "nochebuenas": {
         "landing": (datos.NOCHEBUENAS["ruta"], "Nochebuenas en Tampico"),
-        "titulo": "¿Te faltan nochebuenas?",
+        "titulo": "¿Te faltan nochebuenas?" if _NB_ABIERTA else "Nochebuenas, la próxima temporada",
         "etiqueta": {"nombre": "Nochebuena", "cientifico": "Euphorbia pulcherrima", "antes": 'Maceta 5" · desde',
                      "aviso": PRECIOS_ANIO, "monto": dinero(_NB5[0]), "unidad": "",
-                     "filas": ((f"Mayoreo, {datos.NOCHEBUENAS['cortes'][1]} piezas", dinero(_NB5[1])),)},
+                     "filas": ((f"Mayoreo, {datos.NOCHEBUENAS['cortes'][1]} piezas", dinero(_NB5[1])),)} if _NB_ABIERTA else {
+                         "nombre": "Nochebuena", "cientifico": "Euphorbia pulcherrima", "antes": "", "unidad": "",
+                         "monto": f"Temporada {datos.NOCHEBUENAS['temporada']} cerrada"},
         "enlaces": (("nochebuenas en Tampico", datos.NOCHEBUENAS["ruta"]), ("plantas de interior", "/plantas-de-interior-tampico"),
                     VIVERO),
     },

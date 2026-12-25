@@ -109,7 +109,9 @@ SECCIONES = (
         ("Árboles para banqueta", "/arboles-para-banqueta-tampico", "especies para la banqueta"),
         ("Plantas para jardín", "/plantas-para-jardin-tampico", "sol, sombra y cubresuelos"),
         ("Plantas de interior", "/plantas-de-interior-tampico", "especies para casa y oficina"),
-        (f"Nochebuenas {NB['temporada']}", NB["ruta"], "precios por tamaño y por volumen, menudeo y mayoreo"),
+        (f"Nochebuenas {NB['temporada']}", NB["ruta"],
+         "precios por tamaño y por volumen, menudeo y mayoreo" if NB["modo"] == "temporada" else
+         "temporada cerrada; cuidados y aviso para la próxima"),
     )),
     ("Materiales", (
         ("Tierra negra vegetal", "/tierra-negra-vegetal-tampico", "costal, m³ y camión"),
@@ -250,7 +252,8 @@ def precios():
         # Dueño (2026-12-01): menudeo de 1 a 11 piezas, mayoreo de 12 a 49 y desde 50 se cotiza; sin preventa.
         (f"Nochebuenas {NB['temporada']}, por pieza en menudeo y en mayoreo (desde {NB['cortes'][1]} piezas, sumando "
          f"tamaños y colores): {por_tamano}. Pedidos de {NB['cortes'][-1]} piezas o más se cotizan por WhatsApp. "
-         f"{NB['anticipacion']} Entregas hasta el {entregas}. Sin garantía ni reposición"),
+         f"{NB['anticipacion']} Entregas hasta el {entregas}. Sin garantía ni reposición") if NB["modo"] == "temporada" else
+        f"Nochebuenas: la temporada {NB['temporada']} ya cerró; por ahora no hay venta ni precios vigentes",
     )
 
 
@@ -330,6 +333,8 @@ def _preguntas_de(k):
 
 def _pagina(ruta):
     k = generar.cargar(generar.contenido_de(ruta)).CONTENIDO
+    if "meta_postemporada" in k and NB["modo"] != "temporada":  # Nochebuenas cerrada: lo mismo que dice la página hoy
+        k = {**k, "meta": k["meta_postemporada"], "faq": {**k["faq"], "preguntas": k["faq"]["por_modo"][NB["modo"]]}}
     meta = k["meta"]
     lineas = [f"## {meta['title']}", "", f"URL: {meta['canonical']}", "", meta["description"], ""]
     respuesta = _respuesta_de(k)

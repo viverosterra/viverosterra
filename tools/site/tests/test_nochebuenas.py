@@ -37,7 +37,9 @@ NOMBRES_OPINIONES = ("Carlos Herrera", "María Fernanda Ruiz", "Raúl Sánchez",
 
 
 def completa():
-    return generar.renderizar(RUTA, "nochebuenas", "nochebuenas", activos.urls())
+    """La página con la venta abierta, aunque hoy datos.py diga otra cosa: estas pruebas sirven cada temporada."""
+    with patch.dict(datos.NOCHEBUENAS, modo="temporada"):
+        return generar.renderizar(RUTA, "nochebuenas", "nochebuenas", activos.urls())
 
 
 def modo(nombre):
@@ -257,7 +259,7 @@ class ContenidoVisibleTest(unittest.TestCase):
     def test_cierre_con_contacto_y_actualizacion(self):
         cierre = self.main[self.main.index("vt-cierre-titulo"):]
         plano = texto(cierre)
-        for frase in (datos.DOMICILIO_COMPLETO, datos.HORARIO, "Última actualización: 2 de diciembre de 2026"):
+        for frase in (datos.DOMICILIO_COMPLETO, datos.HORARIO, "Última actualización: 24 de diciembre de 2026"):
             with self.subTest(frase=frase):
                 self.assertIn(frase, plano)
         self.assertIn(datos.MAPS_URL, cierre)
@@ -482,11 +484,21 @@ class ModosTest(unittest.TestCase):
         self.assertNotIn("data-nb-hasta", pagina)
         for marca in ("vt-h-galeria", "vt-h-cuidados", "vt-h-faq"):
             self.assertIn(marca, pagina)
-        self.assertIn("Avísame en la próxima temporada", texto(pagina))
+        self.assertIn("Avísame la próxima temporada", texto(pagina))
         visible = texto(cuerpo(pagina))
         self.assertIn("Gracias por esta temporada.", visible)
         self.assertNotIn("Gracias por tu pedido", visible)
         self.assertNotIn("Rosa y jaspeada también", visible)
+
+    def test_cerrada_ningun_texto_del_sitio_da_precio_de_nochebuenas(self):
+        if NB["modo"] == "temporada":
+            self.skipTest("temporada abierta")
+        for ruta in ("blog/nochebuena-cuidados-tampico/index.html", "blog/plantas-para-regalar-navidad-tampico/index.html",
+                     "llms.txt", "llms-full.txt"):
+            plano = texto((paginas.PUBLIC / ruta).read_text(encoding="utf-8"))
+            with self.subTest(ruta=ruta):
+                self.assertNotRegex(plano, r"(?i)nochebuena[^.]{0,120}\$\d")
+                self.assertIn("ya cerró", plano)
 
     def test_postemporada_no_vende(self):
         pagina = modo("postemporada")
@@ -553,11 +565,13 @@ class ConfiguracionTest(unittest.TestCase):
 
     def test_home_y_hub_enlazan_la_pagina(self):
         home = (paginas.PUBLIC / "index.html").read_text(encoding="utf-8")
-        self.assertIn("Desde $75 en mayoreo", home)
         hub = (paginas.PUBLIC / "plantas-palmas-arboles-tampico" / "index.html").read_text(encoding="utf-8")
         main_home = re.search(r"<main\b.*</main>", home, re.S).group(0)
         main_hub = re.search(r"<main\b.*</main>", hub, re.S).group(0)
-        self.assertIn(f'href="{RUTA}"', main_home)
+        # La franja de la home es de temporada: sale con la venta abierta y se retira sola al cerrar.
+        abierta = NB["modo"] == "temporada"
+        self.assertEqual(f'href="{RUTA}"' in main_home, abierta)
+        self.assertEqual("Desde $75 en mayoreo" in home, abierta)
         self.assertIn(f'href="{RUTA}"', main_hub)
         self.assertIn("Nochebuenas de temporada", main_hub)
 

@@ -29,7 +29,7 @@ TRAMOS = ("/blog/", datos.NOCHEBUENAS["ruta"] + "/", "/tierra-negra-vegetal-tamp
           "/pasto-en-rollo-tampico/", "/pasto-sintetico-tampico/", "/diseno-jardines-tampico/",
           "/mantenimiento-jardines-tampico/", "/sistema-riego-tampico/")
 # Una página por plantilla: las del hero de marca, las de lectura y las utilitarias.
-PLANTILLAS = {**VENTA, **LECTURA, "404": "/404.html", "protocolo": "/protocolo-cuidados-pasto-san-agustin.html",
+PLANTILLAS = {"inicio": "/", **VENTA, **LECTURA, "404": "/404.html", "protocolo": "/protocolo-cuidados-pasto-san-agustin.html",
               "políticas": "/politicas/"}
 TRANSPARENTES = """() => Array.from(document.querySelectorAll('body *')).filter((e) => {
   const s = getComputedStyle(e); const b = e.getBoundingClientRect();
@@ -190,7 +190,7 @@ class ExperienciaCNavegadorTest(unittest.TestCase):
     def test_balanceo_de_la_etiqueta_en_escritorio_en_todas_las_portadas_con_etiqueta(self):
         contexto = self.contexto(1440, 900, movimiento="no-preference")
         page = contexto.new_page()
-        for nombre in ("inicio", "servicio", "zona", "empresas", "precios", "vivero"):
+        for nombre in ("servicio", "zona", "empresas", "precios", "vivero"):
             with self.subTest(plantilla=nombre):
                 page.goto(self.base + PLANTILLAS[nombre], wait_until="load")
                 nombres = page.evaluate("""() => document.getAnimations().map((a) => a.animationName)""")
@@ -216,7 +216,7 @@ class ExperienciaCNavegadorTest(unittest.TestCase):
 
     def test_condicion_corta_visible_en_la_etiqueta_del_hero_en_celular(self):
         contexto = self.contexto()
-        for ruta in ("/", "/pasto-en-rollo-tampico/", "/jardineria-altamira/", "/precios/"):
+        for ruta in ("/pasto-en-rollo-tampico/", "/jardineria-altamira/", "/precios/"):
             page = self.abrir(contexto, ruta)
             cond = page.locator(".vt-portada .vt-etiqueta__cond")
             with self.subTest(ruta=ruta):

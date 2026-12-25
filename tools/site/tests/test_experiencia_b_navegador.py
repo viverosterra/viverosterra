@@ -185,6 +185,7 @@ class ExperienciaBNavegadorTest(unittest.TestCase):
         self.assertIn("Mi cotización es de $18,000.", texto(wa.get_attribute("href")))
         self.prestada(page, "[data-sim-wa]", "Enviar mi plan de pago", "servicio-pasto")
 
+    @unittest.skipUnless(datos.NOCHEBUENAS["modo"] == "temporada", "la franja y la venta solo existen en temporada")
     def test_nochebuenas_la_barra_manda_el_pedido_sin_el_nombre_del_escalon(self):
         page = self.pagina("/post/nochebuenas-tampico-madero-mayoreo/")
         caja = page.locator("[data-nb-cotizador]")

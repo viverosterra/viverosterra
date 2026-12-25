@@ -91,10 +91,12 @@ class PaginasTest(unittest.TestCase):
         self.assertNotIn("terra-obras", (PUBLIC / "precios" / "index.html").read_text(encoding="utf-8"))
 
     def test_el_jardin_de_referencia_ya_es_foto_de_obra(self):
-        for pagina in ("index.html", "pasto-en-rollo-tampico/index.html"):
+        # Rediseño (2026-12-24): en la home es la foto de la portada, con sus propios tamaños (public/img/inicio).
+        for pagina, foto in (("index.html", "/img/inicio/jardin-pasto-alberca.webp"),
+                             ("pasto-en-rollo-tampico/index.html", "/img/obra/terra/jardin-residencial-pasto-alberca.webp")):
             html = (PUBLIC / pagina).read_text(encoding="utf-8")
             self.assertNotIn("Proyecto · referencia", html)
-            self.assertIn("/img/obra/terra/jardin-residencial-pasto-alberca.webp", html)
+            self.assertIn(foto, html)
 
 
 if __name__ == "__main__":

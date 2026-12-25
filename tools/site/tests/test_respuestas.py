@@ -93,6 +93,8 @@ class RespuestasTest(unittest.TestCase):
     def test_la_respuesta_va_despues_de_la_portada_y_antes_de_la_primera_seccion(self):
         """Fuera de la portada: no empuja el precio ni el botón de WhatsApp de la primera pantalla."""
         for ruta in respuestas.TEXTOS:
+            if ruta == "/":  # rediseño (2026-12-24): en la home abre las preguntas (test_home_con_la_respuesta_...)
+                continue
             html = html_de(ruta)
             with self.subTest(ruta=ruta):
                 portada = html.index('class="vt-portada')
@@ -104,10 +106,10 @@ class RespuestasTest(unittest.TestCase):
                 self.assertIn("wa.me", hero)
                 self.assertIn('<p class="vt-corto__t">En corto</p>', html)  # Plan visual V2: nota de campo
 
-    def test_home_con_el_hero_intacto(self):
+    def test_home_con_la_respuesta_al_empezar_las_preguntas(self):
         html = html_de("/")
-        self.assertIn(f'<p class="vt-lede">Pasto San Agustín en rollo, diseño de jardines y {datos.VARIEDADES} variedades '
-                      "de plantas, en Tampico, Madero y Altamira.</p>", html)
+        orden = [html.index(m) for m in ('class="vt-ini-port"', 'id="vt-h-faq"', "data-vt-respuesta>", 'class="vt-faq ')]
+        self.assertEqual(orden, sorted(orden))
         self.assertEqual(html.count("<h1"), 1)
 
     def test_el_texto_publicado_es_el_de_respuestas(self):

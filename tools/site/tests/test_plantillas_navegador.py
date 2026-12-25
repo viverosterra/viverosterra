@@ -19,7 +19,7 @@ except ImportError:
     sync_playwright = None
 
 AXE = Path(__file__).resolve().parents[1] / "vendor" / "axe.min.js"
-PAGINAS = ("/", "/pasto-en-rollo-tampico/")
+PAGINAS = ("/pasto-en-rollo-tampico/",)  # con Medidor; la home cotiza en sus renglones (test_inicio_navegador.py)
 # Etapa 2c: servicios de jardín con la plantilla de servicio (sin Medidor).
 SERVICIOS = ("/diseno-jardines-tampico/", "/mantenimiento-jardines-tampico/", "/sistema-riego-tampico/")
 # Etapa 2d: páginas para empresas con la plantilla b2b (cotizador por volumen y armador de palmas).
@@ -109,7 +109,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
         script = AXE.read_text(encoding="utf-8")
         for ancho in (375, 1440):
             page = self.pagina(ancho)
-            for ruta in CON_PLANTILLA + (CATALOGO,):
+            for ruta in ("/",) + CON_PLANTILLA + (CATALOGO,):
                 page.goto(self.base + ruta, wait_until="load")
                 page.add_script_tag(content=script)
                 with self.subTest(ruta=ruta, ancho=ancho):
@@ -164,7 +164,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
     def test_sin_desbordar_de_320_a_1920(self):
         for ancho in (320, 375, 768, 1024, 1440, 1920):
             page = self.pagina(ancho)
-            for ruta in CON_PLANTILLA + (CATALOGO,):
+            for ruta in ("/",) + CON_PLANTILLA + (CATALOGO,):
                 page.goto(self.base + ruta, wait_until="load")
                 sobra = page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth")
                 with self.subTest(ruta=ruta, ancho=ancho):
@@ -183,7 +183,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
 
     def test_medidor_calcula_avisa_y_arma_el_mensaje(self):
         page = self.pagina()
-        page.goto(self.base + "/", wait_until="load")
+        page.goto(self.base + "/pasto-en-rollo-tampico/", wait_until="load")
         caja = page.locator("[data-vt-medidor]")
         caja.locator('[data-vt-campo="largo"]').fill("10")
         caja.locator('[data-vt-campo="ancho"]').fill("10")
@@ -197,8 +197,8 @@ class PlantillasNavegadorTest(unittest.TestCase):
         self.assertIn("Colonia: Lomas de Rosales", mensaje)
         self.assertIn("Me interesa: contado", mensaje)
         # Con $8,500 aplican 3 y 6 mensualidades; 12 queda deshabilitado. El plan elegido viaja en el mensaje.
-        self.assertTrue(caja.locator('input[name="inicio-plazo"][value="12"]').is_disabled())
-        caja.locator('input[name="inicio-plazo"][value="6"]').check(force=True)
+        self.assertTrue(caja.locator('input[name$="-plazo"][value="12"]').is_disabled())
+        caja.locator('input[name$="-plazo"][value="6"]').check(force=True)
         mensaje = unquote(caja.locator('[data-vt-o="cta"]').get_attribute("href").split("text=", 1)[1])
         self.assertRegex(mensaje, r"Me interesa: 6 mensualidades de \$[\d,]+ con tarjeta de crédito \(total \$[\d,]+\)")
         self.assertIn("6 mensualidades de", caja.locator('[data-vt-o="plan"]').inner_text())
@@ -212,7 +212,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
         self.assertEqual(caja.locator('[data-vt-o="monto"]').inner_text(), "—")
         # Sin medida válida, el botón manda el mensaje genérico de la página y nunca el estimado anterior.
         vacio = unquote(caja.locator('[data-vt-o="cta"]').get_attribute("href").split("text=", 1)[1])
-        self.assertEqual(vacio, datos.con_firma(datos.MENSAJES["general"]))
+        self.assertEqual(vacio, datos.con_firma(datos.MENSAJES["pasto-natural"]))
         self.assertTrue(caja.locator('[data-vt-o="cta"]').get_attribute("href").startswith(
             f"https://wa.me/{datos.TELEFONO_WA}?text="))
         self.assertEqual(caja.locator(".vt-medidor__res").get_attribute("role"), "status")
@@ -243,7 +243,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
                         self.assertRegex(mensaje, r"Estimado de la web: (?:desde )?\$[\d,]+ \(no lleva IVA\)")
 
     def test_medidor_empieza_vacio_y_manda_el_mensaje_generico(self):
-        for ruta, mensaje in (("/", datos.MENSAJES["general"]), ("/pasto-en-rollo-tampico/", datos.MENSAJES["pasto-natural"])):
+        for ruta, mensaje in (("/pasto-en-rollo-tampico/", datos.MENSAJES["pasto-natural"]),):
             page = self.pagina()
             page.goto(self.base + ruta, wait_until="load")
             caja = page.locator("[data-vt-medidor]")
@@ -254,21 +254,6 @@ class PlantillasNavegadorTest(unittest.TestCase):
                 href = caja.locator('[data-vt-o="cta"]').get_attribute("href")
                 self.assertEqual(unquote(href.split("text=", 1)[1]), datos.con_firma(mensaje))
 
-    def test_barra_movil_se_esconde_solo_con_el_boton_del_medidor_a_la_vista(self):
-        """Spec del hero (2026-11-09, §4): en la home la barra ya no se oculta en todo el Medidor; solo mientras su
-        botón está a la vista. (Antes: se escondía con cualquier parte del Medidor en pantalla.)"""
-        page = self.pagina(375, 812)
-        page.goto(self.base + "/", wait_until="load")
-        oculta = "document.querySelector('[data-vt-bar]').classList.contains('is-oculta')"
-        page.locator('[data-vt-medidor] [data-vt-o="cta"]').scroll_into_view_if_needed()
-        page.wait_for_function(f"() => {oculta}")
-        # Con los campos arriba de la pantalla (y el botón todavía abajo), la barra vuelve.
-        page.evaluate("() => scrollTo(0, document.querySelector('[data-vt-medidor]').getBoundingClientRect().top + scrollY - 80)")
-        page.wait_for_function(f"() => !{oculta}")
-        self.assertGreater(page.locator('[data-vt-medidor] [data-vt-o="cta"]').bounding_box()["y"], 812)
-        page.locator("#vt-h-precios").scroll_into_view_if_needed()
-        page.wait_for_function(f"() => !{oculta}")
-
     # ---------- hero nuevo de la home y conversión (spec 2026-11-09, Entrega 1) ----------
     def pagina_a_la_hora(self, ancho, alto, instante):
         page = self.pagina(ancho, alto)
@@ -276,189 +261,8 @@ class PlantillasNavegadorTest(unittest.TestCase):
         page.goto(self.base + "/", wait_until="load")
         return page
 
-    def test_home_precio_y_cta_en_la_primera_pantalla_de_celulares(self):
-        """Precio y botón de la portada completos en la primera pantalla a 375×812, 375×667, 360×640 y 320×640, aun
-        con el prefijo "Abierto ahora" puesto; la barra móvil está oculta y no tapa el precio."""
-        for ancho, alto in ((375, 812), (375, 667), (360, 640), (320, 640)):
-            page = self.pagina_a_la_hora(ancho, alto, "2026-11-16T16:00:00Z")
-            page.wait_for_function("() => document.querySelector('[data-vt-bar]').classList.contains('is-oculta')")
-            precio = page.locator(".vt-portada .vt-etiqueta__precio").bounding_box()
-            cta = page.locator(".vt-portada [data-hero-cta] .vt-btn--wa").bounding_box()
-            # Auditoría (2026-11-19, entrega B): en celular la entrada cede su lugar a la foto (pliegue); el titular va antes.
-            lede = page.locator(".vt-portada h1").bounding_box()
-            with self.subTest(ancho=ancho, alto=alto):
-                self.assertLessEqual(precio["y"] + precio["height"], alto)
-                self.assertLessEqual(cta["y"] + cta["height"], alto)
-                self.assertGreaterEqual(cta["height"], 62)
-                self.assertLess(lede["y"], precio["y"])
-                self.assertLess(precio["y"], cta["y"])
-
-    def test_home_precio_y_cta_en_la_primera_pantalla_de_laptops_bajas(self):
-        """Revisión de diseño (2026-11-09): en pantallas bajas el hero se compacta; el precio de la etiqueta y el
-        botón de WhatsApp quedan completos sin desplazar, y la etiqueta no tapa el pie de la foto."""
-        for ancho, alto in ((1280, 620), (1366, 650), (1536, 730), (1440, 780), (1024, 650)):
-            page = self.pagina_a_la_hora(ancho, alto, "2026-11-16T16:00:00Z")
-            precio = page.locator(".vt-portada .vt-etiqueta__precio").bounding_box()
-            cta = page.locator(".vt-portada [data-hero-cta] .vt-btn--wa").bounding_box()
-            etiqueta = page.locator(".vt-portada .vt-etiqueta-x").bounding_box()
-            marco = page.locator(".vt-portada__foto .vt-fig__marco").bounding_box()
-            with self.subTest(ancho=ancho, alto=alto):
-                self.assertLessEqual(precio["y"] + precio["height"], alto)
-                self.assertLessEqual(cta["y"] + cta["height"], alto)
-                self.assertGreaterEqual(cta["height"], 62)
-                self.assertLessEqual(marco["y"] + marco["height"], alto)
-                self.assertLess(etiqueta["y"] + etiqueta["height"], marco["y"] + marco["height"])
-                self.assertGreater(etiqueta["y"], marco["y"])
-                self.assertFalse(page.locator(".vt-portada .vt-etiqueta__nombre").is_visible())  # versión compacta
-
-    def test_home_etiqueta_compacta_de_1024_a_1279_tapa_poco_la_foto(self):
-        """De 1024 a 1279 px la etiqueta colgada es la compacta (la de celular): cubre a lo más ~20 % de la foto y no
-        llega a su tercio superior (donde está el logo de la camisa). Desde 1280 (y con alto de sobra) va completa."""
-        for ancho, alto in ((1024, 800), (1100, 900), (1279, 900)):
-            page = self.pagina(ancho, alto)
-            page.goto(self.base + "/", wait_until="load")
-            e = page.locator(".vt-portada .vt-etiqueta-x").bounding_box()
-            m = page.locator(".vt-portada__foto .vt-fig__marco").bounding_box()
-            solape = (max(0, min(e["x"] + e["width"], m["x"] + m["width"]) - max(e["x"], m["x"]))
-                      * max(0, min(e["y"] + e["height"], m["y"] + m["height"]) - max(e["y"], m["y"])))
-            with self.subTest(ancho=ancho):
-                self.assertFalse(page.locator(".vt-portada .vt-etiqueta__nombre").is_visible())
-                self.assertLessEqual(solape / (m["width"] * m["height"]), 0.2)
-                self.assertGreater(e["y"], m["y"] + m["height"] / 3)
-                self.assertLess(e["y"] + e["height"], m["y"] + m["height"])
-                self.assertEqual(page.evaluate(SALIDOS_DEL_MAIN, ".vt-portada .vt-etiqueta-x"), [])
-        completa = self.pagina(1440, 900)
-        completa.goto(self.base + "/", wait_until="load")
-        self.assertTrue(completa.locator(".vt-portada .vt-etiqueta__nombre").is_visible())
-
-    def test_home_tableta_boton_con_tope_etiqueta_al_lado_y_foto_que_no_llena_la_pantalla(self):
-        for ancho, alto, lado_a_lado in ((560, 800, False), (640, 900, False), (768, 1024, True), (1023, 768, True)):
-            page = self.pagina(ancho, alto)
-            page.goto(self.base + "/", wait_until="load")
-            cta = page.locator(".vt-portada [data-hero-cta] .vt-btn--wa").bounding_box()
-            etiqueta = page.locator(".vt-portada .vt-etiqueta-x").bounding_box()
-            marco = page.locator(".vt-portada__foto .vt-fig__marco").bounding_box()
-            with self.subTest(ancho=ancho):
-                self.assertLessEqual(cta["width"], 420)
-                self.assertEqual(cta["x"] >= etiqueta["x"] + etiqueta["width"], lado_a_lado)
-                if lado_a_lado:
-                    self.assertAlmostEqual(cta["y"], etiqueta["y"], delta=2)
-                    self.assertLessEqual(marco["height"], alto * 0.8)
-                    # Con pliegue (auditoría 2026-11-19) la foto se ajusta al alto que queda: apaisada, nunca vertical.
-                    self.assertTrue(1.6 <= marco["width"] / marco["height"] <= 2.6, marco)
-                self.assertLessEqual(page.evaluate("() => document.documentElement.scrollWidth - document.documentElement.clientWidth"), 1)
-
-    def test_home_confianza_con_separadores_en_el_dom_que_no_se_pintan(self):
-        # Reloj fijo fuera de horario (domingo 23:00 en México): en horario terra.js antepone "Abierto ahora" y la
-        # prueba dependía de la hora en que corría.
-        page = self.pagina_a_la_hora(375, 812, "2026-11-16T05:00:00Z")
-        self.assertEqual(page.locator(".vt-portada__confianza").evaluate("e => e.textContent"),
-                         f"{datos.PROMESA_COMPLETA} · {datos.GOOGLE} · Garantía de arraigo de {datos.ARRAIGO} "
-                         "(condiciones) · Contado o mensualidades con tarjeta")
-        self.assertEqual(page.locator(".vt-portada__sep:visible").count(), 0)
-
-    def test_home_filas_de_seccion_esconden_la_barra_y_caben_a_320(self):
-        """Revisión de diseño: con una fila de WhatsApp de sección a la vista no hay dos botones iguales (la barra
-        fija se esconde) y sus textos largos no ensanchan la página a 320 px."""
-        oculta = "document.querySelector('[data-vt-bar]').classList.contains('is-oculta')"
-        page = self.pagina(320, 640)
-        page.goto(self.base + "/", wait_until="load")
-        for seccion in ("obras", "opiniones", "proceso", "precios", "faq"):
-            boton = page.locator(f'a[data-cta="home:{seccion}"]')
-            boton.scroll_into_view_if_needed()
-            page.wait_for_function(f"() => {oculta}")
-            caja = boton.bounding_box()
-            with self.subTest(seccion=seccion):
-                self.assertGreaterEqual(caja["x"], 0)
-                self.assertLessEqual(caja["x"] + caja["width"], 320)
-                self.assertGreaterEqual(caja["height"], 44)
-                self.assertEqual(page.evaluate(SALIDOS_DEL_MAIN, "main *"), [])
-        # Fuera de las filas (en los pasos de «Cómo trabajamos», lejos de su botón) la barra vuelve. Desde la auditoría
-        # (2026-11-19) la galería tiene su propio botón.
-        page.evaluate("() => scrollTo(0, document.querySelector('.vt-pasos').getBoundingClientRect().top + scrollY)")
-        page.wait_for_function(f"() => !{oculta}")
-
-    def test_home_medidor_renglon_vivo_barra_con_la_medida_y_garantia_solo_instalado(self):
-        """Revisión de diseño: el resultado se lee bajo Largo × Ancho; con medida válida la barra fija manda la misma
-        medida ("Enviar mi medida") y vuelve al genérico al borrarla; generate_lead sale una vez con el cta de la barra;
-        la garantía de arraigo solo se muestra en modo instalado."""
-        page = self.pagina(375, 667)
-        page.goto(self.base + "/", wait_until="load")
-        caja = page.locator("[data-vt-medidor]")
-        vivo, barra, garantia = caja.locator('[data-vt-o="vivo"]'), page.locator("[data-vt-bar] .vt-bar__go"), caja.locator('[data-vt-o="garantia"]')
-        generico = barra.get_attribute("href")
-        self.assertFalse(vivo.is_visible())
-        self.assertEqual(barra.text_content().strip(), "Cotizar por WhatsApp")
-        caja.locator('[data-vt-campo="largo"]').fill("8")
-        caja.locator('[data-vt-campo="ancho"]').fill("6")
-        self.assertEqual(vivo.inner_text(), "48 m² · desde $5,760 con IVA")
-        medidas = caja.locator(".vt-medidor__medidas").bounding_box()
-        self.assertAlmostEqual(vivo.bounding_box()["y"], medidas["y"] + medidas["height"], delta=24)
-        self.assertEqual(barra.text_content().strip(), "Enviar mi medida")
-        self.assertEqual(barra.get_attribute("href"), caja.locator('[data-vt-o="cta"]').get_attribute("href"))
-        self.assertTrue(garantia.is_visible())
-        for modo, texto in (("solo", "48 m² · $4,080"), ("mayoreo", "48 m² · $4,080")):
-            caja.locator(f'input[value="{modo}"]').check(force=True)
-            with self.subTest(modo=modo):
-                self.assertEqual(vivo.inner_text(), texto)
-                self.assertNotIn("IVA", vivo.inner_text())
-                self.assertFalse(garantia.is_visible())
-        caja.locator('input[value="instalado"]').check(force=True)
-        self.assertTrue(garantia.is_visible())
-        # El clic en la barra con la medida: un solo generate_lead, con el cta de la barra, y el mensaje firmado.
-        page.evaluate("() => { window.open = () => null; document.querySelector('[data-vt-bar] .vt-bar__go').addEventListener('click', (e) => e.preventDefault()); }")
-        page.evaluate("() => scrollTo(0, document.querySelector('.vt-medidor__medidas').getBoundingClientRect().top + scrollY - 150)")
-        page.wait_for_function("() => !document.querySelector('[data-vt-bar]').classList.contains('is-oculta')")
-        barra.click()
-        eventos = page.evaluate(
-            "() => Array.from(window.dataLayer).map((a) => Array.from(a)).filter((a) => a[0] === 'event')")
-        self.assertEqual(eventos, [["event", "generate_lead", {"method": "whatsapp", "cta_id": "home:barra", "service": "general"}]])
-        mensaje = unquote(barra.get_attribute("href").split("text=", 1)[1])
-        self.assertIn("Medidas: 8.00 × 6.00 m = 48 m²", mensaje)
-        self.assertTrue(mensaje.endswith(datos.FIRMA))
-        # Al borrar la medida, la barra vuelve a su enlace y texto genéricos.
-        caja.locator('[data-vt-campo="ancho"]').fill("")
-        self.assertEqual(barra.text_content().strip(), "Cotizar por WhatsApp")
-        self.assertEqual(barra.get_attribute("href"), generico)
-        self.assertFalse(vivo.is_visible())
-        # Entrega B de experiencia: en pasto en rollo (sin los opcionales de la home) la barra también toma la medida.
-        otra = self.pagina(375, 667)
-        otra.goto(self.base + "/pasto-en-rollo-tampico/", wait_until="load")
-        otra.locator('[data-vt-campo="largo"]').fill("8")
-        otra.locator('[data-vt-campo="ancho"]').fill("6")
-        self.assertEqual(otra.locator("[data-vt-bar] .vt-bar__go").text_content().strip(), "Enviar mi medida")
-
-    def test_home_objetivos_tactiles_del_hero_y_del_indice(self):
-        page = self.pagina(375, 812)
-        page.goto(self.base + "/", wait_until="load")
-        for enlace in page.locator(".vt-inicio__enlaces a, .vt-indice__wa, .vt-inicio__fila .vt-btn").all():
-            caja = enlace.bounding_box()
-            with self.subTest(enlace=enlace.inner_text()):
-                self.assertGreaterEqual(caja["height"], 44)
-
-    def test_home_etiqueta_colgada_sobre_la_foto_en_escritorio(self):
-        """Desde 1024 px la etiqueta cuelga sobre la esquina inferior izquierda de la foto, siempre derecha, sin tapar
-        el pie de la figura ni salirse por abajo. (A 1024×800 la foto ya no es 4:5: en pantallas de 820 px de alto o
-        menos toma la altura disponible; se mide con alto de sobra.)"""
-        for ancho, alto in ((1024, 900), (1440, 900)):
-            page = self.pagina(ancho, alto)
-            page.goto(self.base + "/", wait_until="load")
-            etiqueta = page.locator(".vt-portada .vt-etiqueta-x").bounding_box()
-            marco = page.locator(".vt-portada__foto .vt-fig__marco").bounding_box()
-            with self.subTest(ancho=ancho):
-                self.assertLess(etiqueta["x"], marco["x"])
-                self.assertGreater(etiqueta["x"] + etiqueta["width"], marco["x"])
-                self.assertGreater(etiqueta["y"], marco["y"])
-                self.assertLess(etiqueta["y"] + etiqueta["height"], marco["y"] + marco["height"])
-                self.assertEqual(page.locator(".vt-portada .vt-etiqueta-x").evaluate(
-                    "e => { const m = new DOMMatrix(getComputedStyle(e).transform); return [m.a, m.b, m.c, m.d]; }"),
-                    [1, 0, 0, 1])
-                self.assertAlmostEqual(marco["height"] / marco["width"], 5 / 4, places=1)
-                cta = page.locator(".vt-portada [data-hero-cta] .vt-btn--wa").bounding_box()
-                self.assertLessEqual(cta["y"] + cta["height"], alto)
-
     def test_home_abierto_ahora_solo_en_horario(self):
-        """En horario, "Abierto ahora · " va antes de la promesa de la portada y del cierre; fuera de horario (y en
+        """En horario, "Abierto ahora · " va antes de la promesa de la portada (el cierre ya no repite el horario, 2026-12-24); fuera de horario (y en
         festivo) el texto queda exactamente como en el HTML."""
         promesa = datos.PROMESA_COMPLETA
         casos = (("2026-11-16T16:00:00Z", True), ("2026-11-14T19:59:00Z", True), ("2026-11-14T20:00:00Z", False),
@@ -467,50 +271,14 @@ class PlantillasNavegadorTest(unittest.TestCase):
             page = self.pagina_a_la_hora(375, 812, instante)
             textos = page.locator("[data-vt-horario]").all_inner_texts()
             with self.subTest(instante=instante):
-                self.assertEqual(textos, [f"Abierto ahora · {promesa}" if abierto else promesa] * 2)
-                self.assertEqual(page.locator(".is-abierto").count(), 2 if abierto else 0)
+                self.assertEqual(textos, [f"Abierto ahora · {promesa}" if abierto else promesa])
+                self.assertEqual(page.locator(".is-abierto").count(), 1 if abierto else 0)
                 self.assertEqual(page.locator("main [aria-live]").count(), 0)
-
-    def test_home_sin_javascript_se_lee_completa(self):
-        contexto = self.navegador.new_context(viewport={"width": 375, "height": 812}, java_script_enabled=False)
-        self.addCleanup(contexto.close)
-        base = self.base
-        contexto.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
-        page = contexto.new_page()
-        page.goto(self.base + "/", wait_until="load")
-        self.assertEqual(page.locator("[data-vt-horario]").all_inner_texts(), [datos.PROMESA_COMPLETA] * 2)
-        self.assertTrue(page.locator(".vt-portada [data-hero-cta] .vt-btn--wa").is_visible())
-        self.assertEqual(page.locator('[data-vt-o="cta-texto"]').inner_text(), "Cotizar por WhatsApp")
-        self.assertTrue(page.locator(".vt-medidor__garantia").is_visible())
-
-    def test_home_medidor_en_celular_resultado_antes_del_plano_y_boton_con_medida(self):
-        page = self.pagina(375, 812)
-        page.goto(self.base + "/", wait_until="load")
-        caja = page.locator("[data-vt-medidor]")
-        campos = caja.locator(".vt-medidor__form").bounding_box()
-        resultado = caja.locator(".vt-medidor__res").bounding_box()
-        plano = caja.locator(".vt-medidor__plano").bounding_box()
-        self.assertLess(campos["y"], resultado["y"])
-        self.assertLess(resultado["y"] + resultado["height"], plano["y"] + 1)
-        boton = caja.locator('[data-vt-o="cta"]')
-        self.assertEqual(boton.inner_text().strip().splitlines()[0], "Cotizar por WhatsApp")
-        caja.locator('[data-vt-campo="largo"]').fill("8")
-        caja.locator('[data-vt-campo="ancho"]').fill("6")
-        self.assertEqual(caja.locator('[data-vt-o="cta-texto"]').inner_text(), "Enviar mi medida por WhatsApp")
-        self.assertIn("Medidas: 8.00 × 6.00 m = 48 m²", unquote(boton.get_attribute("href").split("text=", 1)[1]))
-        ancho = boton.bounding_box()
-        self.assertLessEqual(ancho["x"] + ancho["width"], 375)
-        self.assertEqual(boton.evaluate("b => b.scrollWidth <= b.clientWidth + 1"), True)
-        caja.locator('[data-vt-campo="ancho"]').fill("")
-        self.assertEqual(caja.locator('[data-vt-o="cta-texto"]').inner_text(), "Cotizar por WhatsApp")
-        # Desde 640 px el plano vuelve a ir antes del resultado (como antes).
-        page.set_viewport_size({"width": 1440, "height": 900})
-        self.assertLess(caja.locator(".vt-medidor__plano").bounding_box()["x"], caja.locator(".vt-medidor__res").bounding_box()["x"])
 
     # ---------- Entrega 2 del hero: movimiento, días de preventa, reseñas, menú y medición ----------
     OPACOS = """() => Array.from(document.querySelectorAll('main *')).filter((e) => {
       const c = e.getBoundingClientRect();
-      return c.width && c.height && Number(getComputedStyle(e).opacity) < 1 && !e.matches('.vt-opciones input');  // radios ocultos a propósito
+      return c.width && c.height && Number(getComputedStyle(e).opacity) < 1 && !e.matches('.vt-opciones input, .vt-ini-op input');  // radios ocultos a propósito
     }).map((e) => e.tagName + '.' + e.className + ' ' + getComputedStyle(e).opacity)"""
     RECORRER = """async () => { for (let y = 0; y <= document.documentElement.scrollHeight; y += Math.round(innerHeight / 2)) {
       scrollTo(0, y); await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); } }"""
@@ -525,47 +293,6 @@ class PlantillasNavegadorTest(unittest.TestCase):
                 page.evaluate(self.RECORRER)
                 self.assertEqual(page.evaluate("() => document.getAnimations().length"), 0)
                 self.assertEqual(page.evaluate(self.OPACOS), [])
-
-    def test_home_animada_el_precio_el_titular_y_el_cta_se_leen_desde_el_primer_cuadro(self):
-        """Con movimiento y sin JavaScript: H1, lede, precio y botón nunca empiezan transparentes ni fuera de pantalla."""
-        for ancho, alto, js in ((375, 812, True), (1440, 900, True), (375, 812, False), (1440, 900, False)):
-            page = self.pagina(ancho, alto, movimiento=True, js=js)
-            page.goto(self.base + "/", wait_until="commit")
-            page.wait_for_selector(".vt-portada [data-hero-cta] .vt-btn--wa")
-            for selector in ("h1", ".vt-portada .vt-lede" if ancho > 639 else ".vt-portada__lema", ".vt-portada .vt-etiqueta__precio",
-                             ".vt-portada [data-hero-cta] .vt-btn--wa"):
-                elemento = page.locator(selector)
-                with self.subTest(ancho=ancho, js=js, selector=selector):
-                    self.assertTrue(elemento.is_visible())
-                    self.assertEqual(elemento.evaluate("""e => { for (let n = e; n; n = n.parentElement) {
-                      if (Number(getComputedStyle(n).opacity) < 1) return n.className; } return ''; }"""), "")
-                    caja = elemento.bounding_box()
-                    self.assertLessEqual(caja["y"] + caja["height"], alto)
-
-    def test_home_animaciones_de_entrada_una_vez_cortas_y_la_etiqueta_termina_derecha(self):
-        page = self.pagina(1440, 900, movimiento=True)
-        page.goto(self.base + "/", wait_until="load")
-        entrada = page.evaluate("""() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.timeline instanceof DocumentTimeline)
-          .map((a) => { const t = a.effect.getComputedTiming(); return [a.animationName, t.duration + t.delay, t.iterations,
-            a.effect.getKeyframes().flatMap((k) => Object.keys(k)).filter((p) => !['offset', 'easing', 'composite', 'computedOffset'].includes(p))]; })""")
-        # Entrega C de experiencia: el balanceo es de todas las portadas (terra.css) y se llama vt-balanceo.
-        self.assertEqual(sorted(a[0] for a in entrada), ["vt-balanceo", "vt-inicio-foto"])
-        for nombre, duracion, veces, propiedades in entrada:
-            with self.subTest(animacion=nombre):
-                self.assertLessEqual(duracion, 900)
-                self.assertEqual(veces, 1)
-                self.assertLessEqual(set(propiedades), {"transform", "clipPath", "opacity"})
-        page.evaluate("() => Promise.all(document.getAnimations().filter((a) => a instanceof CSSAnimation && a.timeline instanceof DocumentTimeline).map((a) => a.finished))")
-        self.assertEqual(page.locator(".vt-portada .vt-etiqueta-x").evaluate(
-            "e => { const m = new DOMMatrix(getComputedStyle(e).transform); return [m.a, m.b, m.c, m.d]; }"), [1, 0, 0, 1])
-        etiqueta = page.locator(".vt-portada .vt-etiqueta-x").bounding_box()
-        marco = page.locator(".vt-portada__foto .vt-fig__marco").bounding_box()
-        self.assertLess(etiqueta["y"] + etiqueta["height"], marco["y"] + marco["height"])
-        # En celular no hay balanceo ni recorte de la foto.
-        movil = self.pagina(375, 812, movimiento=True)
-        movil.goto(self.base + "/", wait_until="load")
-        self.assertEqual(movil.evaluate(
-            "() => document.getAnimations().filter((a) => a instanceof CSSAnimation && a.timeline instanceof DocumentTimeline).length"), 0)
 
     def test_home_animada_axe_sin_violaciones_serias(self):
         """Con movimiento, lo que aún no entra en pantalla está a medio revelar: debe seguir cumpliendo contraste
@@ -588,21 +315,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
             with self.subTest(ancho=ancho):
                 self.assertEqual(page.evaluate(self.OPACOS), [])
 
-    def test_home_animada_el_salto_al_medidor_lo_deja_visible(self):
-        for ancho, alto in ((375, 812), (1440, 900)):
-            page = self.pagina(ancho, alto, movimiento=True)
-            page.goto(self.base + "/", wait_until="load")
-            page.click("#vt-calcula-patio")
-            page.wait_for_function("() => Math.abs(document.getElementById('medidor').getBoundingClientRect().top) < 120")
-            page.wait_for_timeout(200)
-            with self.subTest(ancho=ancho):
-                self.assertTrue(page.url.endswith("#medidor"))
-                self.assertEqual(page.evaluate("""() => Array.from(document.querySelectorAll('#medidor *')).filter((e) => {
-                  const c = e.getBoundingClientRect();
-                  return c.height && c.top < innerHeight && c.bottom > 0 && Number(getComputedStyle(e).opacity) < 1 && !e.matches('.vt-opciones input');
-                }).map((e) => e.tagName + ' ' + getComputedStyle(e).opacity)"""), [])
-                self.assertTrue(page.locator('#medidor [data-vt-campo="largo"]').is_visible())
-
+    @unittest.skipUnless(datos.NOCHEBUENAS["modo"] == "temporada", "la franja y la venta solo existen en temporada")
     def test_home_banner_de_nochebuenas_sin_dias_de_preventa(self):
         """Dueño (2026-12-01): terminó la preventa; el banner dice el precio de mayoreo y ya no cuenta días."""
         for ancho in (320, 375, 768, 1024, 1440):
@@ -613,23 +326,6 @@ class PlantillasNavegadorTest(unittest.TestCase):
                 self.assertTrue(page.locator(".vt-navidad__precios").is_visible())
                 caja = page.locator(".vt-navidad").bounding_box()
                 self.assertLessEqual(caja["x"] + caja["width"], ancho)
-
-    def test_home_resenas_y_medicion_del_banner_y_del_ancla(self):
-        page = self.pagina(375, 812)
-        page.goto(self.base + "/", wait_until="load")
-        resenas = page.locator(".vt-inicio__resenas a")
-        self.assertEqual(resenas.get_attribute("href"), datos.MAPS_URL)
-        self.assertEqual((resenas.get_attribute("target"), resenas.get_attribute("rel")), ("_blank", "noopener"))
-        self.assertGreaterEqual(resenas.bounding_box()["height"], 44)
-        page.evaluate("() => document.querySelector('.vt-navidad').addEventListener('click', (e) => e.preventDefault())")
-        page.click(".vt-navidad")
-        page.click("#vt-calcula-patio")
-        eventos = page.evaluate(
-            "() => Array.from(window.dataLayer).map((a) => Array.from(a)).filter((a) => a[0] === 'event')")
-        self.assertEqual(eventos, [["event", "select_content", {"content_type": "cta", "item_id": "home:banner-nochebuenas",
-                                                                "cta_id": "home:banner-nochebuenas"}],
-                                   ["event", "select_content", {"content_type": "cta", "item_id": "vt-calcula-patio",
-                                                                "cta_id": "home:hero"}]])
 
     def test_menu_movil_con_whatsapp_a_la_vista(self):
         for ruta, tipo in (("/", "home"), ("/pasto-en-rollo-tampico/", "servicio-pasto")):
@@ -658,7 +354,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
         contexto.route("**/*", lambda r: r.continue_() if r.request.url.startswith(base) else r.abort())
         page = contexto.new_page()
         page.goto(self.base + "/", wait_until="load")
-        boton = page.locator(".vt-portada [data-hero-cta] .vt-btn--wa")
+        boton = page.locator(".vt-ini-port .vt-btn--wa")
         self.assertIn(boton.evaluate("b => getComputedStyle(b).transitionDuration"), ("0s", "0s, 0s"))
         boton.focus()
         self.assertNotEqual(boton.evaluate("b => getComputedStyle(b).outlineStyle"), "none")
@@ -1250,7 +946,7 @@ class PlantillasNavegadorTest(unittest.TestCase):
 
     def test_cls_bajo_0_1_en_movil(self):
         page = self.pagina(375, 812)
-        for ruta in CON_PLANTILLA + (CATALOGO,):
+        for ruta in ("/",) + CON_PLANTILLA + (CATALOGO,):
             page.goto(self.base + ruta, wait_until="load")
             with self.subTest(ruta=ruta):
                 self.assertLess(page.evaluate(CLS), 0.1)

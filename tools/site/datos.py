@@ -442,7 +442,7 @@ def wa_url(texto):
 NOCHEBUENAS = {
     "ruta": "/post/nochebuenas-tampico-madero-mayoreo",
     "temporada": 2026,
-    "modo": "temporada",  # "temporada" | "postemporada"
+    "modo": "postemporada",  # "temporada" | "postemporada"
     "sheets_endpoint": "",  # URL del Web App de apps-script/nochebuenas-pedidos.gs
     # Dueño (2026-12-01): terminó la preventa y cambiaron los costos. 1–11 Menudeo · 12–49 Mayoreo · 50+ se cotiza por
     # WhatsApp (sin precio publicado). Los productos con "activo": False no salen en el cotizador, la tabla, las preguntas,
@@ -466,7 +466,7 @@ NOCHEBUENAS = {
     "anticipacion": "Pide con 2 a 3 días de anticipación.",
     "entregas_hasta": "2026-12-24",
     "precios_al": "2026-12-01",  # día en que se fijaron los precios: cambiarlo solo cuando cambien ellos
-    "ultima_actualizacion": "2026-12-02",
+    "ultima_actualizacion": "2026-12-24",
 }
 
 

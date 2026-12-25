@@ -86,12 +86,13 @@
     '.vt-trabajo.is-visible{opacity:1;transform:none}' +
     '.vt-trabajo img{flex:none;width:64px;height:64px;border-radius:8px;object-fit:cover;background:#e7efe9}' +
     '.vt-trabajo p{margin:0 0 6px}' +
+    '.vt-trabajo .vt-corto-aviso{display:none}' +
     '.vt-trabajo .vt-ini{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:50%;background:#1f5a32;color:#fff;font-weight:700;font-size:22px}' +
     '.vt-trabajo .vt-est{display:block;margin:0 0 2px;color:#b7791f;font-size:13px;letter-spacing:1px}' +
     '.vt-trabajo .vt-est span{color:#5a6b5f;letter-spacing:0;font-size:12px}' +
     '.vt-trabajo blockquote{margin:0 0 2px;font-style:italic}' +
     '.vt-trabajo cite{display:block;margin:0 0 6px;font-style:normal;font-size:12px;color:#5a6b5f}' +
-    '.vt-trabajo a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:999px;background:#1f8a4c;color:#fff;font-weight:600;font-size:13px;text-decoration:none}' +
+    '.vt-trabajo a{display:inline-flex;align-items:center;min-height:32px;padding:4px 14px;border-radius:999px;background:#1f5a32;color:#fff;font-weight:600;font-size:13px;text-decoration:none}' +
     '.vt-trabajo a:focus-visible,.vt-trabajo button:focus-visible{outline:2px solid #1f5a32;outline-offset:2px}' +
     '.vt-trabajo button{position:absolute;top:2px;right:2px;width:32px;height:32px;border:0;background:none;color:#5a6b5f;font-size:20px;line-height:1;cursor:pointer}' +
     '@media (min-width:1024px){.vt-trabajo{left:auto;right:24px;bottom:24px;width:360px}}' +
@@ -110,6 +111,7 @@
     if (leer(ses, 'vtAvisoCerrado', false)) return;
 
     function mostrar() {
+      if (estorba()) { alPasar(mostrar); return; }
       const mostrados = leer(ses, 'vtAvisos', 0);
       if (mostrados >= MAX_VISITA || leer(ses, 'vtAvisoCerrado', false) || doc.hidden) return;
       const esResena = tipo(mostrados) === 'resena';
@@ -145,6 +147,9 @@
         img.alt = aviso[3]; img.width = 64; img.height = 64; img.decoding = 'async';
         const p = doc.createElement('p'); p.textContent = aviso[2]; cuerpo.appendChild(p);
       }
+      // Versión de una línea para la tira de la home en celular (terra-inicio.css); en lo demás no se ve.
+      const corto = doc.createElement('span'); corto.className = 'vt-corto-aviso';
+      corto.textContent = esResena ? aviso[1] : aviso[3]; cuerpo.appendChild(corto);
       const a = doc.createElement('a');
       a.href = enlace(aviso); a.target = '_blank'; a.rel = 'noopener';
       a.setAttribute('data-cta', (esResena ? 'resena:' : 'aviso:') + aviso[0]);
@@ -156,7 +161,11 @@
       doc.body.appendChild(caja);
 
       let encima = false; let temporizador = null;
+      // Si con el aviso puesto la persona vuelve a los cotizadores, se esconde mientras estén a la vista.
+      const apartar = () => { caja.style.visibility = estorba() ? 'hidden' : ''; };
+      win.addEventListener('scroll', apartar, { passive: true });
       const quitar = (otro) => {
+        win.removeEventListener('scroll', apartar);
         caja.classList.remove('is-visible');
         win.setTimeout(() => { if (caja.parentNode) caja.parentNode.removeChild(caja); }, 350);
         if (otro) win.setTimeout(mostrar, SIGUIENTE_MS);
@@ -170,6 +179,24 @@
       a.addEventListener('click', () => { win.clearTimeout(temporizador); guardar(ses, 'vtAvisoCerrado', true); quitar(false); });
       win.requestAnimationFrame(() => win.requestAnimationFrame(() => caja.classList.add('is-visible')));
       programar();
+    }
+    // En la home el aviso espera a que la persona pase los cotizadores (y, en celular, también la portada): no tapa el
+    // total que está calculando ni compite con el botón.
+    const portada = doc.querySelector('.vt-inicio .vt-ini-port');
+    const cotizadores = doc.querySelector('.vt-inicio .vt-ini-serv');
+    function estorba() {
+      if (portada && win.matchMedia('(max-width: 1023px)').matches && portada.getBoundingClientRect().bottom >= 0) return true;
+      if (!cotizadores) return false;
+      const c = cotizadores.getBoundingClientRect();
+      return c.bottom > 0 && c.top < win.innerHeight;
+    }
+    function alPasar(seguir) {
+      const alBajar = () => {
+        if (estorba()) return;
+        win.removeEventListener('scroll', alBajar);
+        seguir();
+      };
+      win.addEventListener('scroll', alBajar, { passive: true });
     }
     win.setTimeout(mostrar, PRIMERO_MS);
   }

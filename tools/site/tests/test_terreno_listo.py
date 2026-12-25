@@ -189,11 +189,17 @@ class GarantiaTest(unittest.TestCase):
 
 class LugaresTest(unittest.TestCase):
     def test_etiquetas_de_precio_con_la_condicion_corta(self):
-        for ruta in ("/", "/pasto-en-rollo-tampico", "/precios", "/jardineria-ciudad-madero", "/jardineria-altamira"):
+        for ruta in ("/pasto-en-rollo-tampico", "/precios", "/jardineria-ciudad-madero", "/jardineria-altamira"):
             html = html_de(ruta)
             portada = html[html.index('class="vt-portada'):html.index("</section>", html.index('class="vt-portada'))]
             with self.subTest(ruta=ruta):
                 self.assertIn(f'<p class="vt-etiqueta__cond">{datos.TERRENO_LISTO_CORTO}</p>', portada)
+        # Rediseño de la home (2026-12-24): su portada no usa la etiqueta; la condición va en el bloque del
+        # precio, antes del botón, y se explica completa debajo.
+        html = html_de("/")
+        portada = html[html.index('class="vt-ini-port"'):html.index("</section>", html.index('class="vt-ini-port"'))]
+        self.assertIn("con terreno listo", portada[portada.index("vt-ini-precio"):portada.index("</p>", portada.index("vt-ini-precio"))])
+        self.assertIn(datos.TERRENO_LISTO_CORTO, portada)
 
     def test_faq_de_precio_en_corto_tablas_y_llms_con_la_condicion_larga(self):
         self.assertIn(datos.TERRENO_LISTO, datos.RESPUESTA_PRECIO_PASTO)
@@ -208,7 +214,7 @@ class LugaresTest(unittest.TestCase):
             with self.subTest(ruta=ruta, donde="FAQ"):
                 self.assertIn(datos.TERRENO_LISTO, precio["acceptedAnswer"]["text"])
                 self.assertIn(datos.TERRENO_LISTO, visible(html))
-        for ruta in ("/", "/precios"):
+        for ruta in ("/precios",):  # la home ya no lleva tabla: enlaza a /precios (rediseño, 2026-12-24)
             html = html_de(ruta)
             tablas = " ".join(re.findall(r'<table class="vt-tabla.*?</table>', html, re.S))
             with self.subTest(ruta=ruta, donde="tabla"):

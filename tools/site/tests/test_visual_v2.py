@@ -11,7 +11,8 @@ import datos
 PUBLIC = Path(__file__).resolve().parents[3] / "public"
 CSS = (PUBLIC / "css" / "terra.css").read_text(encoding="utf-8")
 # Páginas con opiniones, pasos o una garantía de datos.py: llevan exactamente un momento oscuro.
-CON_MOMENTO = ("index.html", "mantenimiento-jardines-tampico", "sistema-riego-tampico", "diseno-jardines-tampico",
+# La home salió de esta lista con su rediseño (2026-12-24): su cierre es la única sección oscura.
+CON_MOMENTO = ("mantenimiento-jardines-tampico", "sistema-riego-tampico", "diseno-jardines-tampico",
                "pasto-en-rollo-tampico", "pasto-sintetico-tampico", "mayoreo-pasto-tampico", "palmas-mayoreo-proyectos",
                "plantas-palmas-arboles-tampico", "plantas-para-jardin-tampico", "plantas-de-interior-tampico",
                "palmas-tropicales-tampico", "arboles-ornamentales-tampico", "arboles-para-banqueta-tampico",
