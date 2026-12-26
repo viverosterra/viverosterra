@@ -107,6 +107,10 @@ CONTENIDO = {
                  "srcset": ("/img/portadas/arboles-tampico-viveros-terra-sm.webp 560w, "
                             "/img/portadas/arboles-tampico-viveros-terra.webp 960w"),
                  "sizes": "(min-width: 1024px) 560px, 100vw", "ancho": 960, "alto": 1280, "numero": 1,
+                 # Auditoría 2026-12-25: en celular solo se ve una franja; el recorte pesa la mitad que la vertical.
+                 "movil": {"hasta": 767, "sizes": "100vw",
+                           "srcset": ("/img/portadas/arboles-tampico-viveros-terra-movil-600.webp 600w, "
+                                      "/img/portadas/arboles-tampico-viveros-terra-movil-800.webp 800w")},
                  "alt": "Equipo de Viveros Terra sembrando un árbol en un jardín de Tampico",
                  "lugar": "Siembra de un árbol", "etapa": "Tampico"},
     },

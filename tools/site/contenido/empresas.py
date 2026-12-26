@@ -66,7 +66,7 @@ SIZES_OBRAS = "(min-width: 560px) 50vw, calc(100vw - 32px)"
 FIGURAS = (
     {"src": "/img/obra/ixoras-municipio-de-tampico.webp", "ancho": 1125, "alto": 845, "numero": 2,
      "srcset": "/img/obra/ixoras-municipio-de-tampico-640.webp 640w, /img/obra/ixoras-municipio-de-tampico.webp 1125w",
-     "sizes": SIZES_OBRAS, "alt": "Personal de Servicios Públicos de Tampico recibe ixoras rojas en bolsa en el vivero.",
+     "sizes": SIZES_OBRAS.replace("(min-width", "(min-width: 1024px) 800px, (min-width", 1), "alt": "Personal de Servicios Públicos de Tampico recibe ixoras rojas en bolsa en el vivero.",
      "lugar": "Ixoras para el Municipio de Tampico", "etapa": "Entrega"},
     {"src": "/img/inicio/riego-institucion-educativa-altamira.webp", "ancho": 1200, "alto": 580, "numero": 3,
      "srcset": ("/img/inicio/riego-institucion-educativa-altamira-480.webp 480w, "

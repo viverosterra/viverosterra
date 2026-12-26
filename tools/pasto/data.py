@@ -338,7 +338,7 @@ BY_SLUG = {m["slug"]: m for m in MODELOS}
 OBRAS = [
     ("obra-proyecto-04", 960, 540, "Jardín con alberca y pasto sintético instalado junto a la terraza", "Jardín con alberca"),
     ("obra-proyecto-02", 960, 1280, "Residencia moderna con escalones de piedra y pasto sintético hasta el deck", "Residencia con deck"),
-    ("obra-proyecto-03", 960, 1280, "Jardín frontal con palmas y pasto sintético en una residencia", "Jardín con palmas"),
+    ("obra-proyecto-03", 960, 1280, "Jardín frontal con palmas y pasto sintético en una residencia", "Patio en Lomas del Chairel"),
     ("obra-proyecto-05", 960, 1280, "Jardín lateral largo con pasto sintético junto a un muro verde", "Jardín lateral"),
     ("obra-proyecto-01", 900, 756, "Pasto sintético en un jardín con portería de futbol al fondo", "Jardín de juego"),
 ]
