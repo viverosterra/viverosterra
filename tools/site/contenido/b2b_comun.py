@@ -62,7 +62,7 @@ PAGINAS = (
      "texto": (f"Areca y coco plumoso desde {dinero(P['palma_desde'])} y palma real desde {dinero(P['palma_real'])} en "
                "tamaño chico")},
     {"titulo": "Mantenimiento de áreas verdes", "href": "/mantenimiento-jardines-tampico",
-     **tarjeta(f"{OBRA}/mantenimiento-areas-verdes-empresa"),
+     **tarjeta(f"{OBRA}/franja-ajardinada-edificio"),
      "texto": f"Empresas, fraccionamientos e industria · REPSE {datos.REPSE} y factura {datos.FACTURA}"},
     {"titulo": "Riego para grandes áreas", "href": "/sistema-riego-tampico",
      **tarjeta(f"{OBRA}/riego-tecnico-sistema-industrial"),

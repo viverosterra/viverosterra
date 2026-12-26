@@ -35,6 +35,8 @@ TITULO = f"Pasto Sintético Tampico desde ${MIN_RETAIL}/m² · Material o Instal
 DESCRIPCION = (f"Compra pasto sintético en Tampico desde ${MIN_RETAIL}/m², cortado a tu medida; {HOY} para llevar hoy en "
                f"Cd. Madero. Instalado desde {INST_MIN_TXT}/m².")
 OG_IMG = f"{SITE}{GAL}/obra-residencial-tampico.webp"
+# Recorte horizontal de la misma foto para la vista previa al compartir el enlace (la original es vertical).
+OG_COMPARTIR = OG_IMG.replace(".webp", "-og.webp")
 MENSAJE = datos.MENSAJES["pasto-sintetico"]
 MENSAJE_INSTALACION = ("Hola, quiero cotizar la instalación de pasto sintético. ¿Pueden venir a medir?\nColonia: ___\n"
                        "Metros aprox.: ___")
@@ -152,7 +154,7 @@ MIGAS_LD = {"@type": "BreadcrumbList", "itemListElement": [
     {"@type": "ListItem", "position": 2, "name": "Pasto sintético en Tampico", "item": URL},
 ]}
 OBRAS = tuple({"src": f"{GAL}/{n}-sm.webp", "srcset": f"{GAL}/{n}-sm.webp 560w, {GAL}/{n}.webp 960w",
-               "sizes": "(min-width: 1024px) 400px, 80vw", "ancho": w, "alto": h, "alt": alt, "numero": i,
+               "sizes": f"(min-width: 1024px) {800 if i == 2 else 400}px, 80vw", "ancho": w, "alto": h, "alt": alt, "numero": i,
                "lugar": cap, "etapa": "Obra en la región"}
               for i, (n, w, h, alt, cap) in enumerate(data.OBRAS, 2))
 
@@ -171,7 +173,8 @@ CONTENIDO = {
     "meta": {
         "title": TITULO, "description": DESCRIPCION, "robots": "index, follow, max-image-preview:large", "canonical": URL,
         "og": (("og:type", "website"), ("og:site_name", datos.NOMBRE), ("og:url", URL), ("og:title", TITULO),
-               ("og:description", DESCRIPCION), ("og:image", OG_IMG), ("og:locale", "es_MX")),
+               ("og:description", DESCRIPCION), ("og:image", OG_COMPARTIR), ("og:image:width", "960"),
+               ("og:image:height", "504"), ("og:locale", "es_MX")),
         "twitter": (("twitter:card", "summary_large_image"),),
     },
     "jsonld": {"producto": SERVICIO, "nodos": (MATERIAL,), "migas": MIGAS_LD},
@@ -185,18 +188,22 @@ CONTENIDO = {
         "dato": "Cortes desde 2 m², a tu medida",  # auditoría 2026-11-20: decía «Los 9 modelos en existencia»
         "enlaces": (("Calcula tu material", "#cotizador"), ("Cómo llegar al vivero", "#showroom")),
         "h1": 'Pasto sintético en Tampico <span class="vt-serif">material o instalado</span>',
-        "lede": (f"Llévate el material del vivero en Cd. Madero desde {dinero(MIN_RETAIL)}/m² o déjanos la instalación "
-                 "completa."),
+        # El precio ya va en la etiqueta; un renglón menos deja ver la foto en celulares bajos (2026-12-25).
+        "lede": "Llévate el material del vivero en Cd. Madero o déjanos la instalación completa.",
         "etiqueta": {
             "codigo": "Sintético · Tampico", "aviso": "Con IVA", "nombre": "Pasto sintético en rollo",
             "antes": "Solo el material · desde", "monto": dinero(MIN_RETAIL), "unidad": "/m²",
-            "filas": (("Toscana 18 y 28", "para llevar hoy"),
-                      ("Instalado con material y colocación", f"desde {INST_MIN_TXT} /m²")),
+            "filas": (("Instalado", f"desde {INST_MIN_TXT} /m²"),
+                      ("Toscana 18 y 28", "para llevar hoy")),
         },
         "mensaje": MENSAJE,
         "foto": {"src": f"{GAL}/obra-residencial-tampico-sm.webp", "srcset": f"{GAL}/obra-residencial-tampico-sm.webp "
                  f"560w, {GAL}/obra-residencial-tampico.webp 960w", "sizes": "(min-width: 1024px) 560px, 100vw",
                  "ancho": 960, "alto": 1440, "numero": 1,
+                 # Auditoría 2026-12-25: en celular solo se ve una franja; el recorte pesa la mitad que la vertical.
+                 "movil": {"hasta": 767, "sizes": "100vw",
+                           "srcset": (f"{GAL}/obra-residencial-tampico-movil-600.webp 600w, "
+                                      f"{GAL}/obra-residencial-tampico-movil-800.webp 800w")},
                  "alt": "Losas de piedra con franjas de pasto sintético junto a un muro de piedra iluminado",
                  "lugar": "Patio con losas y pasto sintético", "etapa": "Obra de Viveros Terra"},
     },
@@ -326,6 +333,7 @@ PARIDAD = {
                    # Tienda, subproyecto 1 (2026-11-12): el H1 nombra primero el material.
                    "Pasto sintético en Tampico venta e instalación": "Pasto sintético en Tampico material o instalado"},  # la captura guarda la parte entera
     "meta": seo.paridad(TITULO, DESCRIPCION, {
+        "og:image": (OG_COMPARTIR, "Auditoría 2026-12-25: la misma foto, recortada a lo ancho para que se vea bien al compartir el enlace por WhatsApp."),
         "description": (DESCRIPCION, "Decisión del dueño (2026-11-08): el pasto sintético instalado era más IVA; se publica el precio final con IVA, $446.60 a $754/m²."),
         "og:description": (DESCRIPCION, "Decisión del dueño (2026-11-08): el pasto sintético instalado era más IVA; se publica el precio final con IVA, $446.60 a $754/m².")}),
     "retirados": {

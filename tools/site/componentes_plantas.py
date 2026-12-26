@@ -53,7 +53,7 @@ def sin_foto(e):
 # Auditoría por página (2026-11-20): la foto se ve a ~150 px de ancho en celular (dos por renglón) y bajaba de 480 px;
 # las más anchas que VARIANTE_MIN traen su versión de 320 px (<foto>-320.webp, la misma foto) en el srcset.
 VARIANTE, VARIANTE_MIN = 320, 341
-SIZES_ESPECIE = "(min-width: 1100px) 260px, (min-width: 768px) 30vw, 42vw"
+SIZES_ESPECIE = "(min-width: 1100px) 380px, (min-width: 768px) 30vw, 42vw"
 
 
 def srcset_especie(e):
@@ -101,7 +101,7 @@ def _cabeza(e, numero, carga="lazy"):
 
 def tarjeta_especie(e, numero, texto, tipo, altura=None):
     """Subcategorías y hub: foto del vivero, nombre, científico, luz/riego/altura, precio solo si datos.py lo tiene,
-    texto propio de la página, "Agregar en Arma tu lista" (al catálogo con la especie buscada; terra.js lo mide como
+    texto propio de la página, "Agregar a mi lista" (al catálogo con la especie buscada; terra.js lo mide como
     select_content) y la guía del blog si existe."""
     nombre = esc(e["name"])
     guia = cd.BLOG_ESPECIE.get(e["slug"])
@@ -109,7 +109,7 @@ def tarjeta_especie(e, numero, texto, tipo, altura=None):
     return (f'<li class="vt-esp">{_cabeza(e, numero)}{datos_especie(e, altura)}{precio_especie(e)}<p>{texto}</p>'
             f'<p class="vt-esp__acciones"><a data-cta="{esc(tipo)}:catalogo" href="{esc(cd.url_catalogo(q=e["name"], agregar=e["slug"]))}">'
             # Un solo <span>: el enlace es inline-flex y cada trozo de texto suelto sería otra columna a 375 px.
-            f'<span>Agregar<span class="vt-sr"> {nombre}</span> en Arma tu lista</span></a>{guia_html}</p></li>')
+            f'<span>Agregar<span class="vt-sr"> {nombre}</span> a mi lista</span></a>{guia_html}</p></li>')
 
 
 def especies(items, tipo, primero=1):

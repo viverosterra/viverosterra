@@ -32,7 +32,8 @@ MATERIALES = {
 PENDIENTES = frozenset()
 CAPTURA = json.loads(paridad_materiales.CAPTURA.read_text(encoding="utf-8"))
 # Fotos reales que el dueño aprobó agregar después de la captura de main (las de main siguen iguales y en su orden).
-FOTOS_AGREGADAS = {"/marmol-blanco-tampico": ("/img/marmol-blanco-costales-vivero-tampico-1200.webp",)}  # 2026-11-09
+FOTOS_AGREGADAS = {"/marmol-blanco-tampico": ("/img/marmol-blanco-costales-vivero-tampico-1200.webp",  # 2026-11-09
+                                              "/img/marmol-blanco-costales-malla-tampico.webp")}  # 2026-12-25
 # Precios de datos.PRECIOS y, del mármol, el precio por m² que sale del saco (3 a 5 sacos por m²: $750 a $1,250).
 PERMITIDOS = ({dinero(n) for v in datos.PRECIOS.values() for n in (v if isinstance(v, tuple) else (v,))
                if isinstance(n, int)} | {dinero(n * datos.PRECIOS["marmol_saco"]) for n in (3, 4, 5)})

@@ -114,9 +114,9 @@ class ComponentesPlantasTest(unittest.TestCase):
         self.assertIn('<summary><span>Filtros<span data-vt-o="n-filtros"></span></span></summary>', cp.filtros_catalogo(117))
 
     def test_enlace_agregar_en_un_solo_span(self):
-        """.vt-esp__acciones a es inline-flex: «Agregar» y «en Arma tu lista» sueltos serían dos columnas en celular."""
+        """.vt-esp__acciones a es inline-flex: «Agregar» y «a mi lista» sueltos serían dos columnas en celular."""
         html = cp.tarjeta_especie(cd.especie("palma-kerpis"), 2, "Texto.", "plantas")
-        self.assertIn('"><span>Agregar<span class="vt-sr"> Palma Kerpis</span> en Arma tu lista</span></a>', html)
+        self.assertIn('"><span>Agregar<span class="vt-sr"> Palma Kerpis</span> a mi lista</span></a>', html)
 
     def test_boton_anadir_con_un_solo_espacio_visible(self):
         """.vt-btn es inline-flex con gap: si el nombre para lectores de pantalla (vt-sr) queda como hijo directo, el

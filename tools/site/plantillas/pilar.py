@@ -25,7 +25,7 @@ def _cuerpo(s):
         return c.relacionados(s["items"], fila=s.get("fila", False))
     if clase == "clientes":
         opiniones = c.testimonios(s["opiniones"]) if s.get("opiniones") else ""
-        return c.logos() + c.repse() + (f'<h3 class="vt-mt">{s["titulo_opinion"]}</h3>{opiniones}' if opiniones else "")
+        return c.logos() + c.repse() + (f'<div class="vt-mt">{c.obras(s["figuras"])}</div>' if s.get("figuras") else "") + (f'<h3 class="vt-mt">{s["titulo_opinion"]}</h3>{opiniones}' if opiniones else "")
     if clase == "datos":
         return c.cuadro_datos(s["celdas"])
     if clase == "cobertura":

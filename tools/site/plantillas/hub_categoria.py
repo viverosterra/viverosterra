@@ -57,7 +57,7 @@ def _necesidad(k, n):
 
 def _subcategorias(k, n):
     x = k["subcategorias"]
-    return c.bloque(n, "Subcategorías", "vt-h-subcategorias", x["titulo"],
+    return c.bloque(n, "Tipos de planta", "vt-h-subcategorias", x["titulo"],
                     cp.indice_subcategorias(x["items"]) + _fila(k, "subcategorias"), lede=x.get("lede"))
 
 

@@ -24,7 +24,9 @@ TITULO = f"Venta de Palmas en Tampico desde {dinero(P['palma_desde'])} | Viveros
 DESCRIPCION = (f"Venta de palmas para jardín en Tampico: areca y coco plumoso desde {dinero(P['palma_desde'])}, palma real "
                f"desde {dinero(P['palma_real'])}. Entrega, siembra y garantía de 30 días con condiciones.")
 META = {"title": TITULO, "description": DESCRIPCION, "robots": "index, follow", "canonical": URL,
-        "og": (("og:title", TITULO), ("og:description", DESCRIPCION), ("og:url", URL), ("og:type", "website"))}
+        "og": (("og:title", TITULO), ("og:description", DESCRIPCION), ("og:url", URL), ("og:type", "website"),
+               ("og:image", f"{SITE}/img/portadas/palma-real-jardin-residencial-tampico-og.webp"),
+               ("og:image:width", "900"), ("og:image:height", "472"))}
 ESPECIES = (
     ("palma-areca", "Para interiores y semisombra: tallos múltiples y follaje elegante para hoteles, "
      "oficinas y jardines residenciales.", None),
@@ -109,6 +111,10 @@ CONTENIDO = {
                  "srcset": ("/img/portadas/palma-real-jardin-residencial-tampico-sm.webp 560w, "
                             "/img/portadas/palma-real-jardin-residencial-tampico.webp 900w"),
                  "sizes": "(min-width: 1024px) 560px, 100vw", "ancho": 900, "alto": 1600, "numero": 1,
+                 # Auditoría 2026-12-25: en celular solo se ve una franja; el recorte pesa la mitad que la vertical.
+                 "movil": {"hasta": 767, "sizes": "100vw",
+                           "srcset": ("/img/portadas/palma-real-jardin-residencial-tampico-movil-600.webp 600w, "
+                                      "/img/portadas/palma-real-jardin-residencial-tampico-movil-800.webp 800w")},
                  "alt": "Palma de tronco liso sembrada en un jardín con pasto y muro blanco",
                  "lugar": "Palma real en un jardín", "etapa": "Tampico"},
     },
