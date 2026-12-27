@@ -232,11 +232,19 @@ class ConsistenciaTest(unittest.TestCase):
         texto = TEXTOS[PUBLIC / "blog" / "cuanto-cuesta-jardin-tampico-precios" / "index.html"]
         self.assertIn(f"desde ${PRECIOS['mantenimiento_mes']}/mes", texto)
 
-    def test_sintetico_en_existencia_y_para_llevar_solo_toscana(self):
+    def test_sintetico_existencia_de_los_otros_modelos(self):
         texto = TEXTOS[PUBLIC / "pasto-sintetico-tampico" / "index.html"]
-        # Respuesta nueva del dueño (2026-11-21): en existencia, sujeto a disponibilidad y a la cantidad requerida.
-        self.assertIn("los otros 7 modelos también los tenemos en existencia, sujetos a disponibilidad según la cantidad que necesites", texto)
-        self.assertNotIn("también están en existencia y llegan en 3 a 5 días", texto)
+        # Respuesta del dueño (2026-12-27): los otros 7 llegan en 3 a 5 días; a veces hay existencia.
+        self.assertIn("los otros 7 modelos llegan en 3 a 5 días hábiles y a veces los tenemos en el vivero", texto)
+        self.assertNotIn("también los tenemos en existencia", texto)
+
+    def test_sintetico_da_precio_aproximado_antes_de_la_visita(self):
+        # Dueño, 2026-12-27: con medidas o fotos sí se da precio aproximado por WhatsApp; el final, tras ver el terreno.
+        texto = TEXTOS[PUBLIC / "pasto-sintetico-tampico" / "index.html"]
+        self.assertIn("Con tus medidas o fotos te damos un precio aproximado por WhatsApp.", texto)
+        self.assertNotIn("Cotizamos después de ver el terreno", texto)
+
+    def test_sintetico_para_llevar_solo_toscana(self):
         for path, t in TEXTOS.items():
             for m in re.finditer(r"\bpara llevar\b", t, re.I):
                 with self.subTest(pagina=nombre(path), pos=m.start()):

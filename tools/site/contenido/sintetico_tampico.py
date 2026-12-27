@@ -47,11 +47,9 @@ MENSAJE_MATERIAL = "Hola, quiero comprar pasto sintético en el vivero. ¿Tienen
 PREGUNTAS = (
     ("¿Dónde comprar pasto sintético en Tampico?",
      f"En Viveros Terra, en {datos.CALLE}, {datos.COLONIA}, Cd. Madero, frente a Walmart. Tenemos {HOY} en existencia "
-     # Dueño, 2026-11-21: «tenemos en existencia, sujeto a disponibilidad y las cantidades que requieran» (antes: «también
-     # están en existencia y llegan en 3 a 5 días», que se contradecía).
-     "para llevar hoy; los otros 7 modelos también los tenemos en existencia, sujetos a disponibilidad según la cantidad "
-     "que necesites: confírmala por WhatsApp antes de pasar. Atendemos de lunes a viernes de 9 a 18 h y sábado de 9 a "
-     "14 h."),
+     # Dueño, 2026-12-27: los otros 7 «llegan en 3 a 5 días; a veces hay existencia» (reemplaza su respuesta del 2026-11-21).
+     "para llevar hoy; los otros 7 modelos llegan en 3 a 5 días hábiles y a veces los tenemos en el vivero: pregúntanos "
+     "por WhatsApp antes de pasar. Atendemos de lunes a viernes de 9 a 18 h y sábado de 9 a 14 h."),
     ("¿Cuánto cuesta el pasto sintético por m² en Tampico?",
      f"Solo el material cuesta desde ${MIN_RETAIL}/m² en rollo completo. Toscana 18 va de ${T18['rollo']}/m² en rollo a "
      f"${T18['t1']}/m² en cortes de 2 a 9 m². Toscana 28 va de ${T28['rollo']}/m² a ${T28['t1']}/m². Los precios "
@@ -69,8 +67,8 @@ PREGUNTAS = (
     ("¿Cuál es la compra mínima?",
      "En el vivero vendemos desde 2 m². El rollo mide 2 m de ancho, así que los cortes van de 2 en 2 m²."),
     ("¿Puedo recogerlo el mismo día?",
-     f"Sí, si es {HOY_O}. Te recomendamos confirmar existencia por WhatsApp antes de pasar. Los demás modelos llegan en 3 "
-     "a 5 días hábiles. Los pedimos en cuanto confirmas tu pedido con el pago."),
+     f"Sí, si es {HOY_O}. Te recomendamos confirmar existencia por WhatsApp antes de pasar. A veces también hay de los "
+     "demás modelos; si no, llegan en 3 a 5 días hábiles. Los pedimos en cuanto confirmas tu pedido con el pago."),
     ("¿Hacen envío dentro de Tampico, Madero y Altamira?",
      "Sí. Envío local según tu colonia; te lo cotizamos."),
     ("¿Qué pasto sintético conviene para el clima de Tampico?",
@@ -96,7 +94,7 @@ PREGUNTAS = (
 )
 
 PASOS = (
-    {"titulo": "Visita y medición", "quien": "nosotros", "cuando": "Antes de cotizar",
+    {"titulo": "Visita y medición", "quien": "nosotros", "cuando": "Antes del precio final",
      "texto": ("Medimos el área, revisamos el terreno y te recomendamos el modelo según el uso. "
                f"{datos.VISITA_COSTO_CORTO}.")},
     {"titulo": "Preparación del terreno", "quien": "nosotros", "cuando": "Si hace falta",
@@ -278,7 +276,9 @@ CONTENIDO = {
         ),
     },
     "proceso": {"titulo": "Cómo instalamos en Tampico y Madero",
-                "lede": "Cotizamos después de ver el terreno, porque la base es lo que decide cuánto dura el pasto.",
+                # Dueño, 2026-12-27: sí se da precio aproximado por WhatsApp (antes: «Cotizamos después de ver el terreno»).
+                "lede": ("Con tus medidas o fotos te damos un precio aproximado por WhatsApp. El precio final te lo damos "
+                         "después de ver el terreno, porque la base es lo que decide cuánto dura el pasto."),
                 "pasos": PASOS},
     "garantia": {
         "banda": True,  # Entrega C: banda oscura a media página con la garantía de fábrica (tools/pasto/data.py)
