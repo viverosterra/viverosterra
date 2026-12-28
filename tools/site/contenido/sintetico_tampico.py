@@ -5,7 +5,7 @@ tienda y visita al showroom).
 Modelos y precios de tools/pasto/data.py; instalado de datos.PRECIOS["sintetico_instalado_m2"]; domicilio, horario y
 promesa de datos.py. Título, descripción, canonical, Open Graph, LocalBusiness/Store, Service y migas: los que
 publicaba tools/pasto/local.py; FAQPage de las preguntas visibles (sin HowTo ni SpeakableSpecification, como en
-main). Los 9 modelos en existencia; para llevar hoy solo Toscana 18 y 28 (data.MODELOS[...]["stock"]). PARIDAD: tests/test_paridad.py.
+main). Los modelos llegan en 3 a 5 días hábiles; para llevar hoy solo Toscana 18 y 28 (data.MODELOS[...]["stock"]). PARIDAD: tests/test_paridad.py.
 """
 import componentes_tienda as t
 import data
@@ -176,8 +176,9 @@ CONTENIDO = {
         "twitter": (("twitter:card", "summary_large_image"),),
     },
     "jsonld": {"producto": SERVICIO, "nodos": (MATERIAL,), "migas": MIGAS_LD},
-    # Tienda, subproyecto 1: el material antes que la prueba (spec 2026-11-12-tampico-material-primero).
-    "orden": ("opciones", "cotizador", "precio", "objecion", "prueba", "obras", "proceso", "garantia", "pago", "faq", "visita"),
+    # El material primero (spec 2026-11-12-tampico-material-primero). Dueño, 2026-12-28: las fotos de obra, justo después
+    # de las opciones (antes salían a casi 9 pantallas en celular).
+    "orden": ("opciones", "prueba", "cotizador", "precio", "objecion", "obras", "proceso", "garantia", "pago", "faq", "visita"),
     "migas": (("Inicio", "/"), ("Pasto sintético en Tampico", None)),
     "portada": {
         "kicker": "Pasto sintético · Tampico, Madero y Altamira",

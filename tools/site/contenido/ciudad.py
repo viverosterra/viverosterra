@@ -208,7 +208,7 @@ def contenido(x):
             "etiqueta": {"codigo": "Con envío", "aviso": "Con factura", "nombre": m["nombre"],
                          "antes": f"Puesto en {x['nombre']} · desde", "monto": f"${desde}", "unidad": "/m²",
                          "filas": (("Flete por rollo", dinero(data.ZONAS[zona])),)},
-            "dato": "9 modelos en existencia",
+            "dato": "9 modelos, llegan en 3 a 5 días hábiles",
             "pos": ENCUADRES[_nombre_foto(x)],
             "mensaje": mensaje,
             "href_modelos": f"/pasto-sintetico?estado={estado}#modelos",

@@ -1,4 +1,4 @@
-"""Plantilla de ficha de tienda (spec §3.3): ruta visible → nombre, "En existencia" y etiqueta "desde $X/m² · rollo
+"""Plantilla de ficha de tienda (spec §3.3): ruta visible → nombre, plazo de entrega y etiqueta "desde $X/m² · rollo
 50 m² · envío por rollo según estado" en el primer pantallazo → galería (foto principal precargada, nunca lazy) →
 cotizador (estado, m², precio puesto, mensualidades) → para quién es → ficha técnica → fotos y rollo a escala →
 comparativa con 2 vecinos → envío por rollo y cómo comprar → garantía del modelo → preguntas → CTA final.
