@@ -147,11 +147,12 @@ class FichaTest(unittest.TestCase):
         for cota in ("25 m", "2 m", "50 m²"):
             self.assertIn(f">{cota}</text>", html)
 
-    def test_existencia_nacional_y_para_llevar_hoy(self):
+    def test_plazo_nacional_y_para_llevar_hoy(self):
         for m in data.MODELOS:
             html = t.existencia(m)
             with self.subTest(modelo=m["slug"]):
-                self.assertIn("En existencia", html)
+                self.assertIn("Llega a todo México en 3 a 5 días hábiles", html)
+                self.assertNotIn("En existencia", html)
                 self.assertEqual("para llevar hoy" in html, m["slug"] in ("toscana-18", "toscana-28"))
 
 

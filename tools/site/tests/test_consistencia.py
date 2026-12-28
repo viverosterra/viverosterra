@@ -244,6 +244,14 @@ class ConsistenciaTest(unittest.TestCase):
         self.assertIn("Con tus medidas o fotos te damos un precio aproximado por WhatsApp.", texto)
         self.assertNotIn("Cotizamos después de ver el terreno", texto)
 
+    def test_tienda_nacional_sin_modelos_en_existencia(self):
+        # Dueño, 2026-12-28: «9 modelos y llegan en 3 a 5 días hábiles» en la tienda, las fichas y los envíos por ciudad.
+        for path, t in TEXTOS.items():
+            if "pasto-sintetico" in path.parts:
+                with self.subTest(pagina=nombre(path)):
+                    self.assertNotRegex(t, r"(?i)modelos en existencia|\ben existencia ·")
+        self.assertIn("9 modelos, llegan en 3 a 5 días hábiles.", TEXTOS[PUBLIC / "pasto-sintetico" / "index.html"])
+
     def test_sintetico_para_llevar_solo_toscana(self):
         for path, t in TEXTOS.items():
             for m in re.finditer(r"\bpara llevar\b", t, re.I):

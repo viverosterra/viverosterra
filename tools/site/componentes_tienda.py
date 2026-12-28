@@ -99,10 +99,11 @@ def chip_mm(mm):
 
 
 def existencia(m):
-    """Línea de existencia: los 9 en existencia nacional; para llevar hoy solo Toscana 18 y 28 (stock en data.py)."""
+    """Línea de entrega: los 9 llegan en 3 a 5 días hábiles (dueño, 2026-12-28; antes, «En existencia»); para llevar hoy solo
+    Toscana 18 y 28 (stock en data.py)."""
     hoy = (f'<span>{esc(m["nombre"])} para llevar hoy en el vivero de {datos.CALLE_CORTA}, Cd. Madero</span>'
            if m["stock"] else "")
-    return f'<p class="vt-existencia"><span>En existencia · envío a todo México en 3 a 5 días hábiles</span>{hoy}</p>'
+    return f'<p class="vt-existencia"><span>Llega a todo México en 3 a 5 días hábiles</span>{hoy}</p>'
 
 
 def subnav():

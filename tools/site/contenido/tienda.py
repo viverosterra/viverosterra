@@ -98,8 +98,8 @@ CONTENIDO = {
     "migas": (("Inicio", "/"), ("Pasto sintético", None)),
     "portada": {
         "kicker": "Tienda · Envío a todo México",
-        # Dueño, 2026-11-21: en existencia, sujeto a disponibilidad y a la cantidad que se requiera.
-        "existencia": f"{len(data.MODELOS)} modelos en existencia, sujetos a disponibilidad según la cantidad.",
+        # Dueño, 2026-12-28: «9 modelos y llegan en 3 a 5 días hábiles» (antes: «en existencia, sujetos a disponibilidad»).
+        "existencia": f"{len(data.MODELOS)} modelos, llegan en 3 a 5 días hábiles.",
         "dato": f"Vendemos a todo México desde {datos.SINTETICO_NACIONAL_DESDE}",
         "h1": 'Pasto sintético <span class="vt-serif">con envío a todo México</span>',
         "rotulo_estado": "Precio puesto en tu puerta",

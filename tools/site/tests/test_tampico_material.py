@@ -57,10 +57,11 @@ class MaterialPrimeroTest(unittest.TestCase):
         corto = texto(HTML[i:i + 1500])
         self.assertLess(corto.find(f"${MIN}"), corto.find(INST))
 
-    def test_opciones_y_calculadora_antes_de_la_prueba(self):
+    def test_opciones_primero_y_fotos_de_obra_antes_de_la_calculadora(self):
+        # Dueño, 2026-12-28: subir las fotos de obra; el material sigue siendo lo primero.
         h2 = titulos_h2()
-        orden = [h2.index(x) for x in ("Compra el material o te lo instalamos", "Calcula tu material y llévatelo",
-                                        "Precio del pasto sintético en Tampico", "Pasto sintético instalado en la región",
+        orden = [h2.index(x) for x in ("Compra el material o te lo instalamos", "Pasto sintético instalado en la región",
+                                        "Calcula tu material y llévatelo", "Precio del pasto sintético en Tampico",
                                         "Cómo instalamos en Tampico y Madero")]
         self.assertEqual(orden, sorted(orden), h2)
 

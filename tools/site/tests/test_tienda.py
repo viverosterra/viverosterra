@@ -46,14 +46,14 @@ class TiendaPublicadaTest(unittest.TestCase):
                 self.assertRegex(texto, r'<link rel="stylesheet" href="/css/terra-tienda\.[0-9a-f]{10}\.css">')
                 self.assertNotIn("<style", texto)
 
-    def test_ficha_con_etiqueta_existencia_y_galeria_precargada(self):
+    def test_ficha_con_etiqueta_plazo_y_galeria_precargada(self):
         for m in data.MODELOS:
             texto = html(f"/pasto-sintetico/{m['slug']}")
             cuerpo = principal(texto)
             with self.subTest(modelo=m["slug"]):
                 self.assertIn(f'Rollo de 50 <span class="vt-u">m²</span> · desde</small><b>${m["rollo"]}</b>', cuerpo)
                 self.assertIn("por rollo, según tu estado", cuerpo)
-                self.assertIn("En existencia", cuerpo)
+                self.assertIn("Llega a todo México en 3 a 5 días hábiles", cuerpo)
                 self.assertEqual("para llevar hoy" in cuerpo, bool(m["stock"]))
                 primera = f"/img/pasto-sintetico/galeria/{m['slug']}-{m['gallery'][0][0]}-sm.webp"
                 self.assertIn(f'<link rel="preload" as="image" href="{primera}"', texto)
