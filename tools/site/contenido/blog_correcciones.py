@@ -604,9 +604,21 @@ ENTREGA_GRANEL = {
          M_ENTREGA_GRANEL),
     ),
 }
+# Decisión del dueño (2026-12-29): sube Capri 20 a $289 / $249 / $219 (tools/pasto/data.py); ningún otro modelo cambia.
+M_CAPRI = "Precio de Capri 20 desde el 2026-12-29: $289, $249 y $219/m² con IVA (tools/pasto/data.py)."
+CAPRI = {
+    "cuanto-cuesta-pasto-sintetico-mexico": (
+        ("C326", "<tr><td><strong>Capri 20</strong></td><td>20 mm</td><td>$279</td><td>$239</td><td><strong>$209</strong></td></tr>",
+         "<tr><td><strong>Capri 20</strong></td><td>20 mm</td><td>$289</td><td>$249</td><td><strong>$219</strong></td></tr>",
+         M_CAPRI),
+    ),
+    "que-altura-de-pasto-sintetico-elegir": (
+        ("C327", "<td>Capri 20 (1,580 g/m²)</td><td>$209/m²</td>", "<td>Capri 20 (1,580 g/m²)</td><td>$219/m²</td>", M_CAPRI),
+    ),
+}
 FILAS = {slug: (FILAS.get(slug, ()) + REVISION.get(slug, ()) + FUSION_2C.get(slug, ()) + AUDITORIA.get(slug, ())
-                + ENTREGA_GRANEL.get(slug, ()))
-         for slug in dict.fromkeys((*FILAS, *REVISION, *FUSION_2C, *AUDITORIA, *ENTREGA_GRANEL))}
+                + ENTREGA_GRANEL.get(slug, ()) + CAPRI.get(slug, ()))
+         for slug in dict.fromkeys((*FILAS, *REVISION, *FUSION_2C, *AUDITORIA, *ENTREGA_GRANEL, *CAPRI))}
 
 
 def claves():
