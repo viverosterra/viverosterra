@@ -257,6 +257,9 @@ def paridad(x):
     reemplazos = {"Instalarlo tú mismo es sencillo": f"¿Quién lo instala en {x['nombre']}?"}
     if data.zona_de(x["estado"]) == "B":
         reemplazos["$1,666"] = "$1,667"
+    # Decisión del dueño (2026-12-29): Capri 20 sube $10/m²; cambia su precio puesto en la ciudad (rollo + flete).
+    reemplazos.update({"guadalajara": {"$227": "$237"}, "leon": {"$227": "$237"}, "cancun": {"$237": "$247"}}
+                      .get(x["slug"], {}))
     hero = ("Entrega A de experiencia (2026-11-10), hero de marca: un solo botón de WhatsApp y enlaces de texto; el precio "
             "puesto en la ciudad va en la etiqueta colgada (antes solo en el párrafo); de la entrada salen el plazo de "
             "entrega (sigue en el cuadro de datos y en «¿Cuánto tarda?») y «Tú lo instalas con nuestra guía» (sigue en "

@@ -157,7 +157,17 @@ def contenido(m):
 
 def pagina(slug):
     m = data.BY_SLUG[slug]
-    return SimpleNamespace(CONTENIDO=contenido(m), PARIDAD={**PARIDAD, "meta": seo.paridad(*titulo_y_descripcion(m))})
+    return SimpleNamespace(CONTENIDO=contenido(m), PARIDAD={**PARIDAD, "reemplazos": PRECIO_CAPRI.get(slug, {}),
+                                                            "meta": seo.paridad(*titulo_y_descripcion(m))})
+
+
+# Decisión del dueño (2026-12-29): Capri 20 pasa a $289 / $249 / $219. Precios de la captura que cambian en su ficha y en
+# las que lo muestran como tarjeta de comparación.
+PRECIO_CAPRI = {
+    "capri-20": {"$279": "$289", "$239": "$249", "$10,450": "$10,950"},
+    "aruba-10": {"$209": "$219"},
+    "toscana-18": {"$209": "$219"},
+}
 
 
 M_VENDEDOR = ("SEO fase 1: el vendedor de cada producto es la entidad única #negocio por @id (antes, una Organization suelta "
