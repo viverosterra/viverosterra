@@ -3,7 +3,7 @@
 <channel>
   <title>Viveros Terra · Pasto sintético</title>
   <link>https://www.viverosterra.com/pasto-sintetico</link>
-  <description>Pasto sintético residencial con envío a todo México. 9 modelos desde $139/m², factura CFDI 4.0.</description>
+  <description>Pasto sintético residencial con envío a todo México. 11 modelos desde $139/m², factura CFDI 4.0.</description>
   <item>
     <g:id>VT-PST-ARUBA10</g:id>
     <g:title>Pasto sintético Aruba de 10 mm, precio por m²</g:title>
@@ -93,6 +93,40 @@
     <g:google_product_category>2826</g:google_product_category>
     <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Altura de fibra</g:attribute_name><g:attribute_value>20 mm</g:attribute_value></g:product_detail>
     <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Peso total</g:attribute_name><g:attribute_value>1,580 g/m²</g:attribute_value></g:product_detail>
+    <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Medida del rollo</g:attribute_name><g:attribute_value>2 × 25 m (50 m²)</g:attribute_value></g:product_detail>
+    <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Garantía</g:attribute_name><g:attribute_value>8 años</g:attribute_value></g:product_detail>
+    <g:shipping>
+      <g:country>MX</g:country>
+      <g:service>Paquetería</g:service>
+      <g:price>1400.00 MXN</g:price>
+      <g:min_handling_time>1</g:min_handling_time>
+      <g:max_handling_time>2</g:max_handling_time>
+      <g:min_transit_time>2</g:min_transit_time>
+      <g:max_transit_time>3</g:max_transit_time>
+    </g:shipping>
+  </item>
+  <item>
+    <g:id>VT-PST-MILAN20</g:id>
+    <g:title>Pasto sintético Milán de 20 mm, precio por m²</g:title>
+    <g:description>El Milán 20 es un pasto sintético de 20 mm y 1,650 g/m² en verde lima y esmeralda, con garantía de 8 años. Tiene 16,800 puntadas por m² y 600 g/m² de fibra, así que se ve tupido aunque sea bajo. Cuesta desde $219/m² en rollo de 50 m² y llega a todo México en 3 a 5 días hábiles. Precio por m² en rollo de 2 m de ancho; compra mínima nacional de 25 m². El envío se cobra por rollo según el estado. Factura CFDI 4.0.</g:description>
+    <g:link>https://www.viverosterra.com/pasto-sintetico/milan-20</g:link>
+    <g:image_link>https://www.viverosterra.com/img/pasto-sintetico/milan-20.jpg</g:image_link>
+    <g:additional_image_link>https://www.viverosterra.com/img/pasto-sintetico/galeria/milan-20-1.webp</g:additional_image_link>
+    <g:additional_image_link>https://www.viverosterra.com/img/pasto-sintetico/galeria/milan-20-2.webp</g:additional_image_link>
+    <g:additional_image_link>https://www.viverosterra.com/img/pasto-sintetico/galeria/milan-20-3.webp</g:additional_image_link>
+    <g:additional_image_link>https://www.viverosterra.com/img/pasto-sintetico/galeria/milan-20-4.webp</g:additional_image_link>
+    <g:availability>in_stock</g:availability>
+    <g:price>219.00 MXN</g:price>
+    <g:unit_pricing_measure>1 sqm</g:unit_pricing_measure>
+    <g:unit_pricing_base_measure>1 sqm</g:unit_pricing_base_measure>
+    <g:brand>Viveros Terra</g:brand>
+    <g:condition>new</g:condition>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:color>Verde lima y esmeralda</g:color>
+    <g:product_type>Pasto sintético &gt; Milán 20</g:product_type>
+    <g:google_product_category>2826</g:google_product_category>
+    <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Altura de fibra</g:attribute_name><g:attribute_value>20 mm</g:attribute_value></g:product_detail>
+    <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Peso total</g:attribute_name><g:attribute_value>1,650 g/m²</g:attribute_value></g:product_detail>
     <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Medida del rollo</g:attribute_name><g:attribute_value>2 × 25 m (50 m²)</g:attribute_value></g:product_detail>
     <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Garantía</g:attribute_name><g:attribute_value>8 años</g:attribute_value></g:product_detail>
     <g:shipping>
@@ -295,6 +329,39 @@
     <g:google_product_category>2826</g:google_product_category>
     <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Altura de fibra</g:attribute_name><g:attribute_value>35 mm</g:attribute_value></g:product_detail>
     <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Peso total</g:attribute_name><g:attribute_value>2,100 g/m²</g:attribute_value></g:product_detail>
+    <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Medida del rollo</g:attribute_name><g:attribute_value>2 × 25 m (50 m²)</g:attribute_value></g:product_detail>
+    <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Garantía</g:attribute_name><g:attribute_value>8 años</g:attribute_value></g:product_detail>
+    <g:shipping>
+      <g:country>MX</g:country>
+      <g:service>Paquetería</g:service>
+      <g:price>1400.00 MXN</g:price>
+      <g:min_handling_time>1</g:min_handling_time>
+      <g:max_handling_time>2</g:max_handling_time>
+      <g:min_transit_time>2</g:min_transit_time>
+      <g:max_transit_time>3</g:max_transit_time>
+    </g:shipping>
+  </item>
+  <item>
+    <g:id>VT-PST-DUBAI40</g:id>
+    <g:title>Pasto sintético Dubái de 40 mm, precio por m²</g:title>
+    <g:description>El Dubái 40 es un pasto sintético de 40 mm y 1,755 g/m² en verde lima y esmeralda, con garantía de 8 años. Es el más alto de la colección, así que se ve crecido y frondoso. Cuesta desde $249/m² en rollo de 50 m² y llega a todo México en 3 a 5 días hábiles. Precio por m² en rollo de 2 m de ancho; compra mínima nacional de 25 m². El envío se cobra por rollo según el estado. Factura CFDI 4.0.</g:description>
+    <g:link>https://www.viverosterra.com/pasto-sintetico/dubai-40</g:link>
+    <g:image_link>https://www.viverosterra.com/img/pasto-sintetico/dubai-40.jpg</g:image_link>
+    <g:additional_image_link>https://www.viverosterra.com/img/pasto-sintetico/galeria/dubai-40-1.webp</g:additional_image_link>
+    <g:additional_image_link>https://www.viverosterra.com/img/pasto-sintetico/galeria/dubai-40-2.webp</g:additional_image_link>
+    <g:additional_image_link>https://www.viverosterra.com/img/pasto-sintetico/galeria/dubai-40-3.webp</g:additional_image_link>
+    <g:availability>in_stock</g:availability>
+    <g:price>249.00 MXN</g:price>
+    <g:unit_pricing_measure>1 sqm</g:unit_pricing_measure>
+    <g:unit_pricing_base_measure>1 sqm</g:unit_pricing_base_measure>
+    <g:brand>Viveros Terra</g:brand>
+    <g:condition>new</g:condition>
+    <g:identifier_exists>no</g:identifier_exists>
+    <g:color>Verde lima y esmeralda</g:color>
+    <g:product_type>Pasto sintético &gt; Dubái 40</g:product_type>
+    <g:google_product_category>2826</g:google_product_category>
+    <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Altura de fibra</g:attribute_name><g:attribute_value>40 mm</g:attribute_value></g:product_detail>
+    <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Peso total</g:attribute_name><g:attribute_value>1,755 g/m²</g:attribute_value></g:product_detail>
     <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Medida del rollo</g:attribute_name><g:attribute_value>2 × 25 m (50 m²)</g:attribute_value></g:product_detail>
     <g:product_detail><g:section_name>Ficha técnica</g:section_name><g:attribute_name>Garantía</g:attribute_name><g:attribute_value>8 años</g:attribute_value></g:product_detail>
     <g:shipping>

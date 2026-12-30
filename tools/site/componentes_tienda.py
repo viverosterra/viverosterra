@@ -17,7 +17,7 @@ import mensualidades
 from partials import WA_GLIFO, esc
 
 GAL = "/img/pasto-sintetico/galeria"
-MAX_MM = 35
+MAX_MM = max(m["mm"] for m in data.MODELOS)
 ROLLO_M2 = data.ROLLO_M2
 MIN_NACIONAL = data.MIN_NACIONAL_M2
 MIN_SHOWROOM = data.MIN_SHOWROOM_M2
@@ -87,7 +87,7 @@ SCRIPT_PRECIO_PUESTO = (
 
 # ---------- piezas pequeñas ----------
 def regla_altura(mm):
-    """Altura de fibra contra el máximo de la colección (35 mm)."""
+    """Altura de fibra contra el máximo de la colección."""
     pct = c.redondear(mm / MAX_MM * 100)
     return (f'<div class="vt-regla" role="img" aria-label="Altura de fibra: {mm} mm"><span class="vt-regla__pista">'
             f'<span class="vt-regla__fill" style="--w:{pct}%"></span></span><span class="vt-regla__val">{mm}'
@@ -99,7 +99,7 @@ def chip_mm(mm):
 
 
 def existencia(m):
-    """Línea de entrega: los 9 llegan en 3 a 5 días hábiles (dueño, 2026-12-28; antes, «En existencia»); para llevar hoy solo
+    """Línea de entrega: los 11 llegan en 3 a 5 días hábiles (dueño, 2026-12-28; antes, «En existencia»); para llevar hoy solo
     Toscana 18 y 28 (stock en data.py)."""
     hoy = (f'<span>{esc(m["nombre"])} para llevar hoy en el vivero de {datos.CALLE_CORTA}, Cd. Madero</span>'
            if m["stock"] else "")
@@ -109,7 +109,7 @@ def existencia(m):
 def subnav():
     """Barra de la tienda bajo el menú: atajos y "Mi lista (n)"; el (0) no se ve con la lista vacía."""
     return ('<nav class="vt-subnav" aria-label="Tienda de pasto sintético"><div class="vt-wrap vt-subnav__bar">'
-            '<a href="/pasto-sintetico#modelos">Los 9 modelos</a><a href="/pasto-sintetico#elegir">¿Cuál me conviene?</a>'
+            '<a href="/pasto-sintetico#modelos">Los 11 modelos</a><a href="/pasto-sintetico#elegir">¿Cuál me conviene?</a>'
             '<a href="/pasto-sintetico#como-funciona">Cómo comprar</a><a href="/pasto-sintetico/cuantos-rollos">¿Cuántos rollos?</a>'
             '<button class="vt-subnav__lista" type="button" data-open-cot aria-haspopup="dialog">Mi lista '
             '<span class="vt-subnav__n" data-cot-count data-empty="true">0</span></button></div></nav>')
@@ -347,7 +347,7 @@ def tabla_modelos(modelos=None):
                    f'{m["mm"]} mm', m["peso"], garantia_texto(m), f'<b>${m["rollo"]}</b>', esc(m["ideal"]))
                   for m in modelos or data.MODELOS)
     tabla = c.tabla_comparativa(("Modelo", "Altura", "Peso g/m²", "Garantía", "Rollo /m²", "Ideal para"), filas,
-                                "Los 9 modelos por altura, peso, garantía y precio por rollo.")
+                                "Los 11 modelos por altura, peso, garantía y precio por rollo.")
     # En celular es tabla con desplazamiento horizontal (no 9 tarjetas): el catálogo de arriba ya trae cada modelo.
     tabla = tabla.replace('class="vt-tabla vt-tabla--comparar"', 'class="vt-tabla vt-tabla--fija"', 1)
     return (f'<div class="vt-tabla-scroll" role="region" aria-label="Comparativa de los {len(modelos or data.MODELOS)} '
@@ -387,6 +387,8 @@ ALT = {
     "rollo": "Rollo de pasto sintético {n} desenrollado, con la base arriba y la fibra {color}",
     "textura": "Acercamiento a la fibra del pasto sintético {n} de {mm} mm en {color}",
     "base": "Base del pasto sintético {n} junto a la fibra, vista a ras de suelo",
+    "altura": "Pasto sintético {n} con una pelota de golf entre la fibra, para comparar la altura de {mm} mm",
+    "vista": "Superficie del pasto sintético {n} en {color}, vista desde arriba",
     "instalado": "Pasto sintético {n} instalado: {caption}",
 }
 
@@ -496,7 +498,7 @@ def comparativa(m):
             f'type="button" data-agregar="{esc(json.dumps(datos_modelo_js(x), ensure_ascii=False))}">Agregar 1 rollo a '
             'mi lista</button></article>')
     return (f'<div class="vt-vecinos">{"".join(tarjetas)}</div>'
-            '<p class="vt-promesa"><a href="/pasto-sintetico#modelos">Ver los 9 modelos</a></p>')
+            '<p class="vt-promesa"><a href="/pasto-sintetico#modelos">Ver los 11 modelos</a></p>')
 
 
 # ---------- ciudades ----------

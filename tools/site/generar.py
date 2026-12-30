@@ -51,6 +51,7 @@ NUEVAS += tuple(f"/pasto-sintetico/envio/{k}" for k in CIUDADES_NUEVAS)
 GUIAS_D = tuple((f"/pasto-sintetico/{k}", f"pasto-sintetico/{k}/index.html", "tienda_guia", f"guias_tienda:{k}")
                 for k in ("azotea", "alberca", "ancho-del-rollo", "vs-natural"))
 NUEVAS += tuple(ruta for ruta, *_ in GUIAS_D)
+NUEVAS += ("/pasto-sintetico/milan-20", "/pasto-sintetico/dubai-40")  # modelos nuevos (dueño, 2026-12-29)
 
 PAGINAS = (
     ("/", "index.html", "inicio", "inicio"),

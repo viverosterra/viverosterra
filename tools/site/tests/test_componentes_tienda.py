@@ -91,13 +91,13 @@ class ListaYBarraTest(unittest.TestCase):
 
 
 class CatalogoTest(unittest.TestCase):
-    def test_nueve_tarjetas_con_lo_que_lee_tienda_hub(self):
+    def test_una_tarjeta_por_modelo_con_lo_que_lee_tienda_hub(self):
         html = t.catalogo()
-        self.assertEqual(html.count('class="spec-card vt-tarjeta-p"'), 9)
-        self.assertEqual(html.count("data-add="), 9)
-        self.assertEqual(html.count("data-landed-slug="), 9)
-        self.assertEqual(html.count('class="vt-regla"'), 9)
-        self.assertEqual(html.count('class="vt-tarjeta-p__pago"'), 9)
+        self.assertEqual(html.count('class="spec-card vt-tarjeta-p"'), 11)
+        self.assertEqual(html.count("data-add="), 11)
+        self.assertEqual(html.count("data-landed-slug="), 11)
+        self.assertEqual(html.count('class="vt-regla"'), 11)
+        self.assertEqual(html.count('class="vt-tarjeta-p__pago"'), 11)
         self.assertIn('id="filters-count"', html)
         self.assertEqual(html.count("data-filter="), len(data.USO_FILTERS))
 
@@ -107,8 +107,8 @@ class CatalogoTest(unittest.TestCase):
                                f"Listo para llevar hoy · {datos.CALLE_CORTA}"])
 
     def test_regla_de_altura(self):
-        self.assertIn('style="--w:100%"', t.regla_altura(35))
-        self.assertIn('style="--w:29%"', t.regla_altura(10))
+        self.assertIn('style="--w:100%"', t.regla_altura(40))
+        self.assertIn('style="--w:25%"', t.regla_altura(10))
         self.assertIn('aria-label="Altura de fibra: 10 mm"', t.regla_altura(10))
 
     def test_selector_de_estados_completo(self):

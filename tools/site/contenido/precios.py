@@ -34,7 +34,7 @@ TITULO = f"Precios de Jardinería en Tampico {datos.ANIO} | Viveros Terra"
 DESCRIPCION = (f"Lista de precios {datos.ANIO}: pasto San Agustín {SOLO}/m², instalado desde {INSTALADO}/m², mantenimiento desde "
                f"{MANTENIMIENTO}/mes, diseño desde {DISENO} y riego desde ${P['riego_m2'][0]}/m².")
 ENLACES_FAQ = {
-    "sintetico": ' Ve los <a href="/pasto-sintetico">9 modelos con precio</a>.',
+    "sintetico": ' Ve los <a href="/pasto-sintetico">11 modelos con precio</a>.',
     "garantia": ' Lee las <a href="/politicas#garantia-plantas">condiciones de la garantía</a>.',
 }
 

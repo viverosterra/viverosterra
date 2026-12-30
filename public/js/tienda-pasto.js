@@ -304,7 +304,7 @@
     if (items.length === 0) {
       const empty = document.createElement('p');
       empty.className = 'drawer__empty';
-      empty.innerHTML = 'Aún no agregas modelos. <a href="/pasto-sintetico#modelos">Ver los 9 modelos</a>.';
+      empty.innerHTML = 'Aún no agregas modelos. <a href="/pasto-sintetico#modelos">Ver los 11 modelos</a>.';
       list.append(empty);
       foot.hidden = true;
       return;

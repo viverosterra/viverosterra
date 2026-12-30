@@ -1,8 +1,8 @@
 """Catálogo de pasto sintético de Viveros Terra.
 
-Fuente única de verdad para el hub /pasto-sintetico y las 9 fichas.
+Fuente única de verdad para el hub /pasto-sintetico y las 11 fichas.
 Datos técnicos: fichas del fabricante (Toscana 18, Toscana 28R, Capri 20,
-Irlanda 25, Viena 30, Bali 35). Aruba 10, Japonés 35 y Mónaco 35 solo
+Irlanda 25, Viena 30, Bali 35, Milán 20, Dubái 40). Aruba 10, Japonés 35 y Mónaco 35 solo
 tienen datos principales publicados. Nunca mencionar al fabricante.
 """
 
@@ -67,7 +67,7 @@ USO_FILTERS = [
 
 def _full_specs(*, altura, peso, fibra_peso, puntadas, puntadas10, color,
                 dtex1, espesor1, ancho1, dtex2, temp2, temp2_label,
-                capa1, capa2, normas):
+                capa1, capa2, normas, hilos="6"):
     """Ficha técnica completa en grupos, tal como la publica el fabricante."""
     return [
         ("Césped", [
@@ -76,7 +76,7 @@ def _full_specs(*, altura, peso, fibra_peso, puntadas, puntadas10, color,
             ("Peso de la fibra", "ISO 2549", f"{fibra_peso} g/m²"),
             ("Puntadas por m²", "ISO 1763", f"{puntadas} ± 100"),
             ("Puntadas por 10 cm", "", f"{puntadas10} ± 1"),
-            ("Hilos por mechón", "", "6"),
+            ("Hilos por mechón", "", hilos),
             ("Gauge", "ASTM D5793", "3/8″"),
             ("Color", "", color),
         ]),
@@ -192,7 +192,32 @@ MODELOS = [
         "mascotas": "Sí, es de los mejores para perros. Al ser bajo y denso se limpia fácil y no atrapa tanto pelo. Tiene tratamiento antibacterial y es retardante al fuego.",
     },
     {
-        "slug": "irlanda-25", "id": "irlanda25", "nombre": "Irlanda 25", "n": 4,
+        "slug": "milan-20", "id": "milan20", "nombre": "Milán 20", "n": 4,
+        "mm": 20, "peso": "1,650", "peso_num": 1650, "garantia": 8,
+        "color": "Verde lima y esmeralda", "tag": "Corto y tupido", "lema": "Corto, tupido y con mucha fibra.", "stock": False,
+        "t1": 289, "t2": 249, "rollo": 219,
+        "usos": ["mascotas", "intenso"],
+        "scores": {"precio": 3, "realismo": 3, "resistencia": 4, "ligero": 0},
+        "ideal": "Patios con look corto y tupido",
+        "lede": "20 mm con 600 g/m² de fibra: más que Capri 20, Irlanda 25 y Toscana 28.",
+        "resumen": "El Milán 20 es un pasto sintético de <strong>20 mm</strong> y <strong>1,650 g/m²</strong> en verde lima y esmeralda, con <strong>garantía de 8 años</strong>. Tiene 16,800 puntadas por m² y 600 g/m² de fibra, así que se ve tupido aunque sea bajo. Cuesta <strong>desde $219/m²</strong> en rollo de 50 m² y llega a todo México en 3 a 5 días hábiles.",
+        "fit_si": ["Patios familiares de uso diario", "Casas con perros: la fibra corta se limpia fácil", "Áreas de juego para niños", "Quien quiere un pasto corto y tupido"],
+        "fit_no": ["Look alto y frondoso: mejor Viena 30 o Dubái 40", "Presupuesto mínimo: mejor Toscana 18"],
+        "specstrip": [("Altura", "20", "mm"), ("Peso total", "1,650", "g/m²"), ("Puntadas por m²", "16,800", ""), ("Garantía", "8", "años")],
+        "specs": _full_specs(altura=20, peso="1,650", fibra_peso="600", puntadas="16,800", puntadas10="16",
+                             color="Verde lima y esmeralda", dtex1="4,000", espesor1="0.18 a 0.22 mm",
+                             ancho1="0.8 a 1.0 mm", dtex2="2,200", temp2="120 °C", temp2_label="Temperatura de prueba",
+                             capa1="PP con malla, 150 g/m²", capa2="Látex, 900 g/m²", normas="UV, ASTM, EN, SGS, Trace"),
+        "gallery": [(1, "rollo", "Rollo y textura"), (2, "vista", "Vista desde arriba"), (3, "altura", "Altura junto a una pelota de golf"), (4, "textura", "Detalle de la fibra")],
+        "faq_extra": [
+            ("¿Milán 20 o Capri 20: cuál conviene?", "Son muy parecidos: los dos miden 20 mm, tienen 16,800 puntadas por m², 8 años de garantía y cuestan $219/m² en rollo. Milán 20 lleva un poco más de fibra: 600 g/m² contra 530. Si dudas, pídenos fotos de los dos por WhatsApp y elige el tono que más te guste."),
+            ("¿Milán 20 o Irlanda 25: cuál conviene?", "Milán 20 es más bajo y más tupido, y cuesta $219/m² en rollo. Irlanda 25 mide 5 mm más, tiene la fibra más gruesa de la colección y cuesta $209/m². Para un look corto y parejo, Milán 20. Para pisoteo muy intenso, Irlanda 25."),
+        ],
+        "mascotas": "Sí. Su fibra de 20 mm es corta y tupida, así que se limpia fácil. Tiene tratamiento antibacterial y es retardante al fuego. Para mascotas conviene enjuagar una o dos veces por semana las zonas de más uso.",
+        "pie_textura": "Detalle de la fibra",
+    },
+    {
+        "slug": "irlanda-25", "id": "irlanda25", "nombre": "Irlanda 25", "n": 5,
         "mm": 25, "peso": "1,400", "peso_num": 1400, "garantia": 8,
         "color": "Verde lima y esmeralda", "tag": "Fibra más resistente", "lema": "Para patios que se usan mucho.", "stock": False,
         "t1": 279, "t2": 239, "rollo": 209,
@@ -216,7 +241,7 @@ MODELOS = [
         "mascotas": "Sí, es el más recomendado para perros y niños. Su fibra gruesa aguanta el pisoteo, tiene tratamiento antibacterial y es retardante al fuego.",
     },
     {
-        "slug": "toscana-28", "id": "toscana28", "nombre": "Toscana 28", "n": 5, "badge": "Reforzado",
+        "slug": "toscana-28", "id": "toscana28", "nombre": "Toscana 28", "n": 6, "badge": "Reforzado",
         "mm": 28, "peso": "1,380", "peso_num": 1380, "garantia": 5,
         "color": "Verde olivo y esmeralda", "tag": "Uso familiar diario", "lema": "Para jugar en el patio todos los días.", "stock": True,
         "t1": 279, "t2": 229, "rollo": 199,
@@ -240,7 +265,7 @@ MODELOS = [
         "mascotas": "Sí. Tiene fibra suave de polietileno, tratamiento antibacterial y es retardante al fuego. Para mascotas conviene enjuagar con agua una o dos veces por semana las zonas de más uso.",
     },
     {
-        "slug": "viena-30", "id": "viena30", "nombre": "Viena 30", "n": 6,
+        "slug": "viena-30", "id": "viena30", "nombre": "Viena 30", "n": 7,
         "mm": 30, "peso": "1,800", "peso_num": 1800, "garantia": 8,
         "color": "Verde lima y esmeralda", "tag": "Natural premium", "lema": "Se ve natural, de calidad premium.", "stock": False,
         "t1": 339, "t2": 279, "rollo": 249,
@@ -264,7 +289,7 @@ MODELOS = [
         "mascotas": "Sí. Tiene fibra de 4,000 Dtex que aguanta el uso diario, tratamiento antibacterial y es retardante al fuego. Para mascotas conviene enjuagar una o dos veces por semana las zonas de más uso.",
     },
     {
-        "slug": "japones-35", "id": "japones35", "nombre": "Japonés 35", "n": 7,
+        "slug": "japones-35", "id": "japones35", "nombre": "Japonés 35", "n": 8,
         "mm": 35, "peso": "1,740", "peso_num": 1740, "garantia": 8,
         "color": "Verde bosque y esmeralda", "tag": "Verde natural", "lema": "El que más parece pasto de verdad.", "stock": False,
         "t1": 359, "t2": 299, "rollo": 269,
@@ -286,7 +311,7 @@ MODELOS = [
         "mascotas": "Sí. Tiene tratamiento antibacterial y es retardante al fuego. Con 35 mm la fibra es larga, así que conviene cepillarlo de vez en cuando en las zonas donde juegan las mascotas.",
     },
     {
-        "slug": "monaco-35", "id": "monaco35", "nombre": "Mónaco 35", "n": 8,
+        "slug": "monaco-35", "id": "monaco35", "nombre": "Mónaco 35", "n": 9,
         "mm": 35, "peso": "2,100", "peso_num": 2100, "garantia": 8,
         "color": "Verde esmeralda y lima", "tag": "Verde brillante", "lema": "Un verde vivo que se nota.", "stock": False,
         "t1": 399, "t2": 339, "rollo": 299,
@@ -308,7 +333,7 @@ MODELOS = [
         "mascotas": "Sí. Tiene tratamiento antibacterial y es retardante al fuego. Con 35 mm la fibra es larga, así que conviene cepillarlo de vez en cuando en las zonas donde juegan las mascotas.",
     },
     {
-        "slug": "bali-35", "id": "bali35", "nombre": "Bali 35", "n": 9,
+        "slug": "bali-35", "id": "bali35", "nombre": "Bali 35", "n": 10,
         "mm": 35, "peso": "2,100", "peso_num": 2100, "garantia": 8,
         "color": "Verde bosque y esmeralda", "tag": "El más completo", "lema": "El más completo de la tienda.", "stock": False,
         "t1": 399, "t2": 339, "rollo": 299,
@@ -330,6 +355,31 @@ MODELOS = [
             ("¿Bali 35 o Viena 30: cuál conviene?", "Bali 35 pesa 2,100 g/m², es 5 mm más alto y cuesta $299/m² en rollo. Viena 30 pesa 1,800 g/m² y cuesta $249/m². Para el máximo volumen, Bali 35. Para ahorrar sin bajar mucho de nivel, Viena 30."),
         ],
         "mascotas": "Sí. Su fibra gruesa aguanta el uso diario, tiene tratamiento antibacterial y es retardante al fuego. Con 35 mm conviene cepillarlo de vez en cuando en las zonas de más uso.",
+    },
+    {
+        "slug": "dubai-40", "id": "dubai40", "nombre": "Dubái 40", "n": 11,
+        "mm": 40, "peso": "1,755", "peso_num": 1755, "garantia": 8,
+        "color": "Verde lima y esmeralda", "tag": "El más alto", "lema": "La fibra más alta de la tienda.", "stock": False,
+        "t1": 339, "t2": 279, "rollo": 249,
+        "usos": ["realismo"],
+        "scores": {"precio": 2, "realismo": 5, "resistencia": 3, "ligero": 0},
+        "ideal": "Jardines de fibra alta y frondosa",
+        "lede": "40 mm de fibra, la más alta de la colección, al precio de un 30 mm.",
+        "resumen": "El Dubái 40 es un pasto sintético de <strong>40 mm</strong> y <strong>1,755 g/m²</strong> en verde lima y esmeralda, con <strong>garantía de 8 años</strong>. Es el más alto de la colección, así que se ve crecido y frondoso. Cuesta <strong>desde $249/m²</strong> en rollo de 50 m² y llega a todo México en 3 a 5 días hábiles.",
+        "fit_si": ["Jardines para lucir y descansar", "Quien quiere un pasto alto y frondoso", "Fibra alta sin pagar el precio de un 35 mm", "8 años de garantía"],
+        "fit_no": ["Pisoteo muy intenso todos los días: mejor Irlanda 25", "Máximo peso y más puntadas por m²: mejor Bali 35"],
+        "specstrip": [("Altura", "40", "mm"), ("Peso total", "1,755", "g/m²"), ("Puntadas por m²", "13,650", ""), ("Garantía", "8", "años")],
+        "specs": _full_specs(altura=40, peso="1,755", fibra_peso="800", puntadas="13,650", puntadas10="13", hilos="6 + 8",
+                             color="Verde lima y esmeralda", dtex1="4,000", espesor1="0.08 a 0.15 mm",
+                             ancho1="0.9 a 1.1 mm", dtex2="2,200", temp2="120 °C", temp2_label="Prueba de fusión",
+                             capa1="PP con malla, 130 g/m²", capa2="Látex, 825 g/m²", normas="UV, ASTM, EN, DIN, SGS, Trace"),
+        "gallery": [(1, "altura", "Altura junto a una pelota de golf"), (2, "vista", "Vista desde arriba"), (3, "textura", "Detalle de la fibra")],
+        "faq_extra": [
+            ("¿Dubái 40 o Viena 30: cuál conviene?", "Cuestan lo mismo: $249/m² en rollo, con 8 años de garantía. Dubái 40 es 10 mm más alto y se ve más frondoso. Viena 30 tiene más puntadas por m², 16,800 contra 13,650, así que es más tupido en la base. Para lucir, Dubái 40. Para uso diario, Viena 30."),
+            ("¿El Dubái 40 se aplasta con el uso?", "Toda fibra alta se recuesta donde más se pisa, y con 40 mm se nota más que en un pasto corto. Se levanta cepillando a contrapelo de vez en cuando. Si el jardín se pisa mucho todos los días, conviene un modelo más bajo, como Irlanda 25."),
+        ],
+        "mascotas": "Sí, para uso moderado. Tiene tratamiento antibacterial y es retardante al fuego. Con 40 mm la fibra es larga: retiene más humedad y pide cepillado y enjuague más seguido. Para perros conviene un modelo más bajo, como Irlanda 25 o Capri 20.",
+        "pie_textura": "Detalle de la fibra",
     },
 ]
 

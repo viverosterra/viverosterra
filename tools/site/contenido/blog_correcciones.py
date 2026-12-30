@@ -78,6 +78,7 @@ FILAS_TODOS = (
     ("T06", "palmas más vendidas en Tampico</a>", "palmas para jardines en Tampico</a>", M_VENDIDA),
     ("T07", "La palma más vendida de la región: crecimiento rápido y precio desde $500.", "Crecimiento rápido y tolerancia al calor y la sequía.", M_VENDIDA),
     ("T08", "La palma más vendida de la región, con su característica faldilla de hojas secas.", "Crecimiento rápido, con su característica faldilla de hojas secas.", M_VENDIDA),
+    ("T09", "9 modelos", "11 modelos", "Dueño, 2026-12-29: entran Milán 20 y Dubái 40 a la tienda (tools/pasto/data.py)."),
 )
 
 _DEK_BANQUETA = "¿Cansado de banquetas destruidas por raíces? Guía de los 7 mejores árboles para banqueta en Tampico: dan sombra real sin dañar el pavimento ni las tuberías. Con tabla comparativa."
@@ -616,9 +617,29 @@ CAPRI = {
         ("C327", "<td>Capri 20 (1,580 g/m²)</td><td>$209/m²</td>", "<td>Capri 20 (1,580 g/m²)</td><td>$219/m²</td>", M_CAPRI),
     ),
 }
+# Dueño, 2026-12-29: entran Milán 20 y Dubái 40 (precios y datos de tools/pasto/data.py); el conteo de modelos va en T09.
+M_NUEVOS = "Dueño, 2026-12-29: Milán 20 y Dubái 40 entran a la tienda; la colección llega a 40 mm."
+_FILA = ("<tr><td><strong>{}</strong></td><td>{} mm</td><td>${}</td><td>${}</td><td><strong>${}</strong></td></tr>").format
+_CAPRI_20, _BALI_35 = _FILA("Capri 20", 20, 289, 249, 219), _FILA("Bali 35", 35, 399, 339, 299)
+_LUJO = "<td>Japonés 35 · Mónaco 35 · Bali 35</td><td>$269-$299/m²</td></tr>"
+NUEVOS = {
+    "cuanto-cuesta-pasto-sintetico-mexico": (
+        ("C328", _CAPRI_20, _CAPRI_20 + _FILA("Milán 20", 20, 289, 249, 219), M_NUEVOS),
+        ("C329", _BALI_35, _BALI_35 + _FILA("Dubái 40", 40, 339, 279, 249), M_NUEVOS),
+        ("C330", "Altura de la fibra (10 a 35 mm)", "Altura de la fibra (10 a 40 mm)", M_NUEVOS),
+    ),
+    "que-altura-de-pasto-sintetico-elegir": (
+        ("C331", _LUJO, _LUJO + "<tr><td>Fibra alta y frondosa</td><td>40 mm</td><td>Dubái 40 (1,755 g/m²)</td><td>$249/m²</td></tr>",
+         M_NUEVOS),
+        ("C332", "30 a 35 mm: cuándo vale la pena", "30 a 40 mm: cuándo vale la pena", M_NUEVOS),
+        ("C333", "30-35 mm: el premium", "30-40 mm: el premium", M_NUEVOS),
+        ("C334", "gramaje de 1,800-2,100 g/m²", "gramaje de 1,740-2,100 g/m²",
+         "Los pesos reales de los modelos de 30 a 40 mm van de 1,740 a 2,100 g/m² (tools/pasto/data.py)."),
+    ),
+}
 FILAS = {slug: (FILAS.get(slug, ()) + REVISION.get(slug, ()) + FUSION_2C.get(slug, ()) + AUDITORIA.get(slug, ())
-                + ENTREGA_GRANEL.get(slug, ()) + CAPRI.get(slug, ()))
-         for slug in dict.fromkeys((*FILAS, *REVISION, *FUSION_2C, *AUDITORIA, *ENTREGA_GRANEL, *CAPRI))}
+                + ENTREGA_GRANEL.get(slug, ()) + CAPRI.get(slug, ()) + NUEVOS.get(slug, ()))
+         for slug in dict.fromkeys((*FILAS, *REVISION, *FUSION_2C, *AUDITORIA, *ENTREGA_GRANEL, *CAPRI, *NUEVOS))}
 
 
 def claves():

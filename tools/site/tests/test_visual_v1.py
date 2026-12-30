@@ -30,7 +30,7 @@ class VisualV1Test(unittest.TestCase):
 
     def test_tarjetas_de_la_tienda_boton_corto_en_celular_y_sin_nombre_repetido(self):
         html = (PUBLIC / "pasto-sintetico/index.html").read_text(encoding="utf-8")
-        self.assertEqual(html.count('<span class="vt-tarjeta-p__mas"> a mi lista</span>'), 9)
+        self.assertEqual(html.count('<span class="vt-tarjeta-p__mas"> a mi lista</span>'), 11)
         self.assertNotRegex(html, r'vt-tarjeta-p__hoy">[^<]*Toscana')
         css = (PUBLIC / "css/terra-tienda.css").read_text(encoding="utf-8")
         self.assertIn(".vt-tienda .vt-tarjeta-p__mas{display:none}", css)

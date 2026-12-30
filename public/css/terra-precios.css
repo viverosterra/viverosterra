@@ -2,7 +2,7 @@
    todo bajo .vt-precios y con los tokens de terra.css. */
 
 /* Tablas de varias columnas (pasto sintético por modelo y mensualidades): en celular siguen siendo tabla, compacta, en
-   vez de una tarjeta por renglón (9 modelos apilaban ~1,400 px). Los precios a la derecha, con cifras tabulares. */
+   vez de una tarjeta por renglón (los modelos apilaban ~1,400 px). Los precios a la derecha, con cifras tabulares. */
 .vt-precios .vt-tabla--compacta td{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .vt-precios .vt-tabla--compacta thead th:not(:first-child){text-align:right}
 .vt-precios .vt-tabla--compacta tbody th a{font-weight:700}

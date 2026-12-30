@@ -91,16 +91,16 @@ class TiendaPublicadaTest(unittest.TestCase):
         cuerpo = principal(texto)
         self.assertIn('data-landed-hero data-rollo="139"', cuerpo)
         self.assertIn('id="hero-estado"', cuerpo)
-        self.assertEqual(cuerpo.count('class="spec-card vt-tarjeta-p"'), 9)
+        self.assertEqual(cuerpo.count('class="spec-card vt-tarjeta-p"'), 11)
         self.assertIn('id="vt-models"', texto)
         self.assertIn('<dialog class="vt-lista" id="cotizacion"', texto)
         self.assertNotIn("gratis", cuerpo.lower())
         # Entrega A de experiencia: el precio puesto va en la etiqueta colgada y el enlace a los modelos, en la fila
         # de enlaces de texto del hero (antes, un párrafo vt-enlace-sec).
         self.assertIn('<div class="vt-etiqueta" data-landed-hero data-rollo="139" aria-live="polite">', cuerpo)
-        self.assertIn('<a data-cta="tienda:hero" href="#modelos">Ver los 9 modelos <span aria-hidden="true">→</span></a>', cuerpo)
+        self.assertIn('<a data-cta="tienda:hero" href="#modelos">Ver los 11 modelos <span aria-hidden="true">→</span></a>', cuerpo)
         lista = next(n for n in grafo(texto) if n["@type"] == "ItemList")
-        self.assertEqual(len(lista["itemListElement"]), 9)
+        self.assertEqual(len(lista["itemListElement"]), 11)
 
     def test_vendemos_a_todo_mexico_desde_2012(self):
         self.assertIn(f"desde {datos.SINTETICO_NACIONAL_DESDE}", principal(html("/pasto-sintetico")))
@@ -168,7 +168,7 @@ class TiendaPublicadaTest(unittest.TestCase):
         texto = html("/pasto-sintetico-tampico")
         cuerpo = principal(texto)
         # Respuesta del dueño (2026-12-27): los otros 7 llegan en 3 a 5 días; a veces hay existencia.
-        self.assertIn("los otros 7 modelos llegan en 3 a 5 días hábiles y a veces los tenemos en el vivero", cuerpo)
+        self.assertIn("los otros 9 modelos llegan en 3 a 5 días hábiles y a veces los tenemos en el vivero", cuerpo)
         self.assertIn('id="showroom"', cuerpo)
         self.assertIn('<option value="showroom" selected>', cuerpo)
         self.assertEqual(cuerpo.count('<li class="vt-modo'), 2)

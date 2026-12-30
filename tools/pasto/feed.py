@@ -67,7 +67,7 @@ def build_feed():
 <channel>
   <title>Viveros Terra · Pasto sintético</title>
   <link>{SITE}/pasto-sintetico</link>
-  <description>Pasto sintético residencial con envío a todo México. 9 modelos desde ${low}/m², factura CFDI 4.0.</description>
+  <description>Pasto sintético residencial con envío a todo México. 11 modelos desde ${low}/m², factura CFDI 4.0.</description>
 {items}
 </channel>
 </rss>

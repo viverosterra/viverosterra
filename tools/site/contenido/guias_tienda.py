@@ -63,7 +63,7 @@ def _pagina(clave, titulo, descripcion, miga, portada, secciones, cierre, foto):
                  "twitter": (("twitter:card", "summary_large_image"),)},
         "jsonld": (breadcrumb_schema([("Inicio", SITE), ("Pasto sintético", f"{SITE}/pasto-sintetico"), (miga, url)]),),
         "migas": (("Inicio", "/"), ("Pasto sintético", "/pasto-sintetico"), (miga, None)),
-        "portada": {**portada, "href_modelos": "/pasto-sintetico#modelos", "texto_modelos": "Ver los 9 modelos con precio",
+        "portada": {**portada, "href_modelos": "/pasto-sintetico#modelos", "texto_modelos": "Ver los 11 modelos con precio",
                     "foto": t.foto_obra(foto, "(min-width: 1024px) 620px, 100vw", "Pasto de la colección instalado"),
                     "pos": "50% 45%"},
         "secciones": secciones,
@@ -248,7 +248,7 @@ def _ancho():
     )
     faq = (
         ("¿De qué ancho es el rollo de pasto sintético de Viveros Terra?", f"De 2 m de ancho por 25 m de largo: {ROLLO} m² "
-         "por rollo, en los 9 modelos."),
+         "por rollo, en los 11 modelos."),
         (f"¿Cuál conviene, rollo de 2 m o de {num(ANCHO_OTRO)} m?", f"Depende de tu espacio. El de {num(ANCHO_OTRO)} m deja "
          f"menos uniones; el de 2 m desperdicia menos en patios de metros enteros ({menos_sobra} de {total} medidas "
          "comunes)."),

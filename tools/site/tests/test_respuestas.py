@@ -33,7 +33,7 @@ DATOS = {
                                 "Tampico, Madero y Altamira"),
     "/pasto-sintetico-tampico": ("de $446.60 a $754 por m², con material, colocación e IVA", "desde 2 m²",
                                  "desde $139 por m²", "Tampico, Ciudad Madero y Altamira", "precios 2026"),
-    "/pasto-sintetico": ("9 modelos de 10 a 35 mm", "desde $139 por m² en rollo de 50 m², con IVA incluido",
+    "/pasto-sintetico": ("11 modelos de 10 a 40 mm", "desde $139 por m² en rollo de 50 m², con IVA incluido",
                          "de $900 a $1,400 por rollo", "pedido mínimo es de 25 m²", "todo México"),
     "/sistema-riego-tampico": (f"de ${P['riego_m2'][0]} a ${P['riego_m2'][1]} por m², con IVA",
                                f"ahorra {datos.RIEGO_AHORRO} de agua", "Tampico, Ciudad Madero o Altamira"),
