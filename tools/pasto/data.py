@@ -26,6 +26,11 @@ ZONA_ESTADOS = {
                                    "Quintana Roo", "Sonora", "Tabasco", "Yucatán"]),
 }
 
+# Días hábiles (mínimo, máximo) que lee Google; suman los 3 a 5 del pago a la entrega (dueño, 2026-12-29). Los usan la
+# lista de productos (feed.py) y los datos de las fichas (esquema.py).
+PREPARACION_DIAS = (1, 2)
+PAQUETERIA_DIAS = (2, 3)
+
 ROLLO_M2 = 50
 # Mínimos de compra: envío nacional desde medio rollo; en el showroom, desde 2 m². Única fuente: las plantillas los
 # escriben en data-min-nacional / data-min-showroom del cotizador y tienda-pasto.js los lee de ahí.

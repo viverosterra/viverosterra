@@ -4,7 +4,7 @@ Datos, no HTML: los usan las plantillas de tools/site (fichas, hub, ciudades) y 
 """
 import re
 
-from data import MIN_SHOWROOM_M2, ROLLO_M2, SITE, ZONA_ESTADOS, ZONAS
+from data import PREPARACION_DIAS, PAQUETERIA_DIAS, MIN_SHOWROOM_M2, ROLLO_M2, SITE, ZONA_ESTADOS, ZONAS
 
 GAL = "/img/pasto-sintetico/galeria"
 
@@ -27,8 +27,15 @@ ESTADO_ISO = {
     "Querétaro": "QUE", "Quintana Roo": "ROO", "San Luis Potosí": "SLP", "Sinaloa": "SIN", "Sonora": "SON",
     "Tabasco": "TAB", "Tamaulipas": "TAM", "Tlaxcala": "TLA", "Veracruz": "VER", "Yucatán": "YUC", "Zacatecas": "ZAC",
 }
-TRANSITO = {"@type": "ShippingDeliveryTime",
-            "transitTime": {"@type": "QuantitativeValue", "minValue": 3, "maxValue": 5, "unitCode": "DAY"}}
+
+
+def _dias(rango):
+    return {"@type": "QuantitativeValue", "minValue": rango[0], "maxValue": rango[1], "unitCode": "DAY"}
+
+
+# Google suma preparación y paquetería: 3 a 5 días del pago a la entrega, igual que en la lista de productos.
+TRANSITO = {"@type": "ShippingDeliveryTime", "handlingTime": _dias(PREPARACION_DIAS),
+            "transitTime": _dias(PAQUETERIA_DIAS)}
 
 
 def envio(zona, estados=None):

@@ -7,7 +7,7 @@ para no mostrar menos de lo que paga el cliente en ningún estado.
 from xml.sax.saxutils import escape
 
 from esquema import GAL, strip_tags
-from data import MODELOS, SITE, ZONAS
+from data import PREPARACION_DIAS, PAQUETERIA_DIAS, MODELOS, SITE, ZONAS
 
 SHIPPING_MAX = max(ZONAS.values())
 
@@ -51,10 +51,10 @@ def item_xml(m):
       <g:country>MX</g:country>
       <g:service>Paquetería</g:service>
       <g:price>{SHIPPING_MAX:.2f} MXN</g:price>
-      <g:min_handling_time>1</g:min_handling_time>
-      <g:max_handling_time>2</g:max_handling_time>
-      <g:min_transit_time>2</g:min_transit_time>
-      <g:max_transit_time>3</g:max_transit_time>
+      <g:min_handling_time>{PREPARACION_DIAS[0]}</g:min_handling_time>
+      <g:max_handling_time>{PREPARACION_DIAS[1]}</g:max_handling_time>
+      <g:min_transit_time>{PAQUETERIA_DIAS[0]}</g:min_transit_time>
+      <g:max_transit_time>{PAQUETERIA_DIAS[1]}</g:max_transit_time>
     </g:shipping>
   </item>"""
 
