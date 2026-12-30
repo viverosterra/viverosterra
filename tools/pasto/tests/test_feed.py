@@ -34,6 +34,14 @@ class FeedTest(unittest.TestCase):
         for it in self.items:
             self.assertEqual(it.find(G + "shipping/" + G + "price").text, "1400.00 MXN")
 
+    def test_del_pago_a_la_entrega_son_de_3_a_5_dias(self):
+        """Dueño, 2026-12-29: los 3 a 5 días hábiles cuentan del pago a la entrega; Google suma preparación y traslado."""
+        for it in self.items:
+            dias = {k: int(it.find(f"{G}shipping/{G}{k}_time").text)
+                    for k in ("min_handling", "max_handling", "min_transit", "max_transit")}
+            self.assertEqual(dias["min_handling"] + dias["min_transit"], 3)
+            self.assertEqual(dias["max_handling"] + dias["max_transit"], 5)
+
     def test_sin_palabras_prohibidas(self):
         texto = build_feed().lower()
         for palabra in ("oasis", "pastoplus", "gratis", "muestra"):

@@ -49,11 +49,13 @@ def item_xml(m):
 {detalles}
     <g:shipping>
       <g:country>MX</g:country>
-      <g:service>Paquetería 3 a 5 días hábiles</g:service>
+      <g:service>Paquetería</g:service>
       <g:price>{SHIPPING_MAX:.2f} MXN</g:price>
+      <g:min_handling_time>1</g:min_handling_time>
+      <g:max_handling_time>2</g:max_handling_time>
+      <g:min_transit_time>2</g:min_transit_time>
+      <g:max_transit_time>3</g:max_transit_time>
     </g:shipping>
-    <g:min_handling_time>1</g:min_handling_time>
-    <g:max_handling_time>2</g:max_handling_time>
   </item>"""
 
 
