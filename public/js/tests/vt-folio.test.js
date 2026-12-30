@@ -3,17 +3,18 @@ const assert = require('node:assert');
 const { folio, leerFolio, codigoModelo, completarModelos, ESTADOS } = require('../vt-folio.js');
 
 const SLUGS = ['aruba-10', 'toscana-18', 'capri-20', 'irlanda-25', 'toscana-28', 'viena-30', 'japones-35',
-  'monaco-35', 'bali-35'];
+  'monaco-35', 'bali-35', 'milan-20', 'dubai-40'];
 
 // Claves y precio de rollo como en el cotizador de Netlify (MODELOS[].k y precio[2]).
 const COTIZADOR = [
-  { k: 'aruba10', rollo: 139 }, { k: 'toscana18', rollo: 149 }, { k: 'capri20', rollo: 209 },
+  { k: 'aruba10', rollo: 139 }, { k: 'toscana18', rollo: 149 }, { k: 'capri20', rollo: 219 },
   { k: 'irlanda25', rollo: 209 }, { k: 'toscana28', rollo: 199 }, { k: 'viena30', rollo: 249 },
-  { k: 'japones35', rollo: 269 }, { k: 'monaco35', rollo: 299 }, { k: 'bali35', rollo: 299 },
+  { k: 'japones35', rollo: 269 }, { k: 'monaco35', rollo: 299 }, { k: 'bali35', rollo: 299 }, { k: 'milan20', rollo: 219 },
+  { k: 'dubai40', rollo: 249 },
 ];
 
 test('código de modelo: inicial y altura, igual desde el slug o la clave del cotizador', () => {
-  assert.deepStrictEqual(SLUGS.map(codigoModelo), ['A10', 'T18', 'C20', 'I25', 'T28', 'V30', 'J35', 'M35', 'B35']);
+  assert.deepStrictEqual(SLUGS.map(codigoModelo), ['A10', 'T18', 'C20', 'I25', 'T28', 'V30', 'J35', 'M35', 'B35', 'M20', 'D40']);
   assert.deepStrictEqual(COTIZADOR.map((m) => codigoModelo(m.k)), SLUGS.map(codigoModelo));
   assert.strictEqual(new Set(SLUGS.map(codigoModelo)).size, SLUGS.length);
 });
@@ -67,16 +68,16 @@ test('folio ausente o ilegible da null', () => {
 
 test('un modelo se completa con sus vecinos de precio', () => {
   // Orden por rollo: aruba10 139, toscana18 149, toscana28 199, capri20 209, irlanda25 209, viena30 249, ...
-  assert.deepStrictEqual(completarModelos(['T28'], COTIZADOR), ['toscana18', 'toscana28', 'capri20']);
+  assert.deepStrictEqual(completarModelos(['T28'], COTIZADOR), ['toscana18', 'toscana28', 'irlanda25']);
   assert.deepStrictEqual(completarModelos(['A10'], COTIZADOR), ['aruba10', 'toscana18', 'toscana28']);
   assert.deepStrictEqual(completarModelos(['B35'], COTIZADOR), ['japones35', 'monaco35', 'bali35']);
 });
 
 test('una lista usa sus modelos; con dos se agrega el vecino más cercano; más de tres se recorta', () => {
   assert.deepStrictEqual(completarModelos(['T28', 'I25', 'J35'], COTIZADOR), ['toscana28', 'irlanda25', 'japones35']);
-  assert.deepStrictEqual(completarModelos(['T28', 'J35'], COTIZADOR), ['toscana28', 'japones35', 'capri20']);
+  assert.deepStrictEqual(completarModelos(['T28', 'J35'], COTIZADOR), ['toscana28', 'japones35', 'irlanda25']);
   assert.deepStrictEqual(completarModelos(['T28', 'I25', 'J35', 'B35'], COTIZADOR), ['toscana28', 'irlanda25', 'japones35']);
-  assert.deepStrictEqual(completarModelos(['T28', 'T28'], COTIZADOR), ['toscana18', 'toscana28', 'capri20']);
+  assert.deepStrictEqual(completarModelos(['T28', 'T28'], COTIZADOR), ['toscana18', 'toscana28', 'irlanda25']);
 });
 
 test('códigos desconocidos se ignoran', () => {

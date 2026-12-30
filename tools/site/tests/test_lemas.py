@@ -35,6 +35,8 @@ ELEGIDOS = {
     "pasto-sintetico/japones-35/index.html": "El que más parece pasto de verdad.",
     "pasto-sintetico/monaco-35/index.html": "Un verde vivo que se nota.",
     "pasto-sintetico/bali-35/index.html": "El más completo de la tienda.",
+    "pasto-sintetico/milan-20/index.html": "Corto, tupido y con mucha fibra.",
+    "pasto-sintetico/dubai-40/index.html": "La fibra más alta de la tienda.",
     "pasto-en-rollo-tampico/index.html": "Recién cortado, del campo a tu jardín.",
 }
 TITULOS = {  # grupo 2: el lema va dentro del H1

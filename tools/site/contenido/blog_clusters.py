@@ -95,7 +95,7 @@ CLUSTERS = {
                     ("lista de precios", "/precios")),
     },
     "pasto-sintetico": {
-        "landing": ("/pasto-sintetico", "Pasto sintético: los 9 modelos"),
+        "landing": ("/pasto-sintetico", "Pasto sintético: 11 modelos"),
         "titulo": "¿Ya sabes qué modelo te conviene?",
         "etiqueta": {"nombre": "Pasto sintético en rollo", "antes": "Rollo de 50 m² · desde", "monto": dinero(P["sintetico_tienda_m2"]),
                      "unidad": "/m²", "filas": (("Envío", "por rollo, según estado"),)},

@@ -48,7 +48,7 @@ PREGUNTAS = (
     ("¿Dónde comprar pasto sintético en Tampico?",
      f"En Viveros Terra, en {datos.CALLE}, {datos.COLONIA}, Cd. Madero, frente a Walmart. Tenemos {HOY} en existencia "
      # Dueño, 2026-12-27: los otros 7 «llegan en 3 a 5 días; a veces hay existencia» (reemplaza su respuesta del 2026-11-21).
-     "para llevar hoy; los otros 7 modelos llegan en 3 a 5 días hábiles y a veces los tenemos en el vivero: pregúntanos "
+     f"para llevar hoy; los otros {len(data.MODELOS) - len(STOCK)} modelos llegan en 3 a 5 días hábiles y a veces los tenemos en el vivero: pregúntanos "
      "por WhatsApp antes de pasar. Atendemos de lunes a viernes de 9 a 18 h y sábado de 9 a 14 h."),
     ("¿Cuánto cuesta el pasto sintético por m² en Tampico?",
      f"Solo el material cuesta desde ${MIN_RETAIL}/m² en rollo completo. Toscana 18 va de ${T18['rollo']}/m² en rollo a "
@@ -239,7 +239,7 @@ CONTENIDO = {
                  f"colocación de {INST_MIN_TXT} a {INST_MAX_TXT}/m² según el modelo."),
         # Auditoría por página (2026-11-20): plegada en celular (3 pantallas; la calculadora ya muestra el «desde» de cada
         # modelo); desde 768 px, abierta. El botón «Cotizar mi material» queda a la vista.
-        "plegable": "Ver precios de los 9 modelos",
+        "plegable": "Ver precios de los 11 modelos",
         "tabla": {"columnas": ("Modelo", "2 a 9 m²", "10 a 49 m²", "Rollo 50 m²"),
                   "filas": tuple(_fila_precio(m) for m in data.MODELOS)},
         "caption": ("Si el modelo no está en el vivero, llega en 3 a 5 días hábiles. Lo enviamos en cuanto confirmas tu "
@@ -316,7 +316,7 @@ CONTENIDO = {
         # enlazada en la entrada.
         "titulo": "Mándanos tus metros y te ayudamos a elegir modelo",
         "lede": ("Llévate el material del vivero en Cd. Madero o te lo instalamos en Tampico, Madero y Altamira. ¿Estás en otro "
-                 "estado? Los mismos 9 modelos llegan en 3 a 5 días hábiles: "
+                 "estado? Los mismos 11 modelos llegan en 3 a 5 días hábiles: "
                  '<a href="/pasto-sintetico">ver la tienda nacional</a>.'),
         "mensaje": MENSAJE,
     },

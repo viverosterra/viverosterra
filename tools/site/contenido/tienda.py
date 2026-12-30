@@ -21,7 +21,7 @@ DEFAULT = data.BY_SLUG["toscana-28"]
 DESDE = dinero(BARATO["rollo"])
 FLETE_MIN = dinero(min(data.ZONAS.values()))
 TITULO = f"Comprar Pasto Sintético desde {DESDE}/m² con Envío a México"
-DESCRIPCION = (f"Compra pasto sintético en línea desde {DESDE}/m²: 9 modelos de 10 a 35 mm, factura {datos.FACTURA} y envío a todo "
+DESCRIPCION = (f"Compra pasto sintético en línea desde {DESDE}/m²: {len(data.MODELOS)} modelos de 10 a 40 mm, factura {datos.FACTURA} y envío a todo "
                "México. Cotiza tu rollo.")
 GAL = t.GAL
 
@@ -43,7 +43,7 @@ PREGUNTAS = (
     ("¿Dan factura?", f"Sí. Emitimos factura {datos.FACTURA} para persona física o moral en todos los pedidos."),
     ("¿Qué modelo me conviene?",
      "Toscana 28 es buena opción para jardines familiares. Para poco uso o presupuesto ajustado, Toscana 18. Para "
-     "perros y pisoteo diario, Irlanda 25 o Capri 20. Para el look más natural, los de 35 mm: Japonés, Mónaco y Bali."),
+     "perros y pisoteo diario, Irlanda 25 o Capri 20. Para el look más natural, los de 35 mm: Japonés, Mónaco y Bali. Para la fibra más alta, Dubái 40."),
     ("¿Puedo instalarlo yo mismo?",
      f"Sí. Un jardín de {data.MIN_NACIONAL_M2} a {data.ROLLO_M2} m² se instala en un día. Te mandamos la guía de instalación con el pedido. En Tampico, "
      "Madero y Altamira también ofrecemos instalación profesional. Aquí está la "
@@ -120,7 +120,7 @@ CONTENIDO = {
         "mensaje": datos.MENSAJES["pasto-sintetico"],
         "texto_modelos": f"Ver los {len(data.MODELOS)} modelos",
     },
-    "modelos": {"titulo": "Modelos de pasto sintético de 10 a 35 mm",
+    "modelos": {"titulo": "Modelos de pasto sintético de 10 a 40 mm",
                 "lede": ("Ordenados por altura. A más altura y peso, más volumen y realismo. Todos se venden por rollo de "
                          "2 × 25 m con envío a todo México.")},
     "elegir": {"titulo": "¿Qué pasto sintético te conviene?"},
@@ -166,7 +166,7 @@ CONTENIDO = {
                         'instalación en Tampico</a> · <a href="/pasto-sintetico-tampico#showroom">cómo llegar al '
                         "vivero</a>."),
                "mensaje": datos.MENSAJES["pasto-sintetico"]},
-    "barra": {"nombre": "Pasto sintético · 9 modelos", "precio": f"Desde {DESDE}/m²", "rollo": BARATO["rollo"]},
+    "barra": {"nombre": "Pasto sintético · 11 modelos", "precio": f"Desde {DESDE}/m²", "rollo": BARATO["rollo"]},
     "default": DEFAULT,
 }
 
@@ -177,7 +177,7 @@ M_OFERTA_A = ("Entrega A del SEO nacional (2026-11-16): un Offer con precio por 
 PARIDAD = {
     "jsonld": {"Organization": M_VENDEDOR, "AggregateOffer": M_OFERTA_A},
     "meta": seo.paridad(TITULO, DESCRIPCION),
-    "reemplazos": {},
+    "reemplazos": {"Modelos de pasto sintético de 10 a 35 mm": "Modelos de pasto sintético de 10 a 40 mm"},
     "retirados": {},
 }
 # Lo que cambia en el hero frente a la captura (encabezados, precios y enlaces siguen en tests/test_paridad.py).

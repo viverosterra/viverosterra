@@ -78,12 +78,12 @@ class TiendaNavegadorTest(unittest.TestCase):
         page.fill("#m2", str(m2))
         page.dispatch_event("#m2", "input")
 
-    def test_boton_agregar_entero_en_las_9_tarjetas(self):
+    def test_boton_agregar_entero_en_todas_las_tarjetas(self):
         for ancho in (320, 1100, 1280, 1440):
             page = self.pagina(ancho)
             page.goto(self.base + "/pasto-sintetico/", wait_until="load")
             with self.subTest(ancho=ancho):
-                self.assertEqual(page.locator(".spec-card").count(), 9)
+                self.assertEqual(page.locator(".spec-card").count(), 11)
                 self.assertEqual(page.evaluate(CORTADOS), [])
 
     def test_cotizador_con_los_casos_de_j03(self):

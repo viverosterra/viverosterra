@@ -34,7 +34,7 @@
 }
 @media (max-width:767px),(max-height:820px){.vt-tienda .vt-ficha{padding-top:12px}.vt-tienda .vt-ficha__grid{margin-top:8px}}
 .vt-tienda main .vt-ficha .vt-existencia{margin:0 0 14px}
-/* hub en celulares bajos: sin la entrada ("9 modelos en existencia"; los modelos son la sección que sigue) */
+/* hub en celulares bajos: sin la entrada (los modelos son la sección que sigue) */
 @media (max-width:559px) and (max-height:700px){.vt-tienda .vt-portada-hub .vt-lede{display:none}.vt-tienda .vt-portada-hub .vt-campo{margin-top:8px}}
 /* la barra de la tienda ("Mi lista") va sobre la portada: se descuenta del primer pantallazo */
 .vt-tienda .vt-portada{--vt-sobre:49px}
@@ -262,7 +262,7 @@
 @media (max-width:767px){
   .vt-tienda .vt-tabla-scroll::before{content:"Desliza para ver toda la tabla →";position:sticky;left:0;display:block;width:max-content;margin-bottom:6px;font-size:var(--vt-text-xs);font-weight:600;color:var(--vt-muted)}
 }
-/* Plan visual V3 (2026-11-11): gráfica de altura de fibra de los 9 modelos (café: medidas). */
+/* Plan visual V3 (2026-11-11): gráfica de altura de fibra de los modelos (café: medidas). */
 .vt-tienda .vt-alturas{margin:0 0 28px}
 .vt-tienda .vt-alturas figcaption{margin-bottom:10px;font-size:var(--vt-text-xs);font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--vt-muted)}
 .vt-tienda .vt-alturas ol{display:grid;gap:8px;margin:0;padding:0;list-style:none}

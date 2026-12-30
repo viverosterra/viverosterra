@@ -50,7 +50,7 @@ def _instalacion(x):
 
 
 def _producto(x, zona, url, desde):
-    """Entrega A del SEO nacional (2026-11-16): los 9 modelos reales (los mismos Product de sus fichas, con su Offer y el
+    """Entrega A del SEO nacional (2026-11-16): los 11 modelos reales (los mismos Product de sus fichas, con su Offer y el
     flete solo hacia el estado de la ciudad), en vez de un Product genérico «con envío a …» con AggregateOffer."""
     return {"@type": "ItemList", "name": f"Pasto sintético con envío a {x['nombre_largo']}",
             "numberOfItems": len(data.MODELOS),
@@ -174,8 +174,8 @@ def titulo_y_descripcion(x):
     titulo = f"Pasto Sintético en {x['nombre']} desde ${desde}/m² | Viveros Terra"
     if len(titulo) > 60:
         titulo = f"Pasto Sintético en {x['nombre']} con Envío | Viveros Terra"
-    descripcion = (f"Pasto sintético con envío a {x['nombre']} desde ${desde}/m² puesto en tu domicilio: 9 modelos de "
-                   f"10 a 35 mm, con factura {datos.FACTURA}. Cotiza tu rollo.")
+    descripcion = (f"Pasto sintético con envío a {x['nombre']} desde ${desde}/m² puesto en tu domicilio: 11 modelos de "
+                   f"10 a 40 mm, con factura {datos.FACTURA}. Cotiza tu rollo.")
     return titulo, descripcion
 
 
@@ -200,7 +200,7 @@ def contenido(x):
                                       (f"Envío a {x['nombre']}", url)]), _producto(x, zona, url, desde)),
         "migas": (("Inicio", "/"), ("Pasto sintético", "/pasto-sintetico"), (f"Envío a {x['nombre']}", None)),
         "portada": {
-            "kicker": f"Envío a {x['nombre']} · 9 modelos",
+            "kicker": f"Envío a {x['nombre']} · 11 modelos",
             "h1": f'Pasto sintético en {x["nombre"]} <span class="vt-serif">con envío a tu casa</span>',
             "respuesta": (f"{datos.NOMBRE} te envía pasto sintético a {x['nombre_largo']}. Desde <b>${desde}/m²</b> ya con envío, "
                           "en rollo de 50 m² con factura."),
@@ -208,11 +208,11 @@ def contenido(x):
             "etiqueta": {"codigo": "Con envío", "aviso": "Con factura", "nombre": m["nombre"],
                          "antes": f"Puesto en {x['nombre']} · desde", "monto": f"${desde}", "unidad": "/m²",
                          "filas": (("Flete por rollo", dinero(data.ZONAS[zona])),)},
-            "dato": "9 modelos, llegan en 3 a 5 días hábiles",
+            "dato": "11 modelos, llegan en 3 a 5 días hábiles",
             "pos": ENCUADRES[_nombre_foto(x)],
             "mensaje": mensaje,
             "href_modelos": f"/pasto-sintetico?estado={estado}#modelos",
-            "texto_modelos": "Ver los 9 modelos con precio puesto",
+            "texto_modelos": "Ver los 11 modelos con precio puesto",
             "foto": _foto_portada(x),
             "datos": ((f"Puesto en {x['nombre']}", f"desde ${desde}/m²", f"Con {m['nombre']}"),
                       ("Flete por rollo", dinero(data.ZONAS[zona]), data.ZONA_ESTADOS[zona][0]),

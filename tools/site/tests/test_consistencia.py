@@ -235,7 +235,7 @@ class ConsistenciaTest(unittest.TestCase):
     def test_sintetico_existencia_de_los_otros_modelos(self):
         texto = TEXTOS[PUBLIC / "pasto-sintetico-tampico" / "index.html"]
         # Respuesta del dueño (2026-12-27): los otros 7 llegan en 3 a 5 días; a veces hay existencia.
-        self.assertIn("los otros 7 modelos llegan en 3 a 5 días hábiles y a veces los tenemos en el vivero", texto)
+        self.assertIn("los otros 9 modelos llegan en 3 a 5 días hábiles y a veces los tenemos en el vivero", texto)
         self.assertNotIn("también los tenemos en existencia", texto)
 
     def test_sintetico_da_precio_aproximado_antes_de_la_visita(self):
@@ -250,7 +250,7 @@ class ConsistenciaTest(unittest.TestCase):
             if "pasto-sintetico" in path.parts:
                 with self.subTest(pagina=nombre(path)):
                     self.assertNotRegex(t, r"(?i)modelos en existencia|\ben existencia ·")
-        self.assertIn("9 modelos, llegan en 3 a 5 días hábiles.", TEXTOS[PUBLIC / "pasto-sintetico" / "index.html"])
+        self.assertIn("11 modelos, llegan en 3 a 5 días hábiles.", TEXTOS[PUBLIC / "pasto-sintetico" / "index.html"])
 
     def test_sintetico_para_llevar_solo_toscana(self):
         for path, t in TEXTOS.items():

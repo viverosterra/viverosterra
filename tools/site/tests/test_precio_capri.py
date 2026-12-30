@@ -16,7 +16,8 @@ import data  # noqa: E402
 PUBLIC = RAIZ.parents[1] / "public"
 ESCALONES = {"aruba-10": (189, 159, 139), "toscana-18": (199, 169, 149), "capri-20": (289, 249, 219),
              "irlanda-25": (279, 239, 209), "toscana-28": (279, 229, 199), "viena-30": (339, 279, 249),
-             "japones-35": (359, 299, 269), "monaco-35": (399, 339, 299), "bali-35": (399, 339, 299)}
+             "japones-35": (359, 299, 269), "monaco-35": (399, 339, 299), "bali-35": (399, 339, 299),
+             "milan-20": (289, 249, 219), "dubai-40": (339, 279, 249)}  # los dos últimos entran el 2026-12-29
 NOMBRES = {m["nombre"]: m["slug"] for m in data.MODELOS}
 JSONLD_RE = re.compile(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', re.S)
 JSON_RE = re.compile(r'<script type="application/json"[^>]*>(.*?)</script>', re.S)

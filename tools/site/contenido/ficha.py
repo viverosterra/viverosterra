@@ -1,4 +1,4 @@
-"""Contenido de las 9 fichas /pasto-sintetico/<modelo>. Solo datos: la plantilla es tools/site/plantillas/ficha.py.
+"""Contenido de las 11 fichas /pasto-sintetico/<modelo>. Solo datos: la plantilla es tools/site/plantillas/ficha.py.
 
 Cada ficha sale de tools/pasto/data.py (MODELOS): aquí no se escribe ningún precio ni dato técnico. Título,
 descripción, canonical, Open Graph, Product, BreadcrumbList y preguntas son los que publicaba tools/pasto/ficha.py;
@@ -69,13 +69,16 @@ def _fotos(m):
         idx = next(i for i, k, _c in m["gallery"] if k == "textura")
         titulo, rotulo = f"{m['nombre']} de cerca", "De cerca"
         principal = {"src": f"{t.GAL}/{m['slug']}-{idx}.webp", "alt": f"Acercamiento a la fibra del pasto sintético "
-                     f"{m['nombre']}", "lugar": "Detalle de la fibra, sin retoque", "etapa": "Foto de producto"}
-    figuras = (
-        dict(principal, ancho=720, alto=960, numero=1),
-        {"src": f"{t.GAL}/{m['slug']}-rollo.webp", "ancho": 564, "alto": 452, "numero": 2,
-         "alt": f"Rollo de {m['nombre']} abierto sobre el piso antes de instalar",
-         "lugar": "Así llega: rollo de 2 m de ancho", "etapa": "Antes de instalar"},
-    )
+                     f"{m['nombre']}", "lugar": m.get("pie_textura", "Detalle de la fibra, sin retoque"), "etapa": "Foto de producto"}
+    if any(k == "rollo" for _i, k, _c in m["gallery"]):
+        segunda = {"src": f"{t.GAL}/{m['slug']}-rollo.webp",
+                   "alt": f"Rollo de {m['nombre']} abierto sobre el piso antes de instalar",
+                   "lugar": "Así llega: rollo de 2 m de ancho", "etapa": "Antes de instalar"}
+    else:  # Dubái 40: no hay foto de su rollo
+        segunda = {"src": f"{t.GAL}/{m['slug']}-ancha.webp",
+                   "alt": f"Superficie del pasto sintético {m['nombre']} vista desde arriba",
+                   "lugar": "Vista desde arriba", "etapa": "Foto de producto"}
+    figuras = (dict(principal, ancho=720, alto=960, numero=1), dict(segunda, ancho=564, alto=452, numero=2))
     return {"titulo": titulo, "rotulo": rotulo, "figuras": figuras}
 
 
@@ -115,12 +118,12 @@ def contenido(m):
         "jsonld": (breadcrumb_schema([("Inicio", SITE), ("Pasto Sintético", f"{SITE}/pasto-sintetico"),
                                       (m["nombre"], url)]), product_schema(m)),
         "migas": (("Inicio", "/"), ("Pasto sintético", "/pasto-sintetico"), (m["nombre"], None)),
-        "kicker": f"Pasto sintético · N.º {m['n']:02d} de 09",
+        "kicker": f"Pasto sintético · N.º {m['n']:02d} de {len(data.MODELOS):02d}",
         "lema": m["lema"],  # elegido por el dueño el 2026-11-11 (tools/pasto/data.py); el rótulo corto «tag» sigue en tarjetas
         "h1": f'<span class="vt-ficha__pre">Pasto sintético</span> {m["nombre"]}{insignia}',
         "lede": m["lede"],
         "etiqueta": {
-            "codigo": f"Sintético · {m['n']:02d}/09", "aviso": "Con IVA", "nombre": m["nombre"],
+            "codigo": f"Sintético · {m['n']:02d}/{len(data.MODELOS):02d}", "aviso": "Con IVA", "nombre": m["nombre"],
             "antes": f"Rollo de {data.ROLLO_M2} m² · desde", "monto": dinero(m["rollo"]), "unidad": "/m²",
             "filas": (("Envío", "por rollo, según tu estado"), ("Mínimo nacional", f"{data.MIN_NACIONAL_M2} m²"),
                       ("En el vivero", f"desde {data.MIN_SHOWROOM_M2} m²")),
@@ -162,9 +165,13 @@ def pagina(slug):
 
 
 # Decisión del dueño (2026-12-29): Capri 20 pasa a $289 / $249 / $219. Precios de la captura que cambian en su ficha y en
-# las que lo muestran como tarjeta de comparación.
+# las que lo muestran como tarjeta de comparación. Con Milán 20 y Dubái 40 cambian los vecinos de Capri, Irlanda y Bali.
 PRECIO_CAPRI = {
-    "capri-20": {"$279": "$289", "$239": "$249", "$10,450": "$10,950"},
+    "capri-20": {"$279": "$289", "$239": "$249", "$10,450": "$10,950",
+                 # 2026-12-29: su vecino por altura ya es Milán 20
+                 "Irlanda 25": "Milán 20", "/pasto-sintetico/irlanda-25": "/pasto-sintetico/milan-20"},
+    "irlanda-25": {"Capri 20": "Milán 20", "/pasto-sintetico/capri-20": "/pasto-sintetico/milan-20"},
+    "bali-35": {"Japonés 35": "Dubái 40", "$269": "$249", "/pasto-sintetico/japones-35": "/pasto-sintetico/dubai-40"},
     "aruba-10": {"$209": "$219"},
     "toscana-18": {"$209": "$219"},
 }
