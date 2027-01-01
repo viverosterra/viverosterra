@@ -8,6 +8,7 @@ import paginas
 
 
 VERCEL = paginas.PUBLIC.parent / "vercel.json"
+SALUDO = "/js/vt-saludo.js"
 
 
 def cabeceras_globales(vercel=VERCEL):
@@ -18,19 +19,30 @@ def cabeceras_globales(vercel=VERCEL):
 
 class _Silencioso(http.server.SimpleHTTPRequestHandler):
     cabeceras = {}
+    saludo = False
 
     def end_headers(self):
         for clave, valor in self.cabeceras.items():
             self.send_header(clave, valor)
         super().end_headers()
 
+    def do_GET(self):
+        # El saludo de temporada tapa la portada unos segundos: fuera de su propia prueba se sirve vacío.
+        if self.path == SALUDO and not self.saludo:
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        super().do_GET()
+
     def log_message(self, *args):
         pass
 
 
-def iniciar(public=paginas.PUBLIC):
+def iniciar(public=paginas.PUBLIC, saludo=False):
     """Arranca el servidor en un hilo; devuelve (url_base, servidor). Al terminar: shutdown() y server_close()."""
-    clase = type("_ConCabeceras", (_Silencioso,), {"cabeceras": cabeceras_globales()})
+    clase = type("_ConCabeceras", (_Silencioso,), {"cabeceras": cabeceras_globales(), "saludo": saludo})
     manejador = functools.partial(clase, directory=str(public))
     servidor = http.server.ThreadingHTTPServer(("127.0.0.1", 0), manejador)
     threading.Thread(target=servidor.serve_forever, daemon=True).start()

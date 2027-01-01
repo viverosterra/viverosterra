@@ -14,7 +14,8 @@ from partials import WA_GLIFO, esc
 from plantillas import base
 
 TIPO = "home"
-SCRIPTS = ("/js/vt-mensualidades.js", "/js/vt-rollos.js", "/js/vt-inicio.js")
+SCRIPTS = ("/js/vt-mensualidades.js", "/js/vt-rollos.js", "/js/vt-inicio.js",
+           "/js/vt-saludo.js")  # saludo de Año Nuevo: quitar después del 6 de enero de 2027
 CONTEXTO = "https://schema.org"
 P = datos.PRECIOS
 CIERRE_MENSAJE = MENSAJES["cierre"]
