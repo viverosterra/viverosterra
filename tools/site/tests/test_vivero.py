@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import datos  # noqa: E402
 import generar  # noqa: E402
+from contenido import fotos_obra  # noqa: E402
 from plantillas import pilar  # noqa: E402
 
 K = generar.cargar("vivero").CONTENIDO
@@ -57,9 +58,12 @@ class ViveroTest(unittest.TestCase):
             with self.subTest(cta=cta):
                 self.assertRegex(self.html, rf'<a [^>]*data-cta="{cta}"[^>]*>{texto}</a>')
 
-    def test_una_sola_foto_de_main(self):
-        self.assertEqual(re.findall(r'<img src="([^"]+)"', re.search(r"<main.*</main>", self.html, re.S).group(0)),
-                         ["/img/portadas/arboles-tampico-viveros-terra-sm.webp"])
+    def test_portada_con_la_lona_y_mosaico_del_vivero(self):
+        """Fotos del dueño (2027-01-02): la lona en la portada y, en «El vivero en fotos», las del mapa de mosaicos."""
+        fotos = re.findall(r'<img src="([^"]+)"', re.search(r"<main.*</main>", self.html, re.S).group(0))
+        self.assertEqual(fotos[0], "/img/portadas/vivero-terra-ciudad-madero-sm.webp")
+        self.assertEqual(fotos[1:], [f["src"] for f in fotos_obra.seccion("/vivero-tampico")["figuras"]])
+        self.assertIn("vt-mosaico--vertical", self.html)
 
 
 if __name__ == "__main__":

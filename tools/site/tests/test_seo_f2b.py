@@ -26,11 +26,11 @@ URL = f"{datos.SITIO}{RUTA}"
 TITULO = "Vivero en Tampico y Cd. Madero: +200 Plantas | Viveros Terra"
 DESCRIPCION = ("Vivero en Cd. Madero, frente a Walmart: más de 200 variedades de plantas, palmas y árboles. Lun a vie 9 a "
                "18 h, sáb 9 a 14 h. Ve cómo llegar y visítanos.")
-# La foto de portada tal como estaba en main antes de la migración (regla del dueño: las fotos no se tocan).
-FOTO_MAIN = ('<img src="/img/portadas/arboles-tampico-viveros-terra-sm.webp" srcset="/img/portadas/arboles-tampico-viveros-'
-             'terra-sm.webp 560w, /img/portadas/arboles-tampico-viveros-terra.webp 960w" sizes="(min-width: 1024px) 540px, '
-             '100vw" width="960" height="1280" loading="eager" fetchpriority="high" decoding="async" alt="Equipo de Viveros '
-             'Terra sembrando un árbol en un jardín de Tampico">')
+# La foto de portada: la lona del vivero, del dueño (2027-01-02); la anterior sigue en el mosaico de la página.
+FOTO_MAIN = ('<img src="/img/portadas/vivero-terra-ciudad-madero-sm.webp" srcset="/img/portadas/vivero-terra-ciudad-madero-'
+             'sm.webp 560w, /img/portadas/vivero-terra-ciudad-madero.webp 960w" sizes="(min-width: 1024px) 540px, 100vw" '
+             'width="960" height="1200" loading="eager" fetchpriority="high" decoding="async" alt="Lona de Viveros Terra con '
+             'sus servicios y teléfono en la reja del vivero, con palmas en bolsa detrás">')
 CATEGORIAS = ("/palmas-tropicales-tampico", "/plantas-para-jardin-tampico", "/plantas-de-interior-tampico",
               "/arboles-ornamentales-tampico", "/arboles-para-banqueta-tampico", "/catalogo")
 PROHIBIDAS_RE = re.compile(r"(?i)\bgratis\b|\bsin costo\b|más vendid[oa]s?|\boasis\b|estacionamiento|"
@@ -95,10 +95,10 @@ class ViveroPilarTest(unittest.TestCase):
             with self.subTest(ancla=ancla):
                 self.assertIn(f'id="{ancla}"', self.main)
 
-    def test_la_foto_de_portada_es_la_de_main(self):
-        self.assertEqual(re.findall(r"<img\b[^>]*>", self.main), [FOTO_MAIN])
-        self.assertTrue((PUBLIC / "img/portadas/arboles-tampico-viveros-terra-sm.webp").is_file())
-        self.assertTrue((PUBLIC / "img/portadas/arboles-tampico-viveros-terra.webp").is_file())
+    def test_la_foto_de_portada_es_la_lona_del_vivero(self):
+        self.assertEqual(re.findall(r"<img\b[^>]*>", self.main)[0], FOTO_MAIN)
+        for archivo in ("vivero-terra-ciudad-madero-sm", "vivero-terra-ciudad-madero", "arboles-tampico-viveros-terra-sm"):
+            self.assertTrue((PUBLIC / f"img/portadas/{archivo}.webp").is_file())
 
     def test_hechos_de_datos(self):
         plano = texto(self.main)

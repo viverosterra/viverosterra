@@ -320,21 +320,23 @@ def obras(figuras, nota_html="", carrusel=False):
     return f'<div class="vt-obras"{foco}>{"".join(figura(f) for f in figuras)}{nota_html}</div>'
 
 
-def mosaico(figuras, desde):
+def mosaico(figuras, desde, vertical=False):
     """Mosaico de fotos reales, numeradas desde `desde`. La primera va ancha salvo que el total sea múltiplo de 3 (la
-    retícula de 3 columnas quedaría con un hueco); todas cargan diferido porque van debajo de la primera pantalla."""
+    retícula de 3 columnas quedaría con un hueco); todas cargan diferido porque van debajo de la primera pantalla.
+    vertical=True: todas las fotos son de pie y el marco es 4:5 en lugar de apaisado."""
     plano = " vt-mosaico--plano" if len(figuras) % 3 == 0 else ""
+    de_pie = " vt-mosaico--vertical" if vertical else ""
     primera = "(min-width: 900px) 66vw, 100vw"
     resto = "(min-width: 900px) 33vw, 50vw"
     items = "".join(figura(dict(f, numero=desde + i, sizes=primera if i == 0 and not plano else resto))
                     for i, f in enumerate(figuras))
-    return f'<div class="vt-mosaico{plano}">{items}</div>'
+    return f'<div class="vt-mosaico{plano}{de_pie}">{items}</div>'
 
 
 def bloque_obras(numero, datos_obras, html_previo, ritmo=None, tinte=False):
     """Sección de fotos de obra. La numeración sigue después de las figuras que ya trae la página."""
     desde = html_previo.count("<b>Fig. ") + 1
-    return bloque(numero, "Fotos reales", "vt-h-obras", datos_obras["titulo"], mosaico(datos_obras["figuras"], desde),
+    return bloque(numero, "Fotos reales", "vt-h-obras", datos_obras["titulo"], mosaico(datos_obras["figuras"], desde, datos_obras.get("vertical", False)),
                   lede=datos_obras["lede"], ritmo=ritmo, tinte=tinte)
 
 

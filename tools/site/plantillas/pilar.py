@@ -5,13 +5,15 @@ su FAQPage) → CTA final. Páginas: /empresas (contenido/empresas.py), /nosotro
 (contenido/zonas.py) y, desde la fase 2b, /vivero-tampico (contenido/vivero.py). Sin hoja propia: todo sale de terra.css
 (k["clase_body"], opcional, suma la hoja de una familia: /vivero-tampico conserva la de las utilitarias para su etiqueta).
 
-k["secciones"]: tuple de dicts con clase ("fichas", "tarjetas", "clientes", "datos" o "cobertura"), rotulo, id (del
+k["secciones"]: tuple de dicts con clase ("fichas", "tarjetas", "clientes", "datos", "cobertura" o "fotos": esta última solo lleva clase y
+su título, entrada y fotos salen de contenido/fotos_obra.json), rotulo, id (del
 <h2>), titulo y, opcionales, lede, ancla (id de la sección), cta (mensaje, texto), fila (tarjetas en fila con
 desplazamiento en celular) y momento (banda oscura a media
 página, componentes.momento). k["jsonld"]["nodos"]: los nodos propios del @graph (Service, AboutPage, CollectionPage…);
 el BreadcrumbList sale de las migas visibles y el WebPage lo cierra entidad.completar.
 """
 import componentes as c
+from contenido import fotos_obra
 from plantillas import base
 
 CONTEXTO = "https://schema.org"
@@ -45,7 +47,11 @@ def render(k):
     secciones = [c.portada(k["portada"], tipo, k["migas"]), c.respuesta(k.get("respuesta"))]
     numero = 1
     for numero, s in enumerate(k["secciones"], 1):
-        secciones.append(_seccion(s, numero, numero % 2 == 0, tipo))
+        if s["clase"] == "fotos":
+            obras = fotos_obra.seccion(k["meta"]["canonical"])
+            secciones.append(c.bloque_obras(numero, obras, "\n".join(secciones), tinte=numero % 2 == 0))
+        else:
+            secciones.append(_seccion(s, numero, numero % 2 == 0, tipo))
     secciones.append(c.bloque_dos(numero + 1, "Preguntas", "vt-h-faq", f["titulo"], "", c.faq(f["preguntas"], abierta=False),
                                   tinte=(numero + 1) % 2 == 0, id_seccion="preguntas", ritmo="apoyo"))
     boton = {"texto": ci["texto"]} if ci.get("texto") else {}  # texto propio del botón (si no, el de siempre)
