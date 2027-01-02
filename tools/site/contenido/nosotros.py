@@ -3,8 +3,7 @@ marca. Solo datos: la plantilla es tools/site/plantillas/pilar.py.
 
 Todo de datos.py: fundación (datos.FUNDACION), cifras, REPSE con su padrón, clientes con permiso, el domicilio único del
 sitio (datos.CALLE…; el mismo del nodo #negocio), el horario y los perfiles oficiales (entidad.same_as, los mismos del
-JSON-LD). Sin nombres de equipo ni historia inventada; la foto es una que el sitio ya publica del vivero, con su alt de
-siempre. El JSON-LD es un AboutPage que nombra el negocio por @id (#negocio): no se repite el nodo completo, que vive en
+JSON-LD). Sin nombres de equipo ni historia inventada; la foto es del equipo en obra (dueño, 2027-01-02). El JSON-LD es un AboutPage que nombra el negocio por @id (#negocio): no se repite el nodo completo, que vive en
 la home y en /vivero-tampico. Página nueva: sin captura de paridad.
 """
 import datos
@@ -24,12 +23,11 @@ PORTADAS = "/img/portadas"
 TITULO = f"Nosotros: Vivero y Jardinería desde {datos.DESDE} | {datos.NOMBRE}"
 DESCRIPCION = (f"{datos.NOMBRE}: vivero y empresa de jardinería en Cd. Madero desde {datos.DESDE}. {datos.CLIENTES} "
                f"clientes, REPSE {datos.REPSE}, domicilio, horario y perfiles oficiales.")
-FOTO = {"src": f"{PORTADAS}/arboles-vivero-tampico-mayoreo-sm.webp",
-        "srcset": f"{PORTADAS}/arboles-vivero-tampico-mayoreo-sm.webp 560w, {PORTADAS}/arboles-vivero-tampico-mayoreo.webp 960w",
-        "sizes": "(min-width: 1024px) 560px, 100vw", "ancho": 960, "alto": 1440, "numero": 1,
-        # El alt que la foto ya lleva en /arboles-para-banqueta-tampico.
-        "alt": "Árboles jóvenes en el vivero listos para sembrar en banqueta",
-        "lugar": "Árboles en el vivero", "etapa": "Viveros Terra"}
+FOTO = {"src": f"{PORTADAS}/equipo-viveros-terra-plantando-sm.webp",
+        "srcset": f"{PORTADAS}/equipo-viveros-terra-plantando-sm.webp 560w, {PORTADAS}/equipo-viveros-terra-plantando.webp 960w",
+        "sizes": "(min-width: 1024px) 560px, 100vw", "ancho": 960, "alto": 1200, "numero": 1,
+        "alt": "Dos personas del equipo de Viveros Terra plantan un árbol en un jardín",
+        "lugar": "Plantando un árbol", "etapa": "Equipo Viveros Terra"}
 META = {
     "title": TITULO, "description": DESCRIPCION, "robots": "index, follow", "canonical": URL,
     "og": (("og:type", "website"), ("og:title", TITULO), ("og:description", DESCRIPCION),
@@ -102,7 +100,7 @@ CONTENIDO = {
     "migas": (("Inicio", "/"), ("Nosotros", None)),
     "portada": {
         "kicker": "Nosotros · Cd. Madero, Tamaulipas",
-        "pos": "50% 35%",
+        "pos": "50% 60%",
         "h1": f"Viveros Terra: vivero y jardinería desde {datos.DESDE}",
         "lema": "Del vivero de Madero a tu jardín.",
         "lede": (f"Vivero, pasto en rollo y jardinería en Tampico, Madero y Altamira, y pasto sintético a todo México "
@@ -121,6 +119,7 @@ CONTENIDO = {
          "titulo": f"Desde {datos.DESDE}, en cifras",
          "lede": f"{datos.NOMBRE} se fundó el {FUNDACION} en {datos.CIUDAD}. Esto llevamos hecho desde entonces.",
          "celdas": CIFRAS},
+        {"clase": "fotos"},
         {"clase": "fichas", "rotulo": "Qué hacemos", "id": "vt-h-hacemos", "ancla": "que-hacemos",
          "titulo": "Lo que hacemos", "lede": "Cada servicio tiene su página con precios y preguntas.", "items": HACEMOS,
          "cta": (mensajes_paginas.UTILITARIAS["nosotros_servicio"], "Mandar foto y decir qué necesito")},

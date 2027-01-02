@@ -1,6 +1,6 @@
 """Contenido de /vivero-tampico ("Visítanos"; SEO fase 2b, 2026-11-11, mapa de palabras clave G3 y §4a): la página local
 del vivero, la del perfil de Google. Solo datos: la plantilla es tools/site/plantillas/pilar.py (antes, la propia
-plantillas/vivero.py). La portada es la de siempre (misma foto, srcset y alt: regla del dueño, no se tocan las fotos).
+plantillas/vivero.py). La portada es la lona del vivero (foto del dueño, 2027-01-02).
 
 Todo de datos.py y de lo que el sitio ya publica: domicilio, referencia, horario (y los días cerrados de
 datos.FESTIVOS), precios de datos.PRECIOS, garantía de plantas, cobertura de entrega (Tampico, Madero y Altamira, con el
@@ -28,11 +28,12 @@ NB = datos.NOCHEBUENAS
 SITE = datos.SITIO
 RUTA = "/vivero-tampico"
 URL = f"{SITE}{RUTA}"
-FOTO = {"src": "/img/portadas/arboles-tampico-viveros-terra-sm.webp",
-        "srcset": "/img/portadas/arboles-tampico-viveros-terra-sm.webp 560w, /img/portadas/arboles-tampico-viveros-terra.webp 960w",
-        "sizes": "(min-width: 1024px) 540px, 100vw", "ancho": 960, "alto": 1280,
-        "alt": "Equipo de Viveros Terra sembrando un árbol en un jardín de Tampico", "numero": 1,
-        "lugar": "Siembra de árboles y plantas en Tampico", "etapa": "Equipo Viveros Terra"}
+# Foto del dueño (2027-01-02): la lona del vivero en la reja. La anterior (siembra de un árbol) pasó a «El vivero en fotos».
+FOTO = {"src": "/img/portadas/vivero-terra-ciudad-madero-sm.webp",
+        "srcset": "/img/portadas/vivero-terra-ciudad-madero-sm.webp 560w, /img/portadas/vivero-terra-ciudad-madero.webp 960w",
+        "sizes": "(min-width: 1024px) 540px, 100vw", "ancho": 960, "alto": 1200,
+        "alt": "Lona de Viveros Terra con sus servicios y teléfono en la reja del vivero, con palmas en bolsa detrás", "numero": 1,
+        "lugar": "El vivero en Ciudad Madero", "etapa": "Viveros Terra"}
 HORARIO = "Lunes a viernes de 9 a 18 h y sábado de 9 a 14 h"
 MESES = {"12": "diciembre", "01": "enero"}
 CERRADO = "El domingo está cerrado, igual que el " + " y el ".join(
@@ -190,13 +191,14 @@ CONTENIDO = {
                 "lede": f"Pasto, plantas, palmas, árboles y materiales para jardín en {datos.CALLE_CORTA}, Cd. Madero, frente a Walmart.",
                 "etiqueta": {"codigo": "Vivero", "aviso": "", "nombre": "Palmas", "antes": "desde", "monto": dinero(P["palma_desde"]),
                              "unidad": "", "filas": (("Pasto", f"{dinero(P['pasto_solo_m2'])}/m²"), ("Plantas", "por tamaño"))},
-                "mensaje": MENSAJE, "foto": FOTO, "pos": "50% 66%",
+                "mensaje": MENSAJE, "foto": FOTO, "pos": "50% 50%",
                 "enlaces": (("Cómo llegar", datos.MAPS_URL, "vivero:mapas", 'target="_blank" rel="noopener"'),),
                 "dato": f"{datos.VARIEDADES} variedades en el vivero"},
     "secciones": (
         {"clase": "fichas", "rotulo": "Dónde estamos", "id": "vt-h-donde", "ancla": "donde",
          "titulo": 'Viveros Terra en Ciudad Madero, <span class="vt-serif">frente a Walmart</span>', "lede": DONDE,
          "items": HECHOS, "cta": (MENSAJE_VISITA, "Avisar que voy al vivero")},
+        {"clase": "fotos"},
         {"clase": "fichas", "rotulo": "Categorías", "id": "vt-h-categorias", "ancla": "categorias",
          "titulo": 'Categorías <span class="vt-serif">en el vivero</span>',
          "lede": ("Plantas adaptadas al clima cálido-húmedo de Tampico. Cada categoría tiene su página con especies, "

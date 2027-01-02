@@ -914,6 +914,36 @@
  "/vivero-tampico": {
   "fotos": [
    {
+    "src": "/img/portadas/vivero-terra-ciudad-madero-sm.webp",
+    "srcset": "/img/portadas/vivero-terra-ciudad-madero-sm.webp 560w, /img/portadas/vivero-terra-ciudad-madero.webp 960w",
+    "alt": "Lona de Viveros Terra con sus servicios y teléfono en la reja del vivero, con palmas en bolsa detrás"
+   },
+   {
+    "src": "/img/obra/terra/vivero-01-adelfas-en-flor.webp",
+    "srcset": "/img/obra/terra/vivero-01-adelfas-en-flor-400.webp 400w, /img/obra/terra/vivero-01-adelfas-en-flor-640.webp 640w, /img/obra/terra/vivero-01-adelfas-en-flor-800.webp 800w, /img/obra/terra/vivero-01-adelfas-en-flor.webp 960w",
+    "alt": "Adelfas de flor rosa en bolsa, con palmas y árboles al fondo."
+   },
+   {
+    "src": "/img/obra/terra/vivero-02-hoja-elegante.webp",
+    "srcset": "/img/obra/terra/vivero-02-hoja-elegante-400.webp 400w, /img/obra/terra/vivero-02-hoja-elegante-640.webp 640w, /img/obra/terra/vivero-02-hoja-elegante-800.webp 800w, /img/obra/terra/vivero-02-hoja-elegante.webp 960w",
+    "alt": "Plantas de hoja elegante en bolsa bajo malla sombra."
+   },
+   {
+    "src": "/img/obra/terra/vivero-03-hules-variegados.webp",
+    "srcset": "/img/obra/terra/vivero-03-hules-variegados-400.webp 400w, /img/obra/terra/vivero-03-hules-variegados-640.webp 640w, /img/obra/terra/vivero-03-hules-variegados-800.webp 800w, /img/obra/terra/vivero-03-hules-variegados.webp 960w",
+    "alt": "Lote de hules de hoja variegada en tonos verdes, crema y rojizos."
+   },
+   {
+    "src": "/img/obra/terra/vivero-04-helechos-y-aves-del-paraiso.webp",
+    "srcset": "/img/obra/terra/vivero-04-helechos-y-aves-del-paraiso-400.webp 400w, /img/obra/terra/vivero-04-helechos-y-aves-del-paraiso-640.webp 640w, /img/obra/terra/vivero-04-helechos-y-aves-del-paraiso-800.webp 800w, /img/obra/terra/vivero-04-helechos-y-aves-del-paraiso.webp 900w",
+    "alt": "Helechos en bolsa delante de plantas de hoja ancha."
+   },
+   {
+    "src": "/img/obra/terra/vivero-05-cipres-en-espiral.webp",
+    "srcset": "/img/obra/terra/vivero-05-cipres-en-espiral-400.webp 400w, /img/obra/terra/vivero-05-cipres-en-espiral-640.webp 640w, /img/obra/terra/vivero-05-cipres-en-espiral-800.webp 800w, /img/obra/terra/vivero-05-cipres-en-espiral.webp 960w",
+    "alt": "Ciprés podado en espiral junto a la bandera de Viveros Terra."
+   },
+   {
     "src": "/img/portadas/arboles-tampico-viveros-terra-sm.webp",
     "srcset": "/img/portadas/arboles-tampico-viveros-terra-sm.webp 560w, /img/portadas/arboles-tampico-viveros-terra.webp 960w",
     "alt": "Equipo de Viveros Terra sembrando un árbol en un jardín de Tampico"
